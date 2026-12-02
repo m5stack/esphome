@@ -1,0 +1,56 @@
+m5_unit_roller485:
+  id: roller
+
+sensor:
+  - platform: m5_unit_roller485
+    speed:
+      name: Roller speed
+    position:
+      name: Roller position
+    current:
+      name: Roller current
+    voltage:
+      name: Roller voltage
+    temperature:
+      name: Roller temperature
+    encoder:
+      name: Roller encoder
+
+text_sensor:
+  - platform: m5_unit_roller485
+    status:
+      name: Roller status
+
+switch:
+  - platform: m5_unit_roller485
+    motor:
+      name: Roller motor
+    stall_protection:
+      name: Roller stall protection
+
+select:
+  - platform: m5_unit_roller485
+    mode:
+      name: Roller mode
+
+number:
+  - platform: m5_unit_roller485
+    speed:
+      name: Roller target speed
+    speed_max_current:
+      name: Roller speed max current
+    position:
+      name: Roller target position
+    position_max_current:
+      name: Roller position max current
+    current:
+      name: Roller target current
+
+button:
+  - platform: m5_unit_roller485
+    reset_stall:
+      name: Roller reset stall
+
+light:
+  - platform: m5_unit_roller485
+    name: Roller LED
