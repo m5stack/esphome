@@ -42,7 +42,7 @@ bool M5UnitRoller485::connect_() {
     }
   }
 #endif
-  this->led_mode_set_ = false;
+  this->led_brightness_set_ = false;
   if (this->led_set_ && !this->write_led_())
     return false;
   // Publish every setting again, in case the unit changed while it was away
@@ -83,6 +83,7 @@ bool M5UnitRoller485::read_settings_() {
     this->stall_protection_switch_->publish_state(data[REG_STALL_PROTECTION] != 0);
 #endif
 #ifdef USE_SELECT
+  // Firmware V4 adds a fifth mode that the M5Unit-Roller library does not list; the select then keeps its state
   const uint8_t mode = data[REG_MODE];
   if (mode != this->mode_ && this->mode_select_ != nullptr && mode >= 1 && mode <= this->mode_select_->size())
     this->mode_select_->publish_state(mode - 1);
@@ -201,13 +202,16 @@ void M5UnitRoller485::add_target_number(uint8_t reg, number::Number *number) {
 #endif
 
 bool M5UnitRoller485::write_led_() {
-  // B, G, R, then 1 to show this colour instead of the unit's own status colours
-  const uint8_t rgb[4] = {this->led_[2], this->led_[1], this->led_[0], 1};
-  if (this->led_mode_set_)
-    return this->write_bytes(REG_RGB, rgb, 3);
   // The light scales the colour itself, so the unit's brightness stays at full
-  this->led_mode_set_ = this->write_u8_(REG_RGB_BRIGHTNESS, 100) && this->write_bytes(REG_RGB, rgb, sizeof(rgb));
-  return this->led_mode_set_;
+  if (!this->led_brightness_set_) {
+    if (!this->write_u8_(REG_RGB_BRIGHTNESS, 100))
+      return false;
+    this->led_brightness_set_ = true;
+  }
+  // B, G, R, then 1 to show this colour instead of the unit's own status colours. The menu on the unit can set the
+  // mode back to 0, so it goes with every colour.
+  const uint8_t rgb[4] = {this->led_[2], this->led_[1], this->led_[0], 1};
+  return this->write_bytes(REG_RGB, rgb, sizeof(rgb));
 }
 
 bool M5UnitRoller485::write_u8_(uint8_t reg, uint8_t value) { return this->write_bytes(reg, &value, 1); }
