@@ -124,8 +124,6 @@ class M5UnitRoller485 : public i2c::I2CDevice, public PollingComponent {
   bool connected_{false};
   bool connected_once_{false};
   bool led_set_{false};
-  // The LED brightness is written once per connection
-  bool led_brightness_set_{false};
 };
 
 }  // namespace esphome::m5_unit_roller485

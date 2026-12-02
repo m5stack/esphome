@@ -80,8 +80,8 @@ TEST_F(M5UnitRoller485Test, LedSetMeanwhileIsWrittenOnConnect) {
   EXPECT_EQ(this->bus_.regs[REG_RGB_BRIGHTNESS], 100);
 }
 
-// The menu on the unit can switch the LED back to its own colours; the next colour switches it back
-TEST_F(M5UnitRoller485Test, LaterColoursSetTheModeAgain) {
+// The menu on the unit can change the LED mode and brightness; the next colour sets them back
+TEST_F(M5UnitRoller485Test, LaterColoursSetTheModeAndBrightnessAgain) {
   this->hub_.setup();
   this->hub_.write_led(1, 2, 3);
   this->bus_.regs[REG_RGB_MODE] = 0;
@@ -90,8 +90,7 @@ TEST_F(M5UnitRoller485Test, LaterColoursSetTheModeAgain) {
   EXPECT_EQ(this->bus_.regs[REG_RGB], 6);
   EXPECT_EQ(this->bus_.regs[REG_RGB + 2], 4);
   EXPECT_EQ(this->bus_.regs[REG_RGB_MODE], 1);
-  // Brightness is written once per connection
-  EXPECT_EQ(this->bus_.regs[REG_RGB_BRIGHTNESS], 50);
+  EXPECT_EQ(this->bus_.regs[REG_RGB_BRIGHTNESS], 100);
 }
 
 // Without a light the LED keeps the unit's own status colours
