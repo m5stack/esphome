@@ -30,7 +30,6 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.const import CONF_ACTIVE, CONF_ID, CONF_ITEMS, CONF_TEXT, CONF_VARIANT
 
-from ..const import CONF_SUPPORTING
 from ..lvgl.defines import (
     CONF_FLEX_ALIGN_CROSS,
     CONF_FLEX_ALIGN_MAIN,
@@ -60,6 +59,7 @@ from . import (
     get_tokens,
     motion,
 )
+from .const import CONF_SUPPORTING
 from .helpers import (
     add_style,
     apply_layout,

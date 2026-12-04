@@ -53,7 +53,6 @@ from esphome.const import CONF_ICON, CONF_ID, CONF_VALUE, CONF_VARIANT
 from esphome.core import TimePeriodMilliseconds
 from esphome.cpp_generator import MockObj
 
-from ..const import CONF_SUPPORTING
 from ..lvgl import lv_validation as lvalid
 from ..lvgl.defines import (
     CONF_FLEX_ALIGN_CROSS,
@@ -83,6 +82,7 @@ from . import (
     motion,
 )
 from .colors import COLOR_SCHEMA, resolve
+from .const import CONF_SUPPORTING
 from .elevation import CONF_ELEVATION, elevation, elevation_props
 from .helpers import (
     add_style,

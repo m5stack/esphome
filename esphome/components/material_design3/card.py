@@ -23,7 +23,6 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_VARIANT
 
-from ..const import CONF_SUPPORTING
 from ..lvgl.defines import (
     CONF_FLEX_ALIGN_CROSS,
     CONF_FLEX_ALIGN_MAIN,
@@ -49,6 +48,7 @@ from . import (
     motion,
 )
 from .colors import COLOR_SCHEMA, resolve, style_name
+from .const import CONF_SUPPORTING
 from .elevation import CONF_ELEVATION, elevation, elevation_props
 from .helpers import (
     add_style,

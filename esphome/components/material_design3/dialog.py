@@ -29,7 +29,6 @@ import esphome.config_validation as cv
 from esphome.const import CONF_ACTIONS, CONF_ID, CONF_TEXT, CONF_VISIBLE
 from esphome.cpp_generator import RawStatement
 
-from ..const import CONF_SUPPORTING
 from ..lvgl.defines import (
     CONF_FLEX_ALIGN_CROSS,
     CONF_FLEX_ALIGN_MAIN,
@@ -56,6 +55,7 @@ from . import (
     motion,
 )
 from .button import md3_button_spec
+from .const import CONF_SUPPORTING
 from .elevation import elevation_props
 from .helpers import (
     add_style,
