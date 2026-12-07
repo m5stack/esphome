@@ -143,7 +143,7 @@ class M5ChainBase : public Component, public uart::UARTDevice {
   static bool validate_packet(const uint8_t *packet, uint16_t packet_size);
 
  protected:
-  void dump_base_config();
+  void dump_base_config();  // NOLINT(readability-identifier-naming)
 
   /// Called for a valid response matching the active request.
   virtual void on_response(const ChainFrame &) {}
@@ -152,7 +152,7 @@ class M5ChainBase : public Component, public uart::UARTDevice {
   /// Called when the active request expires without a matching response.
   virtual void on_request_timeout(uint8_t, uint8_t) {}
   /// Called by the per-UART round-robin scheduler when this component is due to poll.
-  virtual void poll_next_() {}
+  virtual void poll_next_() {}  // NOLINT(readability-identifier-naming)
 
  private:
   void register_instance_();
@@ -164,9 +164,9 @@ class M5ChainBase : public Component, public uart::UARTDevice {
   void handle_timeout_(uint32_t now);
   void service_bus_(uint32_t now);
   bool start_queued_request_(uint32_t now);
-  static uint32_t response_timeout_for_index_(uint8_t index);
+  static uint32_t response_timeout_for_index_(uint8_t index);  // NOLINT(readability-identifier-naming)
   /// Time the frame occupies the wire, rounded up to whole milliseconds.
-  static uint32_t wire_time_ms_(uint16_t packet_size);
+  static uint32_t wire_time_ms_(uint16_t packet_size);  // NOLINT(readability-identifier-naming)
 
   std::array<uint8_t, RECEIVE_BUFFER_SIZE> receive_buffer_{};
   uint16_t receive_buffer_size_{0};
