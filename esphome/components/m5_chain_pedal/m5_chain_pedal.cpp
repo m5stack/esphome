@@ -280,8 +280,9 @@ void M5ChainPedal::on_request_timeout(uint8_t index, uint8_t command) {
   // Settings and LED values are kept and resent on the next poll; a missed reading is simply dropped.
   const PedalJob job = this->active_job_;
   this->active_job_ = PedalJob::PEDAL_JOB_COUNT;
-  if (job < PedalJob::PEDAL_JOB_READ_BUTTON && job != PedalJob::PEDAL_JOB_READ_SWITCH &&
-      job != PedalJob::PEDAL_JOB_READ_WORK_MODE)
+  const bool reading = job == PedalJob::PEDAL_JOB_READ_BUTTON || job == PedalJob::PEDAL_JOB_READ_SWITCH ||
+                       job == PedalJob::PEDAL_JOB_READ_WORK_MODE;
+  if (job != PedalJob::PEDAL_JOB_COUNT && !reading)
     this->queue_job_(job);
   if (!this->timeout_warning_active_) {
     ESP_LOGW(TAG, "Timeout waiting for Chain Pedal response (index=%u, command=0x%02X)", index, command);

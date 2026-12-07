@@ -29,6 +29,25 @@ TEST(M5ChainPedalTest, LedsGoOutAfterFullBrightness) {
   EXPECT_FALSE(pedal.status_has_warning());
 }
 
+// The base retries twice; after that the pedal keeps the setting and sends it again
+TEST(M5ChainPedalTest, UnansweredBrightnessIsSentAgain) {
+  MockUART uart;
+  M5ChainPedal pedal;
+  pedal.set_uart_parent(&uart);
+  pedal.set_chain_index(INDEX);
+
+  const uint8_t frame[PEDAL_LED_COUNT * 3]{};
+  pedal.set_leds(frame);
+  const auto brightness = packet(cmd(m5_chain_base::ChainCommand::CHAIN_COMMAND_SET_RGB_LIGHT), {100, 0});
+  ASSERT_EQ(uart.written.size(), 1u);
+  EXPECT_EQ(uart.written[0], brightness);
+
+  // Three attempts of about 300 ms each, then the re-sent one
+  for (int i = 0; i < 150 && std::count(uart.written.begin(), uart.written.end(), brightness) < 4; i++)
+    step(pedal);
+  EXPECT_EQ(std::count(uart.written.begin(), uart.written.end(), brightness), 4);
+}
+
 TEST(M5ChainPedalTest, WorkModeIsNotSaved) {
   MockUART uart;
   M5ChainPedal pedal;
