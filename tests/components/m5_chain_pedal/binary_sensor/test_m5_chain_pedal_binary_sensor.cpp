@@ -1,5 +1,7 @@
 #include "../pedal_bus.h"
 
+#include "esphome/core/application.h"
+
 namespace esphome::m5_chain_pedal::testing {
 
 TEST(M5ChainPedalBinarySensorTest, PollReadsThePhysicalPedal) {
