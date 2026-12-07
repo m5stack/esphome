@@ -26,6 +26,11 @@ void M5VoicePyramidKitLight::setup() {
   std::memset(this->buf_, 0, buffer_size);
   std::memset(this->last_buf_, 0, buffer_size);
   std::memset(this->effect_data_, 0, this->num_leds_);
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  this->internal_accessor_.color_data = this->buf_;
+  this->internal_accessor_.effect_data = this->effect_data_;
+  this->accessor_ = &this->internal_accessor_;
+#endif
 }
 
 void M5VoicePyramidKitLight::dump_config() {
@@ -72,6 +77,7 @@ void M5VoicePyramidKitLight::write_state(light::LightState *state) {
 
 void M5VoicePyramidKitLight::clear_effect_data() { std::memset(this->effect_data_, 0, this->num_leds_); }
 
+#if ESPHOME_VERSION_CODE < VERSION_CODE(2026, 11, 0)
 light::ESPColorView M5VoicePyramidKitLight::get_view_internal(int32_t index) const {
   const size_t pos = static_cast<size_t>(index) * 3;
   uint8_t *led = this->buf_ + pos;
@@ -82,5 +88,6 @@ light::ESPColorView M5VoicePyramidKitLight::get_view_internal(int32_t index) con
       nullptr, this->effect_data_ + index, &this->correction_,
   };
 }
+#endif
 
 }  // namespace esphome::m5_voice_pyramid_kit

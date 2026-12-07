@@ -1,6 +1,7 @@
 #include "m5_atoms3_voice_ui.h"
 
 #include "esphome/core/log.h"
+#include "esphome/core/version.h"
 
 extern "C" {
 // Include only what is used: gfx.h also pulls the touch headers, which conflict
@@ -175,8 +176,14 @@ void M5Atoms3VoiceUI::flush_(int x1, int y1, int x2, int y2, const void *data) {
   const int height = y2 - y1;
   if (width <= 0 || height <= 0)
     return;
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  // The ColorOrder overload no longer reaches the driver's block copy and falls back to per pixel drawing.
+  this->display_->draw_pixels_at(x1, y1, width, height, static_cast<const uint8_t *>(data),
+                                 display::COLOR_BITNESS_565, this->big_endian_);
+#else
   this->display_->draw_pixels_at(x1, y1, width, height, static_cast<const uint8_t *>(data), display::COLOR_ORDER_RGB,
                                  display::COLOR_BITNESS_565, this->big_endian_);
+#endif
 }
 
 void M5Atoms3VoiceUI::on_shutdown() {
