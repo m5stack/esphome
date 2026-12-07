@@ -1,0 +1,28 @@
+m5_chain_pedal:
+  id: chain_pedal
+  uart_id: uart_bus
+  chain_index: 1
+
+binary_sensor:
+  - platform: m5_chain_pedal
+    m5_chain_pedal_id: chain_pedal
+    pressed:
+      name: Chain Pedal Pressed
+    switch_state:
+      name: Chain Pedal Switch
+
+event:
+  - platform: m5_chain_pedal
+    m5_chain_pedal_id: chain_pedal
+    name: Chain Pedal Click
+
+select:
+  - platform: m5_chain_pedal
+    m5_chain_pedal_id: chain_pedal
+    work_mode:
+      name: Chain Pedal Work Mode
+
+light:
+  - platform: m5_chain_pedal
+    m5_chain_pedal_id: chain_pedal
+    name: Chain Pedal LEDs
