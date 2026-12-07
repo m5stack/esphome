@@ -2,6 +2,7 @@
 
 #include <cstring>
 
+#include "esphome/core/application.h"
 #include "esphome/core/log.h"
 
 namespace esphome::m5_chain_pedal {
@@ -74,16 +75,27 @@ void M5ChainPedal::set_leds(const uint8_t *rgb) {
 }
 
 void M5ChainPedal::poll_next_() {
-#ifdef USE_BINARY_SENSOR
-  if (this->pressed_binary_sensor_ != nullptr)
-    this->queue_job_(PedalJob::PEDAL_JOB_READ_BUTTON);
-#endif
+  this->queue_button_read_(false);
   this->send_next_job_();
+}
+
+void M5ChainPedal::queue_button_read_(bool only_when_due) {
+#ifdef USE_BINARY_SENSOR
+  if (this->pressed_binary_sensor_ == nullptr || !this->is_update_interval_enabled())
+    return;
+  const uint32_t now = App.get_loop_component_start_time();
+  if (only_when_due && now - this->last_button_read_ < this->get_update_interval())
+    return;
+  this->last_button_read_ = now;
+  this->queue_job_(PedalJob::PEDAL_JOB_READ_BUTTON);
+#endif
 }
 
 void M5ChainPedal::send_next_job_() {
   if (this->pending_jobs_ == 0 || this->request_pending())
     return;
+  // A running light effect keeps a request in flight, and the base only polls an idle device.
+  this->queue_button_read_(true);
 
   PedalJob job = PedalJob::PEDAL_JOB_COUNT;
   for (uint8_t i = 0; i < static_cast<uint8_t>(PedalJob::PEDAL_JOB_COUNT); i++) {

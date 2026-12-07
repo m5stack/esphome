@@ -28,15 +28,16 @@ enum class PedalCommand : uint8_t {
 /// Number of RGB LEDs on the pedal.
 static constexpr uint8_t PEDAL_LED_COUNT = 4;
 
-/// Work waiting for the bus. Lower values are sent first, so settings go out before readings.
+/// Work waiting for the bus. Lower values are sent first: settings, then readings, then light frames, so a
+/// running light effect cannot hold the readings back.
 enum class PedalJob : uint8_t {
   PEDAL_JOB_EVENT_MODE = 0,
   PEDAL_JOB_SET_WORK_MODE,
   PEDAL_JOB_READ_WORK_MODE,
   PEDAL_JOB_READ_SWITCH,
+  PEDAL_JOB_READ_BUTTON,
   PEDAL_JOB_BRIGHTNESS,
   PEDAL_JOB_LEDS,
-  PEDAL_JOB_READ_BUTTON,
   PEDAL_JOB_COUNT,
 };
 
@@ -71,6 +72,8 @@ class M5ChainPedal : public m5_chain_base::M5ChainBase {
 
   void queue_job_(PedalJob job) { this->pending_jobs_ |= 1u << static_cast<uint8_t>(job); }
   void send_next_job_();
+  /// Queue a read of the physical pedal; with only_when_due, only once the update interval has passed.
+  void queue_button_read_(bool only_when_due);
   /// Handle a reading, wherever it came from. False when the frame is not a reading.
   bool handle_reading_(const m5_chain_base::ChainFrame &frame);
   void handle_event_(const m5_chain_base::ChainFrame &frame);
@@ -84,6 +87,9 @@ class M5ChainPedal : public m5_chain_base::M5ChainBase {
   uint8_t leds_[PEDAL_LED_COUNT * 3]{};
   uint8_t work_mode_{0};
   uint16_t pending_jobs_{0};
+#ifdef USE_BINARY_SENSOR
+  uint32_t last_button_read_{0};
+#endif
   /// The job whose request is on the wire, PEDAL_JOB_COUNT when none.
   PedalJob active_job_{PedalJob::PEDAL_JOB_COUNT};
   bool brightness_set_{false};
