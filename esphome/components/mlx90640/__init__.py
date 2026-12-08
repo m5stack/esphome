@@ -1,5 +1,6 @@
 import esphome.codegen as cg
 from esphome.components import camera_encoder, i2c
+from esphome.components.const import CONF_SCALE
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
 from esphome.core import CORE
@@ -17,7 +18,6 @@ CONF_EMISSIVITY = "emissivity"
 CONF_IDLE_FRAMERATE = "idle_framerate"
 CONF_MLX90640_ID = "mlx90640_id"
 CONF_REFRESH_RATE = "refresh_rate"
-CONF_SCALE = "scale"
 
 
 def AUTO_LOAD(config: list[ConfigType] | None = None) -> list[str]:
