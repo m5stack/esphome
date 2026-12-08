@@ -1,6 +1,6 @@
 mlx90640:
   id: thermal
-  refresh_rate: 4Hz
+  refresh_rate: 1Hz
   emissivity: 0.9
   camera:
     name: Thermal image

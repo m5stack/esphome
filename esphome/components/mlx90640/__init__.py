@@ -80,6 +80,19 @@ CONFIG_SCHEMA = (
 
 
 def _final_validate(config: ConfigType) -> ConfigType:
+    # A subpage must be read before the sensor overwrites it with the next one. Read in pieces of at most 10 ms per
+    # loop, it takes about 420 ms at 50 kHz, and it may start up to a quarter of a subpage late, so each 1 Hz of
+    # refresh rate needs 50 kHz of bus speed.
+    rate = config[CONF_REFRESH_RATE]
+    min_frequency = f"{rate * 50:g}kHz"
+    try:
+        i2c.final_validate_device_schema(DOMAIN, min_frequency=min_frequency)(config)
+    except cv.Invalid as err:
+        raise cv.Invalid(
+            f"At a refresh rate of {rate:g}Hz the I2C bus must run at {min_frequency} or faster; "
+            f"set 'frequency: 400kHz' on the i2c bus or lower the refresh rate",
+            path=[CONF_REFRESH_RATE],
+        ) from err
     if CONF_CAMERA not in config:
         return config
     full_config = fv.full_config.get()
