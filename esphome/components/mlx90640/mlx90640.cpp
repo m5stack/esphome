@@ -24,7 +24,8 @@ static constexpr uint16_t CONTROL_REFRESH_SHIFT = 7;
 static constexpr uint16_t CONTROL_REFRESH_MASK = 0x07 << CONTROL_REFRESH_SHIFT;
 /// Words per transfer: 64 bytes take about 1.5 ms at 400 kHz.
 static constexpr uint16_t PIECE_WORDS = 32;
-/// Time a loop pass may spend reading a subpage; the read takes about 4 passes at 400 kHz.
+/// A loop pass starts no new piece after this long, so it may overrun by one piece; a subpage takes about 4 passes at
+/// 400 kHz.
 static constexpr uint32_t READ_BUDGET_MS = 10;
 /// The reference driver's reflected temperature for a sensor in open air: 8 °C below the sensor's own.
 static constexpr float REFLECTED_BELOW_AMBIENT = 8.0f;

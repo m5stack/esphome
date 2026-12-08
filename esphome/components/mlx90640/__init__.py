@@ -80,9 +80,9 @@ CONFIG_SCHEMA = (
 
 
 def _final_validate(config: ConfigType) -> ConfigType:
-    # A subpage must be read before the sensor overwrites it with the next one. Read in pieces of at most 10 ms per
-    # loop, it takes about 420 ms at 50 kHz, and it may start up to a quarter of a subpage late, so each 1 Hz of
-    # refresh rate needs 50 kHz of bus speed.
+    # A subpage must be read before the sensor overwrites it with the next one. Pieces are read until 10 ms have passed
+    # in a loop, so at 50 kHz one piece of about 12 ms goes per loop and a subpage takes about 420 ms. Reading may
+    # start up to a quarter of a subpage late, so each 1 Hz of refresh rate needs 50 kHz of bus speed.
     rate = config[CONF_REFRESH_RATE]
     min_frequency = f"{rate * 50:g}kHz"
     try:

@@ -22,6 +22,7 @@ def _config(refresh_rate: str, frequency: str | None) -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("refresh_rate", "frequency"),
     [
+        ("0.5Hz", "25kHz"),
         ("1Hz", None),
         ("2Hz", "100kHz"),
         ("4Hz", "200kHz"),
@@ -38,6 +39,8 @@ def test_bus_fast_enough_for_the_refresh_rate(
 @pytest.mark.parametrize(
     ("refresh_rate", "frequency", "needed"),
     [
+        ("0.5Hz", "20kHz", "25kHz"),
+        ("1Hz", "49kHz", "50kHz"),
         ("2Hz", None, "100kHz"),
         ("4Hz", "100kHz", "200kHz"),
         ("8Hz", "200kHz", "400kHz"),
