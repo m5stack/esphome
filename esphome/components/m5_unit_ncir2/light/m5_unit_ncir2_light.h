@@ -20,11 +20,11 @@ class M5UnitNCIR2Light : public light::LightOutput, public Parented<M5UnitNCIR2>
   void write_state(light::LightState *state) override {
     float red, green, blue;
     state->current_values_as_rgb(&red, &green, &blue);
-    this->parent_->write_led(to_byte_(red), to_byte_(green), to_byte_(blue));
+    this->parent_->write_led(to_byte(red), to_byte(green), to_byte(blue));
   }
 
  protected:
-  static uint8_t to_byte_(float value) { return static_cast<uint8_t>(lroundf(value * 255.0f)); }
+  static uint8_t to_byte(float value) { return static_cast<uint8_t>(lroundf(value * 255.0f)); }
 };
 
 }  // namespace esphome::m5_unit_ncir2
