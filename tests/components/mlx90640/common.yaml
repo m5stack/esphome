@@ -1,0 +1,19 @@
+mlx90640:
+  id: thermal
+  refresh_rate: 1Hz
+  emissivity: 0.9
+  camera:
+    name: Thermal image
+    scale: 5
+
+sensor:
+  - platform: mlx90640
+    mlx90640_id: thermal
+    min_temperature:
+      name: Min temperature
+    max_temperature:
+      name: Max temperature
+    average_temperature:
+      name: Average temperature
+    ambient_temperature:
+      name: Sensor temperature

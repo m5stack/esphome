@@ -414,6 +414,7 @@ esphome/components/mixer/speaker/* @kahrendt
 esphome/components/mk2pvrouter/* @FredM67
 esphome/components/mlx90393/* @functionpointer
 esphome/components/mlx90614/* @jesserockz
+esphome/components/mlx90640/* @m5stack
 esphome/components/mmc5603/* @benhoff
 esphome/components/mmc5983/* @agoode
 esphome/components/modbus_client/* @exciton
