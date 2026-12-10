@@ -1,0 +1,28 @@
+m5stack_unit_scroll:
+  id: scroll_hub
+  i2c_id: i2c_bus
+  address: 0x40
+  direction: true
+  rgb_red: 12
+  rgb_green: 34
+  rgb_blue: 56
+
+sensor:
+  - platform: m5stack_unit_scroll
+    m5stack_unit_scroll_id: scroll_hub
+    name: Scroll Position
+    update_interval: 2s
+
+output:
+  - platform: m5stack_unit_scroll
+    m5stack_unit_scroll_id: scroll_hub
+    id: scroll_red
+    channel: rgb_red
+  - platform: m5stack_unit_scroll
+    m5stack_unit_scroll_id: scroll_hub
+    id: scroll_green
+    channel: rgb_green
+  - platform: m5stack_unit_scroll
+    m5stack_unit_scroll_id: scroll_hub
+    id: scroll_blue
+    channel: rgb_blue
