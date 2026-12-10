@@ -1,0 +1,25 @@
+sensor:
+  - platform: m5stack_module_dual_kmeter
+    i2c_id: i2c_bus
+    id: kmeter_1
+    name: Kmeter 1
+    channel: KMETER_1
+    unit: CELSIUS
+    address: 0x11
+    update_interval: 2s
+  - platform: m5stack_module_dual_kmeter
+    i2c_id: i2c_bus
+    id: kmeter_2
+    name: Kmeter 2
+    channel: KMETER_2
+    unit: FAHRENHEIT
+    address: 0x11
+    update_interval: 2s
+  - platform: m5stack_module_dual_kmeter
+    i2c_id: i2c_bus
+    id: kmeter_internal
+    name: Internal Temperature
+    channel: INTERNAL
+    unit: CELSIUS
+    address: 0x11
+    update_interval: 2s
