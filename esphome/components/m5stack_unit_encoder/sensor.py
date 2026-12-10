@@ -1,0 +1,36 @@
+import esphome.codegen as cg
+from esphome.components import sensor
+import esphome.config_validation as cv
+from esphome.const import DEVICE_CLASS_EMPTY, ICON_ROTATE_RIGHT, UNIT_STEPS
+from esphome.types import ConfigType
+
+from . import CONF_M5STACK_UNIT_ENCODER_ID, M5StackUnitEncoder, m5stack_unit_encoder_ns
+
+DEPENDENCIES = ["m5stack_unit_encoder"]
+
+M5StackUnitEncoderSensor = m5stack_unit_encoder_ns.class_(
+    "M5StackUnitEncoderSensor", sensor.Sensor, cg.PollingComponent
+)
+
+CONFIG_SCHEMA = (
+    sensor.sensor_schema(
+        M5StackUnitEncoderSensor,
+        unit_of_measurement=UNIT_STEPS,
+        icon=ICON_ROTATE_RIGHT,
+        accuracy_decimals=0,
+        device_class=DEVICE_CLASS_EMPTY,
+        state_class="",
+    )
+    .extend(
+        {
+            cv.GenerateID(CONF_M5STACK_UNIT_ENCODER_ID): cv.use_id(M5StackUnitEncoder),
+        }
+    )
+    .extend(cv.polling_component_schema("100ms"))
+)
+
+
+async def to_code(config: ConfigType) -> None:
+    var = await sensor.new_sensor(config)
+    await cg.register_component(var, config)
+    await cg.register_parented(var, config[CONF_M5STACK_UNIT_ENCODER_ID])

@@ -1,0 +1,33 @@
+m5stack_unit_encoder:
+  id: encoder_hub
+  i2c_id: i2c_bus
+  address: 0x40
+
+sensor:
+  - platform: m5stack_unit_encoder
+    m5stack_unit_encoder_id: encoder_hub
+    name: Encoder Position
+    update_interval: 200ms
+
+binary_sensor:
+  - platform: m5stack_unit_encoder
+    m5stack_unit_encoder_id: encoder_hub
+    name: Encoder Button
+    update_interval: 200ms
+
+output:
+  - platform: m5stack_unit_encoder
+    m5stack_unit_encoder_id: encoder_hub
+    id: encoder_led_0_red
+    led_index: 0
+    channel: red
+  - platform: m5stack_unit_encoder
+    m5stack_unit_encoder_id: encoder_hub
+    id: encoder_led_1_green
+    led_index: 1
+    channel: green
+  - platform: m5stack_unit_encoder
+    m5stack_unit_encoder_id: encoder_hub
+    id: encoder_led_0_blue
+    led_index: 0
+    channel: blue
