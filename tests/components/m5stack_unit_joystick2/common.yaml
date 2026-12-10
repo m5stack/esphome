@@ -1,0 +1,47 @@
+m5stack_unit_joystick2:
+  id: joystick2_hub
+  i2c_id: i2c_bus
+  address: 0x63
+
+sensor:
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    name: Joystick X 16-bit
+    update_interval: 200ms
+    axis: X
+    mode: ADC_16BIT
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    name: Joystick Y 8-bit
+    axis: Y
+    mode: ADC_8BIT
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    name: Joystick X Offset 12-bit
+    axis: X
+    mode: OFFSET_12BIT
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    name: Joystick Y Offset 8-bit
+    axis: Y
+    mode: OFFSET_8BIT
+
+binary_sensor:
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    name: Joystick Button
+    update_interval: 200ms
+
+output:
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    id: joystick2_red
+    channel: CHANNEL_R
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    id: joystick2_green
+    channel: CHANNEL_G
+  - platform: m5stack_unit_joystick2
+    m5stack_unit_joystick2_id: joystick2_hub
+    id: joystick2_blue
+    channel: CHANNEL_B
