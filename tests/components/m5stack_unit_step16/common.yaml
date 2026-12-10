@@ -1,0 +1,39 @@
+m5stack_unit_step16:
+  id: step16_hub
+  i2c_id: i2c_bus
+  address: 0x48
+  led_brightness: 25
+  led_enabled: false
+  rgb_brightness: 75
+  rgb_enabled: true
+  rgb_red: 12
+  rgb_green: 34
+  rgb_blue: 56
+
+sensor:
+  - platform: m5stack_unit_step16
+    m5stack_unit_step16_id: step16_hub
+    name: Step16 Position
+    update_interval: 2s
+
+output:
+  - platform: m5stack_unit_step16
+    m5stack_unit_step16_id: step16_hub
+    id: step16_led_brightness
+    channel: led_brightness
+  - platform: m5stack_unit_step16
+    m5stack_unit_step16_id: step16_hub
+    id: step16_rgb_brightness
+    channel: rgb_brightness
+  - platform: m5stack_unit_step16
+    m5stack_unit_step16_id: step16_hub
+    id: step16_rgb_red
+    channel: rgb_red
+  - platform: m5stack_unit_step16
+    m5stack_unit_step16_id: step16_hub
+    id: step16_rgb_green
+    channel: rgb_green
+  - platform: m5stack_unit_step16
+    m5stack_unit_step16_id: step16_hub
+    id: step16_rgb_blue
+    channel: rgb_blue
