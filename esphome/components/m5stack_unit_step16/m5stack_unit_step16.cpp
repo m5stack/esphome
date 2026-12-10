@@ -90,7 +90,11 @@ bool M5StackUnitStep16::read_rgb(uint8_t *red, uint8_t *green, uint8_t *blue) {
 }
 
 bool M5StackUnitStep16::save_to_flash(uint8_t save) {
-  return this->write_register(STEP16_SAVE_FLASH_REG, &save, 1) == i2c::ERROR_OK;
+  if (this->write_register(STEP16_SAVE_FLASH_REG, &save, 1) != i2c::ERROR_OK)
+    return false;
+  // The module needs time to commit this register write. This method is not called from update().
+  delay(50);  // NOLINT: the module needs this settle time after saving; this method is not called from update()
+  return true;
 }
 
 void M5StackUnitStep16Sensor::update() {
