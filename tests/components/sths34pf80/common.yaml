@@ -1,0 +1,20 @@
+sths34pf80:
+  id: tmos_hub
+  i2c_id: i2c_bus
+  address: 0x5A
+  presence:
+    name: Presence Value
+  motion:
+    name: Motion Value
+  temperature:
+    name: Object Temperature
+  pres_flag:
+    name: Presence Flag
+  mot_flag:
+    name: Motion Flag
+  presence_threshold: 250
+  motion_threshold: 300
+  presence_hysteresis: 40
+  motion_hysteresis: 45
+  odr: 4
+  update_interval: 2s
