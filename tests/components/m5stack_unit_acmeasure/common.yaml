@@ -1,0 +1,17 @@
+m5stack_unit_acmeasure:
+  id: acmeasure_hub
+  i2c_id: i2c_bus
+  address: 0x42
+  update_interval: 5s
+  voltage:
+    name: AC Voltage
+  current:
+    name: AC Current
+  power:
+    name: Active Power
+  apparent_power:
+    name: Apparent Power
+  power_factor:
+    name: Power Factor
+  energy:
+    name: Energy
