@@ -1,0 +1,31 @@
+m5_unit_byte:
+  - id: byteswitch
+    i2c_id: i2c_bus
+    model: byteswitch
+    on_color:
+      green: 100%
+    off_color:
+      red: 10%
+  - id: bytebutton
+    i2c_id: i2c_bus
+    model: bytebutton
+
+binary_sensor:
+  - platform: m5_unit_byte
+    m5_unit_byte_id: byteswitch
+    channel: 0
+    name: ByteSwitch 0
+  - platform: m5_unit_byte
+    m5_unit_byte_id: bytebutton
+    channel: 7
+    name: ByteButton 7
+
+light:
+  - platform: m5_unit_byte
+    m5_unit_byte_id: byteswitch
+    led: indicator
+    name: ByteSwitch indicator
+  - platform: m5_unit_byte
+    m5_unit_byte_id: bytebutton
+    led: 0
+    name: ByteButton LED 0
