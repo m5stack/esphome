@@ -31,6 +31,7 @@ struct SavedOutgoingTarget {
   // Network order, IPv4 in the first four bytes and the rest zero
   uint8_t addr[TARGET_ADDR_LEN];
   // Interface a link-local IPv6 target is reachable on, 0 when it needs none.
+  // ESP32 stores 1 for any interface and dials the current default one.
   // Free in flash: the record still rounds up to the same five words.
   uint8_t scope_id;
 } PACKED;  // NOLINT
@@ -59,8 +60,6 @@ class OutgoingConnectionManager {
   static constexpr uint32_t BACKOFF_MIN_MS = 5000;
   static constexpr uint32_t BACKOFF_MAX_MS = 300000;
   static constexpr uint32_t CONNECT_TIMEOUT_MS = 10000;
-  static constexpr uint32_t CONNECT_POLL_INTERVAL_MS = 250;
-  static constexpr uint32_t NETWORK_RETRY_MS = 500;
   static constexpr uint32_t PRECONDITION_RETRY_MS = 5000;
   // A deep sleep wake window is too short to spend on the delay, so those
   // builds dial out as soon as the target is gone
@@ -85,7 +84,7 @@ class OutgoingConnectionManager {
 #ifndef API_OUTGOING_CONNECTION_HOST
   // Write saved_ to flash, tracking success in host_persisted_
   bool persist_target_() {
-    this->host_persisted_ = this->target_pref_.save(&this->saved_) && global_preferences->sync();
+    this->host_persisted_ = this->target_pref_.save(&this->saved_) && this->target_pref_.sync();
     return this->host_persisted_;
   }
   /// Format the remembered target for a log line; empty when there is none
@@ -104,7 +103,6 @@ class OutgoingConnectionManager {
   uint32_t backoff_{BACKOFF_MIN_MS};
   uint32_t wait_{BOOT_WAIT_MS};
   uint32_t state_ts_{0};
-  uint32_t last_poll_{0};
 
   // Byte-aligned types last
 #ifndef API_OUTGOING_CONNECTION_HOST

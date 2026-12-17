@@ -3,12 +3,27 @@
 #include "mipi_dsi.h"
 #include "esphome/core/helpers.h"
 
+#include <hal/axi_icm_ll.h>
+
+#include <algorithm>
+#include <cstring>
+
 namespace esphome::mipi_dsi {
 
 // Maximum bytes to log for init commands (truncated if larger)
 static constexpr size_t MIPI_DSI_MAX_CMD_LOG_BYTES = 64;
+// Highest AXI QoS priority (4 bits); all masters start at 0
+static constexpr uint32_t DSI_DMA_READ_PRIORITY = 15;
 
-static bool notify_refresh_ready(esp_lcd_panel_handle_t panel, esp_lcd_dpi_panel_event_data_t *edata, void *user_ctx) {
+// With CONFIG_LCD_DSI_ISR_CACHE_SAFE the DPI driver only accepts callbacks in IRAM
+#if CONFIG_LCD_DSI_ISR_CACHE_SAFE
+#define MIPI_DSI_ISR_ATTR IRAM_ATTR
+#else
+#define MIPI_DSI_ISR_ATTR
+#endif
+
+static bool MIPI_DSI_ISR_ATTR notify_refresh_ready(esp_lcd_panel_handle_t panel, esp_lcd_dpi_panel_event_data_t *edata,
+                                                   void *user_ctx) {
   SemaphoreHandle_t sem = static_cast<SemaphoreHandle_t>(user_ctx);
   BaseType_t need_yield = pdFALSE;
   xSemaphoreGiveFromISR(sem, &need_yield);
@@ -25,8 +40,7 @@ void MipiDsi::setup() {
 
   if (!this->enable_pins_.empty()) {
     for (auto *pin : this->enable_pins_) {
-      pin->setup();
-      pin->digital_write(true);
+      setup_output_pin(pin, true);
     }
     delay(10);
   }
@@ -104,12 +118,7 @@ void MipiDsi::setup() {
   }
 #endif
   if (this->reset_pin_ != nullptr) {
-    this->reset_pin_->setup();
-    this->reset_pin_->digital_write(true);
-    delay(5);
-    this->reset_pin_->digital_write(false);
-    delay(5);
-    this->reset_pin_->digital_write(true);
+    pulse_reset(this->reset_pin_, {.high_before_ms = 5, .low_ms = 5});
   } else {
     esp_lcd_panel_io_tx_param(this->io_handle_, SW_RESET_CMD, nullptr, 0);
   }
@@ -162,6 +171,14 @@ void MipiDsi::setup() {
         delay(10);
     }
   }
+  if (this->brightness_.has_value()) {
+    const uint8_t brightness = this->brightness_.value();
+    err = esp_lcd_panel_io_tx_param(this->io_handle_, BRIGHTNESS_CMD, &brightness, 1);
+    if (err != ESP_OK) {
+      this->smark_failed(LOG_STR("lcd_panel_io_tx_param failed"), err);
+      return;
+    }
+  }
   this->io_lock_ = xSemaphoreCreateBinary();
   esp_lcd_dpi_panel_event_callbacks_t cbs = {
       .on_color_trans_done = notify_refresh_ready,
@@ -173,13 +190,43 @@ void MipiDsi::setup() {
     return;
   }
 
+  // The panel reads its frame buffer from PSRAM all the time through DW-GDMA. With all AXI masters at the same
+  // priority, heavy PSRAM use by the CPU or the PPA can hold those reads up until the panel runs out of data and
+  // shows a corrupt frame. Raise the read priority on both DW-GDMA master ports; the panel does not write.
+  axi_icm_ll_set_dw_gdma_qos_arbiter_prio(0, 0, DSI_DMA_READ_PRIORITY);
+  axi_icm_ll_set_dw_gdma_qos_arbiter_prio(1, 0, DSI_DMA_READ_PRIORITY);
+
   ESP_LOGCONFIG(TAG, "MIPI DSI setup complete");
+}
+
+void MipiDsi::set_brightness(uint8_t brightness) {
+  this->brightness_ = brightness;
+  if (!this->is_ready())
+    return;
+  this->send_brightness_();
+}
+
+void MipiDsi::send_brightness_() {
+  if (!this->brightness_.has_value())
+    return;
+  const uint8_t brightness = *this->brightness_;
+  esp_err_t err = esp_lcd_panel_io_tx_param(this->io_handle_, BRIGHTNESS_CMD, &brightness, 1);
+  // The retry is set before logging, as a log callback can set the brightness again
+  if (err == ESP_OK) {
+    this->cancel_timeout(BRIGHTNESS_RETRY_ID);
+  } else {
+    // The latest value is sent again
+    this->set_timeout(BRIGHTNESS_RETRY_ID, BRIGHTNESS_RETRY_MS, [this]() { this->send_brightness_(); });
+    ESP_LOGW(TAG, "Setting brightness failed: %s", esp_err_to_name(err));
+  }
+  this->status_comm_result(err == ESP_OK);
 }
 
 void MipiDsi::update() {
   if (this->auto_clear_enabled_) {
     this->clear();
   }
+  this->updating_ = true;
   if (this->show_test_card_) {
     this->test_card();
   } else if (this->page_ != nullptr) {
@@ -189,7 +236,13 @@ void MipiDsi::update() {
   } else {
     this->stop_poller();
   }
-  if (this->buffer_ == nullptr || this->x_low_ > this->x_high_ || this->y_low_ > this->y_high_)
+  this->updating_ = false;
+  this->flush_dirty_();
+}
+
+void MipiDsi::flush_dirty_() {
+  // Inside update() the one flush at its end sends everything
+  if (this->updating_ || this->buffer_ == nullptr || this->x_low_ > this->x_high_ || this->y_low_ > this->y_high_)
     return;
   ESP_LOGV(TAG, "x_low %d, y_low %d, x_high %d, y_high %d", this->x_low_, this->y_low_, this->x_high_, this->y_high_);
   int w = this->x_high_ - this->x_low_ + 1;
@@ -203,15 +256,37 @@ void MipiDsi::update() {
   this->y_high_ = 0;
 }
 
-void MipiDsi::draw_pixels_at(int x_start, int y_start, int w, int h, const uint8_t *ptr, display::ColorOrder order,
-                             display::ColorBitness bitness, bool big_endian, int x_offset, int y_offset, int x_pad) {
+void MipiDsi::draw_pixels_internal(int x_start, int y_start, int w, int h, const uint8_t *ptr,
+                                   display::ColorBitness bitness, bool big_endian, int x_offset, int y_offset,
+                                   int x_pad) {
   if (w <= 0 || h <= 0)
     return;
-  // if color mapping is required, pass the buck.
-  // note that endianness is not considered here - it is assumed to match!
-  if (bitness != this->color_depth_) {
-    display::Display::draw_pixels_at(x_start, y_start, w, h, ptr, order, bitness, big_endian, x_offset, y_offset,
-                                     x_pad);
+  if (bitness != this->color_depth_ || (bitness == display::COLOR_BITNESS_565 && big_endian != this->big_endian_) ||
+      this->rotation_ != display::DISPLAY_ROTATION_0_DEGREES || this->is_clipping()) {
+    display::Display::draw_pixels_internal(x_start, y_start, w, h, ptr, bitness, big_endian, x_offset, y_offset, x_pad);
+    this->mark_dirty_(x_start, y_start, w, h);
+    this->flush_dirty_();
+    return;
+  }
+  if (this->buffer_ != nullptr) {
+    // With a buffer the block goes through it, or a flush of the old contents would paint over it
+    const int first_col = std::max(0, -x_start), end_col = std::min(w, static_cast<int>(this->width_) - x_start);
+    const int first_row = std::max(0, -y_start), end_row = std::min(h, static_cast<int>(this->height_) - y_start);
+    if (first_col >= end_col || first_row >= end_row)
+      return;
+    const size_t bytes_per_pixel = 3 - this->color_depth_;
+    const size_t stride = x_offset + w + x_pad;
+    for (int y = first_row; y != end_row; y++) {
+      memcpy(this->buffer_ + ((y_start + y) * this->width_ + x_start + first_col) * bytes_per_pixel,
+             ptr + ((y_offset + y) * stride + x_offset + first_col) * bytes_per_pixel,
+             (end_col - first_col) * bytes_per_pixel);
+    }
+    if (this->updating_) {
+      this->mark_dirty_(x_start + first_col, y_start + first_row, end_col - first_col, end_row - first_row);
+    } else {
+      this->write_to_display_(x_start + first_col, y_start + first_row, end_col - first_col, end_row - first_row, ptr,
+                              x_offset + first_col, y_offset + first_row, x_pad + w - end_col);
+    }
     return;
   }
   this->write_to_display_(x_start, y_start, w, h, ptr, x_offset, y_offset, x_pad);
@@ -259,26 +334,37 @@ bool MipiDsi::check_buffer_() {
   return true;
 }
 
+// Widen the dirty box to the drawn rectangle, even where the buffer already held the same values.
+void MipiDsi::mark_dirty_(int x_start, int y_start, int w, int h) {
+  int x1 = x_start, y1 = y_start;
+  int x2 = x_start + w - 1, y2 = y_start + h - 1;
+  this->rotate_(x1, y1);
+  this->rotate_(x2, y2);
+  const int right = static_cast<int>(this->width_) - 1;
+  const int bottom = static_cast<int>(this->height_) - 1;
+  const int left = std::clamp(std::min(x1, x2), 0, right);
+  const int top = std::clamp(std::min(y1, y2), 0, bottom);
+  x2 = std::clamp(std::max(x1, x2), 0, right);
+  y2 = std::clamp(std::max(y1, y2), 0, bottom);
+  // An empty box is low above high, so it is replaced rather than widened
+  if (this->x_low_ > this->x_high_ || this->y_low_ > this->y_high_) {
+    this->x_low_ = left;
+    this->x_high_ = x2;
+    this->y_low_ = top;
+    this->y_high_ = y2;
+    return;
+  }
+  this->x_low_ = std::min<int>(this->x_low_, left);
+  this->x_high_ = std::max<int>(this->x_high_, x2);
+  this->y_low_ = std::min<int>(this->y_low_, top);
+  this->y_high_ = std::max<int>(this->y_high_, y2);
+}
+
 void MipiDsi::draw_pixel_at(int x, int y, Color color) {
   if (this->is_point_clipped(x, y))
     return;
 
-  switch (this->rotation_) {
-    case display::DISPLAY_ROTATION_0_DEGREES:
-      break;
-    case display::DISPLAY_ROTATION_90_DEGREES:
-      std::swap(x, y);
-      x = this->width_ - x - 1;
-      break;
-    case display::DISPLAY_ROTATION_180_DEGREES:
-      x = this->width_ - x - 1;
-      y = this->height_ - y - 1;
-      break;
-    case display::DISPLAY_ROTATION_270_DEGREES:
-      std::swap(x, y);
-      y = this->height_ - y - 1;
-      break;
-  }
+  this->rotate_(x, y);
   if (x >= this->get_width_internal() || x < 0 || y >= this->get_height_internal() || y < 0) {
     return;
   }
@@ -288,9 +374,7 @@ void MipiDsi::draw_pixel_at(int x, int y, Color color) {
   switch (this->color_depth_) {
     case display::COLOR_BITNESS_565: {
       auto *ptr_16 = reinterpret_cast<uint16_t *>(this->buffer_);
-      uint8_t hi_byte = static_cast<uint8_t>(color.r & 0xF8) | (color.g >> 5);
-      uint8_t lo_byte = static_cast<uint8_t>((color.g & 0x1C) << 3) | (color.b >> 3);
-      uint16_t new_color = lo_byte | (hi_byte << 8);  // little endian
+      const uint16_t new_color = this->to_panel_565_(color);
       if (ptr_16[pos] == new_color)
         return;
       ptr_16[pos] = new_color;
@@ -328,9 +412,7 @@ void MipiDsi::fill(Color color) {
   switch (this->color_depth_) {
     case display::COLOR_BITNESS_565: {
       auto *ptr_16 = reinterpret_cast<uint16_t *>(this->buffer_);
-      uint8_t hi_byte = static_cast<uint8_t>(color.r & 0xF8) | (color.g >> 5);
-      uint8_t lo_byte = static_cast<uint8_t>((color.g & 0x1C) << 3) | (color.b >> 3);
-      uint16_t new_color = lo_byte | (hi_byte << 8);  // little endian
+      const uint16_t new_color = this->to_panel_565_(color);
       std::fill_n(ptr_16, this->width_ * this->height_, new_color);
       break;
     }
@@ -346,6 +428,7 @@ void MipiDsi::fill(Color color) {
     default:
       break;
   }
+  this->mark_dirty_(0, 0, this->get_width(), this->get_height());
 }
 
 int MipiDsi::get_width() {

@@ -9,7 +9,9 @@ from aioesphomeapi import APIClient, HomeassistantServiceCall, UserService
 import pytest
 
 from .log_utils import LineWaiter
+from .state_utils import require_service
 from .types import APIClientConnectedFactory, RunCompiledFunction
+from .wait_utils import wait_or_fail
 
 SUBSCRIPTIONS = {
     ("select.mode", "options"),
@@ -72,13 +74,16 @@ async def test_api_homeassistant_entities(
     ):
         entities, services = await client.list_entities_services()
         keys = {entity.name: entity.key for entity in entities}
-        dump_select = next(s for s in services if s.name == "dump_select")
+        dump_select = require_service(services, "dump_select")
         client.subscribe_service_calls(calls.put_nowait)
         client.subscribe_home_assistant_states(on_state_sub)
-        try:
-            await asyncio.wait_for(all_subscribed, timeout=5.0)
-        except TimeoutError:
-            pytest.fail(f"never subscribed: {SUBSCRIPTIONS - subscribed}")
+        await wait_or_fail(
+            all_subscribed,
+            5.0,
+            "never subscribed",
+            expected=SUBSCRIPTIONS,
+            subscribed=subscribed,
+        )
 
         await _check_select(client, waiter, keys, dump_select, next_call)
         await _check_text(client, waiter, keys, next_call)
@@ -190,8 +195,21 @@ async def _check_text(
     )
     await waiter.wait_for("Can't convert 'min' value 'abc'", timeout=5.0)
     await waiter.wait_for("Can't convert 'max' value 'x'", timeout=5.0)
+    # A get takes one state per subscription pass, so a second one waits for the next pass
+    client.send_home_assistant_state("input_text.name", "mode", "password")
+    resent = asyncio.get_running_loop().create_future()
+
+    def on_resent(entity_id: str, attribute: str | None) -> None:
+        if (entity_id, attribute) == ("input_text.name", "mode") and not resent.done():
+            resent.set_result(None)
+
+    client.subscribe_home_assistant_states(on_resent)
+    await wait_or_fail(resent, 5.0, "get not sent again")
     client.send_home_assistant_state("input_text.name", "mode", "text")
     await waiter.wait_for("'input_text.name': Mode retrieved: text", timeout=5.0)
+    assert not any(
+        "'input_text.name': Mode retrieved: password" in line for line in waiter.lines
+    )
 
     client.send_home_assistant_state("text.note", "", "hello")
     client.send_home_assistant_state("text.note", "", "hello")

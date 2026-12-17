@@ -8,9 +8,9 @@
 #include "esphome/components/microphone/microphone_source.h"
 #include "esphome/components/ring_buffer/ring_buffer.h"
 
-#include "esphome/core/automation.h"
 #include "esphome/core/component.h"
 #include "esphome/core/defines.h"
+#include "esphome/core/helpers.h"
 #include "esphome/core/static_task.h"
 
 #ifdef USE_OTA_STATE_LISTENER
@@ -23,6 +23,8 @@
 #include <frontend_util.h>
 
 namespace esphome::micro_wake_word {
+
+static constexpr uint16_t DEFAULT_RING_BUFFER_DURATION_MS = 120;
 
 enum State {
   STARTING,
@@ -54,6 +56,8 @@ class MicroWakeWord final : public Component
 
   void set_features_step_size(uint8_t step_size) { this->features_step_size_ = step_size; }
 
+  void set_ring_buffer_duration_ms(uint16_t duration_ms) { this->ring_buffer_duration_ms_ = duration_ms; }
+
   void set_microphone_source(microphone::MicrophoneSource *microphone_source) {
     this->microphone_source_ = microphone_source;
   }
@@ -62,7 +66,15 @@ class MicroWakeWord final : public Component
 
   void set_task_stack_in_psram(bool task_stack_in_psram) { this->task_stack_in_psram_ = task_stack_in_psram; }
 
-  Trigger<std::string> *get_wake_word_detected_trigger() { return &this->wake_word_detected_trigger_; }
+#ifdef USE_MICRO_WAKE_WORD_DETECTED_TRIGGER
+  /// Sets the on_wake_word_detected automation, run after the callbacks
+  void set_on_wake_word_detected(void (*callback)(const DetectionEvent &)) { this->on_wake_word_detected_ = callback; }
+#endif
+
+  /// The event's string pointers are only valid during the call.
+  template<typename F> void add_on_wake_word_detected_callback(F &&callback) {
+    this->wake_word_detected_callback_.add(std::forward<F>(callback));
+  }
 
   void add_wake_word_model(WakeWordModel *model);
 
@@ -98,6 +110,14 @@ class MicroWakeWord final : public Component
 
   // Intended for the voice assistant component to fetch VAD status
   bool get_vad_state() { return this->vad_state_; }
+
+  void set_vad_enabled(bool enabled) {
+    if (enabled) {
+      this->vad_model_->enable();
+    } else {
+      this->vad_model_->disable();
+    }
+  }
 #endif
 
   // Intended for the voice assistant component to access which wake words are available
@@ -106,7 +126,10 @@ class MicroWakeWord final : public Component
 
  protected:
   microphone::MicrophoneSource *microphone_source_{nullptr};
-  Trigger<std::string> wake_word_detected_trigger_;
+#ifdef USE_MICRO_WAKE_WORD_DETECTED_TRIGGER
+  void (*on_wake_word_detected_)(const DetectionEvent &){nullptr};
+#endif
+  LazyCallbackManager<void(const DetectionEvent &)> wake_word_detected_callback_;
   State state_{State::STOPPED};
 
   std::weak_ptr<ring_buffer::RingBuffer> ring_buffer_;
@@ -118,14 +141,15 @@ class MicroWakeWord final : public Component
   bool vad_state_{false};
 #endif
 
-  bool pending_start_{false};
-  bool pending_stop_{false};
+  // The last start() or stop() request; loop() moves the state toward it
+  bool want_running_{false};
 
   bool stop_after_detection_;
 
   bool task_stack_in_psram_{false};
 
   uint8_t features_step_size_;
+  uint16_t ring_buffer_duration_ms_{DEFAULT_RING_BUFFER_DURATION_MS};  // at most a second, see the schema
 
   // Audio frontend handles generating spectrogram features
   struct FrontendConfig frontend_config_;

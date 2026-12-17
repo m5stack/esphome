@@ -5,7 +5,6 @@ import esphome.config_validation as cv
 from esphome.const import (
     CONF_ADDRESS,
     CONF_EC,
-    CONF_ID,
     CONF_TEMPERATURE,
     ICON_THERMOMETER,
     STATE_CLASS_MEASUREMENT,
@@ -63,15 +62,11 @@ CONFIG_SCHEMA = (
 
 
 async def to_code(config: ConfigType) -> None:
-    var = cg.new_Pvariable(config[CONF_ID])
-    await cg.register_component(var, config)
-    await i2c.register_i2c_device(var, config)
+    var = await i2c.new_i2c_component(config)
 
-    sensors = sensor.sub_sensors(config)
-    await sensors(CONF_E25, var.set_e25_sensor)
-    await sensors(CONF_EC, var.set_ec_sensor)
-    await sensors(CONF_TEMPERATURE, var.set_temperature_sensor)
-    await sensors(CONF_VWC, var.set_vwc_sensor)
+    await sensor.sub_sensors(config, hub=var).each(
+        CONF_E25, CONF_EC, CONF_TEMPERATURE, CONF_VWC
+    )
 
 
 # Actions

@@ -9,8 +9,8 @@
 
 namespace esphome::socket::testing {
 
-// The size_t count packs into the pointer's padding; no RAM over a uint8_t.
-static_assert(sizeof(Ipv4Allow) == 2 * sizeof(void *), "unexpected padding in Ipv4Allow");
+// Entries pointer, count and the reject-log timestamp; nothing else may creep in.
+static_assert(sizeof(Ipv4Allow) <= 3 * sizeof(void *), "unexpected padding in Ipv4Allow");
 
 // 192.168.175.20/32 and 192.168.175.0/24, network order, host bits cleared,
 // mirroring what add_ipv4_allow emits.
@@ -21,9 +21,48 @@ static const Ipv4AllowEntry ENTRIES[] = {
 
 // Runs the peer through the same parser production addresses go through.
 static bool allows_peer(const Ipv4Allow &list, const char *ip) {
-  struct sockaddr_storage peer {};
+  struct sockaddr_storage peer{};
   EXPECT_NE(set_sockaddr(reinterpret_cast<struct sockaddr *>(&peer), sizeof(peer), ip, 0), 0);
   return list.allows(reinterpret_cast<const struct sockaddr *>(&peer));
+}
+
+// Exposes the reject-log limiter, the only trace the throttle leaves besides the log line.
+struct ThrottledAllow : public Ipv4Allow {
+  using Ipv4Allow::reject_log_;
+};
+
+// admit() with the same production parser.
+static bool admits_peer(Ipv4Allow &list, const char *ip, uint32_t now) {
+  struct sockaddr_storage peer{};
+  socklen_t len = set_sockaddr(reinterpret_cast<struct sockaddr *>(&peer), sizeof(peer), ip, 0);
+  EXPECT_NE(len, 0);
+  return list.admit(reinterpret_cast<const struct sockaddr *>(&peer), len, "test", now);
+}
+
+TEST(Ipv4Allow, AdmitLogsARejectAtMostOncePerInterval) {
+  ThrottledAllow list;
+  list.set(ENTRIES, std::size(ENTRIES));
+  EXPECT_TRUE(admits_peer(list, "192.168.175.66", 1000));
+  EXPECT_TRUE(admits_peer(list, "::ffff:192.168.175.20", 1000));
+  // Admitted peers log nothing, so the first reject still logs.
+  EXPECT_TRUE(list.reject_log_.ready(1000));
+
+  EXPECT_FALSE(admits_peer(list, "10.0.0.1", 1000));
+  EXPECT_FALSE(list.reject_log_.ready(1000));
+  // Inside the interval the peer is still refused, but the log line is skipped.
+  EXPECT_FALSE(admits_peer(list, "10.0.0.2", 1001));
+  EXPECT_FALSE(admits_peer(list, "10.0.0.3", 5999));
+  EXPECT_FALSE(list.reject_log_.ready(5999));
+  EXPECT_TRUE(list.reject_log_.ready(6000));
+  // Exactly one interval later it logs again.
+  EXPECT_FALSE(admits_peer(list, "10.0.0.4", 6000));
+  EXPECT_FALSE(list.reject_log_.ready(10999));
+  EXPECT_TRUE(list.reject_log_.ready(11000));
+  // An admitted peer leaves the throttle alone.
+  EXPECT_TRUE(admits_peer(list, "192.168.175.1", 6001));
+  EXPECT_FALSE(list.reject_log_.ready(10999));
+  EXPECT_TRUE(list.reject_log_.ready(11000));
+  list.dump_config("test");
 }
 
 TEST(Ipv4Allow, EmptyAllowsEveryPeer) {

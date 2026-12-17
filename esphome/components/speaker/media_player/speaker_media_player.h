@@ -6,11 +6,12 @@
 
 #include "esphome/components/audio/audio.h"
 #include "esphome/components/media_player/media_player.h"
+#include "esphome/components/speaker/announcement_volume.h"
 #include "esphome/components/speaker/speaker.h"
 
-#include "esphome/core/automation.h"
 #include "esphome/core/component.h"
 #include "esphome/core/defines.h"
+#include "esphome/core/helpers.h"
 #include "esphome/core/preferences.h"
 
 #ifdef USE_OTA_STATE_LISTENER
@@ -27,6 +28,8 @@ struct MediaCallCommand {
   optional<media_player::MediaPlayerCommand> command;
   optional<float> volume;
   optional<bool> announce;
+  // The caller asked for an announcement; `announce` is also forced on in single-pipeline mode
+  bool is_announcement{false};
   optional<std::string *> url;  // Must be manually deleted after receiving this struct from a queue
   optional<const audio::AudioFile *> file;
   optional<bool> enqueue;
@@ -35,6 +38,7 @@ struct MediaCallCommand {
 struct PlaylistItem {
   optional<std::string> url;
   optional<const audio::AudioFile *> file;
+  bool is_announcement{false};
 };
 
 struct VolumeRestoreState {
@@ -74,6 +78,9 @@ class SpeakerMediaPlayer final : public Component,
   void set_volume_max(float volume_max) { this->volume_max_ = volume_max; }
   void set_volume_min(float volume_min) { this->volume_min_ = volume_min; }
 
+  /// @brief Sets the volume for announcements that start while nothing else is playing.
+  void set_announcement_volume(float announcement_volume);
+
   void set_announcement_speaker(Speaker *announcement_speaker) { this->announcement_speaker_ = announcement_speaker; }
   void set_announcement_format(const media_player::MediaPlayerSupportedFormat &announcement_format) {
     this->announcement_format_ = announcement_format;
@@ -83,9 +90,16 @@ class SpeakerMediaPlayer final : public Component,
     this->media_format_ = media_format;
   }
 
-  Trigger<> *get_mute_trigger() { return &this->mute_trigger_; }
-  Trigger<> *get_unmute_trigger() { return &this->unmute_trigger_; }
-  Trigger<float> *get_volume_trigger() { return &this->volume_trigger_; }
+#ifdef USE_SPEAKER_MEDIA_PLAYER_MUTE_CALLBACK
+  /// Called on the main loop with the new mute state
+  template<typename F> void add_on_mute_callback(F &&callback) { this->mute_callback_.add(std::forward<F>(callback)); }
+#endif
+#ifdef USE_SPEAKER_MEDIA_PLAYER_VOLUME_CALLBACK
+  /// Called on the main loop with the new volume
+  template<typename F> void add_on_volume_callback(F &&callback) {
+    this->volume_callback_.add(std::forward<F>(callback));
+  }
+#endif
 
   void play_file(const audio::AudioFile *media_file, bool announcement, bool enqueue);
 
@@ -98,6 +112,14 @@ class SpeakerMediaPlayer final : public Component,
 
   /// @brief Updates this->volume and saves volume/mute state to flash for restortation if publish is true.
   void set_volume_(float volume, bool publish = true);
+
+  /// @brief Remaps a volume to the configured limits and sends it to the speakers.
+  void apply_speaker_volume_(float volume);
+
+  /// @brief Returns a callable that sends a volume to the speakers, for announcement_volume_ to apply its changes.
+  auto speaker_volume_applier_() {
+    return [this](float volume) { this->apply_speaker_volume_(volume); };
+  }
 
   /// @brief Sets the mute state. Restores previous volume if unmuting. Always saves volume/mute state to flash for
   /// restoration.
@@ -162,12 +184,17 @@ class SpeakerMediaPlayer final : public Component,
   float volume_max_;
   float volume_min_;
 
+  AnnouncementVolume announcement_volume_;
+
   // Used to save volume/mute state for restoration on reboot
   ESPPreferenceObject pref_;
 
-  Trigger<> mute_trigger_;
-  Trigger<> unmute_trigger_;
-  Trigger<float> volume_trigger_;
+#ifdef USE_SPEAKER_MEDIA_PLAYER_MUTE_CALLBACK
+  LazyCallbackManager<void(bool)> mute_callback_;
+#endif
+#ifdef USE_SPEAKER_MEDIA_PLAYER_VOLUME_CALLBACK
+  LazyCallbackManager<void(float)> volume_callback_;
+#endif
 };
 
 }  // namespace esphome::speaker

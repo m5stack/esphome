@@ -17,9 +17,9 @@ void TemplateClimate::setup() {
   // NAN means the sensor went unavailable and is passed through rather than dropped; the second
   // check stops an unavailable sensor re-publishing forever, since NAN never equals NAN.
 #ifdef USE_SENSOR
-  if (this->sensor_ != nullptr) {
-    this->current_temperature = this->sensor_->state;
-    this->sensor_->add_on_state_callback([this](float state) {
+  if (this->temperature_sensor_ != nullptr) {
+    this->current_temperature = this->temperature_sensor_->state;
+    this->temperature_sensor_->add_on_state_callback([this](float state) {
       if (state != this->current_temperature && !(std::isnan(state) && std::isnan(this->current_temperature))) {
         this->current_temperature = state;
         this->publish_state();
@@ -50,61 +50,81 @@ void TemplateClimate::control(const climate::ClimateCall &call) {
   if (auto mode = call.get_mode()) {
     if (this->optimistic_)
       this->mode = *mode;
-    this->set_mode_trigger_.trigger(*mode);
+#ifdef USE_TEMPLATE_CLIMATE_SET_MODE_ACTION
+    this->set_mode_action_(*mode);
+#endif
   }
 
   if (auto target_temp = call.get_target_temperature()) {
     if (this->optimistic_)
       this->target_temperature = *target_temp;
-    this->set_target_temperature_trigger_.trigger(*target_temp);
+#ifdef USE_TEMPLATE_CLIMATE_SET_TARGET_TEMPERATURE_ACTION
+    this->set_target_temperature_action_(*target_temp);
+#endif
   }
 
   if (auto target_temp_low = call.get_target_temperature_low()) {
     if (this->optimistic_)
       this->target_temperature_low = *target_temp_low;
-    this->set_target_temperature_low_trigger_.trigger(*target_temp_low);
+#ifdef USE_TEMPLATE_CLIMATE_SET_TARGET_TEMPERATURE_LOW_ACTION
+    this->set_target_temperature_low_action_(*target_temp_low);
+#endif
   }
 
   if (auto target_temp_high = call.get_target_temperature_high()) {
     if (this->optimistic_)
       this->target_temperature_high = *target_temp_high;
-    this->set_target_temperature_high_trigger_.trigger(*target_temp_high);
+#ifdef USE_TEMPLATE_CLIMATE_SET_TARGET_TEMPERATURE_HIGH_ACTION
+    this->set_target_temperature_high_action_(*target_temp_high);
+#endif
   }
 
   if (auto target_humidity = call.get_target_humidity()) {
     if (this->optimistic_)
       this->target_humidity = *target_humidity;
-    this->set_target_humidity_trigger_.trigger(*target_humidity);
+#ifdef USE_TEMPLATE_CLIMATE_SET_TARGET_HUMIDITY_ACTION
+    this->set_target_humidity_action_(*target_humidity);
+#endif
   }
 
   if (auto fan_mode = call.get_fan_mode()) {
     if (this->optimistic_)
       this->set_fan_mode_(*fan_mode);
-    this->set_fan_mode_trigger_.trigger(*fan_mode);
+#ifdef USE_TEMPLATE_CLIMATE_SET_FAN_MODE_ACTION
+    this->set_fan_mode_action_(*fan_mode);
+#endif
   }
 
   if (call.has_custom_fan_mode()) {
     if (this->optimistic_)
       this->set_custom_fan_mode_(call.get_custom_fan_mode());
-    this->set_custom_fan_mode_trigger_.trigger(call.get_custom_fan_mode());
+#ifdef USE_TEMPLATE_CLIMATE_SET_CUSTOM_FAN_MODE_ACTION
+    this->set_custom_fan_mode_action_(call.get_custom_fan_mode());
+#endif
   }
 
   if (auto swing_mode = call.get_swing_mode()) {
     if (this->optimistic_)
       this->swing_mode = *swing_mode;
-    this->set_swing_mode_trigger_.trigger(*swing_mode);
+#ifdef USE_TEMPLATE_CLIMATE_SET_SWING_MODE_ACTION
+    this->set_swing_mode_action_(*swing_mode);
+#endif
   }
 
   if (auto preset = call.get_preset()) {
     if (this->optimistic_)
       this->set_preset_(*preset);
-    this->set_preset_trigger_.trigger(*preset);
+#ifdef USE_TEMPLATE_CLIMATE_SET_PRESET_ACTION
+    this->set_preset_action_(*preset);
+#endif
   }
 
   if (call.has_custom_preset()) {
     if (this->optimistic_)
       this->set_custom_preset_(call.get_custom_preset());
-    this->set_custom_preset_trigger_.trigger(call.get_custom_preset());
+#ifdef USE_TEMPLATE_CLIMATE_SET_CUSTOM_PRESET_ACTION
+    this->set_custom_preset_action_(call.get_custom_preset());
+#endif
   }
 
   if (this->optimistic_)
@@ -115,7 +135,7 @@ void TemplateClimate::control(const climate::ClimateCall &call) {
 // so check here instead -- otherwise a typo is published as state the receiving end will reject.
 void TemplateClimate::set_mode(climate::ClimateMode mode) {
   if (!this->traits_.supports_mode(mode)) {
-    ESP_LOGW(TAG, "'%s' - Unsupported mode %u", this->get_name().c_str(), static_cast<unsigned>(mode));
+    ESP_LOGW(TAG, "'%s' - Unsupported mode %u", LOG_STR_ARG(this->get_log_name()), static_cast<unsigned>(mode));
     return;
   }
   this->mode = mode;
@@ -123,7 +143,8 @@ void TemplateClimate::set_mode(climate::ClimateMode mode) {
 
 void TemplateClimate::set_swing_mode(climate::ClimateSwingMode swing_mode) {
   if (!this->traits_.supports_swing_mode(swing_mode)) {
-    ESP_LOGW(TAG, "'%s' - Unsupported swing mode %u", this->get_name().c_str(), static_cast<unsigned>(swing_mode));
+    ESP_LOGW(TAG, "'%s' - Unsupported swing mode %u", LOG_STR_ARG(this->get_log_name()),
+             static_cast<unsigned>(swing_mode));
     return;
   }
   this->swing_mode = swing_mode;
@@ -131,7 +152,7 @@ void TemplateClimate::set_swing_mode(climate::ClimateSwingMode swing_mode) {
 
 void TemplateClimate::set_fan_mode(climate::ClimateFanMode fan_mode) {
   if (!this->traits_.supports_fan_mode(fan_mode)) {
-    ESP_LOGW(TAG, "'%s' - Unsupported fan mode %u", this->get_name().c_str(), static_cast<unsigned>(fan_mode));
+    ESP_LOGW(TAG, "'%s' - Unsupported fan mode %u", LOG_STR_ARG(this->get_log_name()), static_cast<unsigned>(fan_mode));
     return;
   }
   this->set_fan_mode_(fan_mode);
@@ -139,7 +160,7 @@ void TemplateClimate::set_fan_mode(climate::ClimateFanMode fan_mode) {
 
 void TemplateClimate::set_preset(climate::ClimatePreset preset) {
   if (!this->traits_.supports_preset(preset)) {
-    ESP_LOGW(TAG, "'%s' - Unsupported preset %u", this->get_name().c_str(), static_cast<unsigned>(preset));
+    ESP_LOGW(TAG, "'%s' - Unsupported preset %u", LOG_STR_ARG(this->get_log_name()), static_cast<unsigned>(preset));
     return;
   }
   this->set_preset_(preset);
@@ -147,7 +168,7 @@ void TemplateClimate::set_preset(climate::ClimatePreset preset) {
 
 void TemplateClimate::set_custom_fan_mode(StringRef mode) {
   if (this->find_custom_fan_mode_(mode.c_str(), mode.size()) == nullptr) {
-    ESP_LOGW(TAG, "'%s' - Unsupported custom fan mode '%s'", this->get_name().c_str(), mode.c_str());
+    ESP_LOGW(TAG, "'%s' - Unsupported custom fan mode '%s'", LOG_STR_ARG(this->get_log_name()), mode.c_str());
     return;
   }
   this->set_custom_fan_mode_(mode);
@@ -155,7 +176,7 @@ void TemplateClimate::set_custom_fan_mode(StringRef mode) {
 
 void TemplateClimate::set_custom_preset(StringRef preset) {
   if (this->find_custom_preset_(preset.c_str(), preset.size()) == nullptr) {
-    ESP_LOGW(TAG, "'%s' - Unsupported custom preset '%s'", this->get_name().c_str(), preset.c_str());
+    ESP_LOGW(TAG, "'%s' - Unsupported custom preset '%s'", LOG_STR_ARG(this->get_log_name()), preset.c_str());
     return;
   }
   this->set_custom_preset_(preset);

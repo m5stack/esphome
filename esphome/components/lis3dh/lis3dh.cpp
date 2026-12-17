@@ -1,6 +1,7 @@
 #include "lis3dh.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
+#include "esphome/core/progmem.h"
 
 namespace esphome::lis3dh {
 
@@ -10,16 +11,8 @@ ESPHOME_LOG_TAG(TAG, "lis3dh");
 // operating mode, since the chip leaves the unused low bits at zero.
 static const float SCALE_G[] PROGMEM = {0.0625e-3f, 0.125e-3f, 0.25e-3f, 0.75e-3f};
 
-static const LogString *mode_to_str(LIS3DHOperatingMode mode) {
-  switch (mode) {
-    case LIS3DH_MODE_LOW_POWER:
-      return LOG_STR("low power (8-bit)");
-    case LIS3DH_MODE_NORMAL:
-      return LOG_STR("normal (10-bit)");
-    default:
-      return LOG_STR("high resolution (12-bit)");
-  }
-}
+// Indexed by LIS3DHOperatingMode
+PROGMEM_STRING_TABLE(ModeStrings, "low power (8-bit)", "normal (10-bit)", "high resolution (12-bit)");
 
 // Output data rate in Hz, indexed by the ODR field minus one.
 static const uint16_t RATE_HZ[] PROGMEM = {1, 10, 25, 50, 100, 200, 400, 1620, 1344};
@@ -27,21 +20,11 @@ static const uint16_t RATE_HZ[] PROGMEM = {1, 10, 25, 50, 100, 200, 400, 1620, 1
 void LIS3DHComponent::setup() {
   MotionComponent::setup();
 
-  uint8_t who_am_i = 0;
-  if (!this->read_byte(LIS3DH_REG_WHO_AM_I, &who_am_i)) {
-    ESP_LOGE(TAG, "Failed to read chip ID - check wiring / address");
-    this->mark_failed();
+  if (!this->check_chip_id(this, LIS3DH_REG_WHO_AM_I, LIS3DH_WHO_AM_I_VALUE))
     return;
-  }
-  if (who_am_i != LIS3DH_WHO_AM_I_VALUE) {
-    ESP_LOGE(TAG, "Wrong chip ID: 0x%02X (expected 0x%02X)", who_am_i, LIS3DH_WHO_AM_I_VALUE);
-    this->mark_failed();
-    return;
-  }
 
   if (!this->setup_accelerometer_() || !this->setup_temperature_() || !this->setup_interrupt_()) {
-    ESP_LOGE(TAG, "Failed to configure sensor");
-    this->mark_failed();
+    this->mark_failed(LOG_STR("Failed to configure sensor"));
     return;
   }
 }
@@ -63,8 +46,11 @@ bool LIS3DHComponent::setup_accelerometer_() {
 
 bool LIS3DHComponent::setup_temperature_() {
   // Only power the ADC / temperature sensor when a temperature sensor is used.
-  uint8_t temp_cfg =
-      this->temperature_callback_.empty() ? 0x00 : (uint8_t) (LIS3DH_TEMP_CFG_ADC_EN | LIS3DH_TEMP_CFG_TEMP_EN);
+  uint8_t temp_cfg = 0x00;
+#ifdef USE_MOTION_TEMPERATURE_PUBLISHER
+  if (this->temperature_publisher_ != nullptr)
+    temp_cfg = LIS3DH_TEMP_CFG_ADC_EN | LIS3DH_TEMP_CFG_TEMP_EN;
+#endif
   return this->write_byte(LIS3DH_REG_TEMP_CFG, temp_cfg);
 }
 
@@ -119,16 +105,14 @@ bool LIS3DHComponent::setup_interrupt_() {
 void LIS3DHComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "LIS3DH:");
   LOG_I2C_DEVICE(this);
-  if (this->is_failed()) {
-    ESP_LOGE(TAG, ESP_LOG_MSG_COMM_FAIL);
+  if (this->is_failed())
     return;
-  }
 
   ESP_LOGCONFIG(TAG,
                 "  Range: ±%ug\n"
                 "  Operating mode: %s\n"
                 "  Data rate: %uHz",
-                2u << this->range_, LOG_STR_ARG(mode_to_str(this->operating_mode_)),
+                2u << this->range_, LOG_STR_ARG(ModeStrings::get_log_str(this->operating_mode_)),
                 (unsigned) progmem_read_uint16(&RATE_HZ[this->data_rate_ - 1]));
   if (this->interrupt_axes_cfg_ != 0) {
     ESP_LOGCONFIG(TAG,
@@ -156,40 +140,44 @@ bool LIS3DHComponent::update_data(motion::MotionData &data) {
   if (this->is_failed())
     return false;
 
-  uint8_t raw[6];
-  if (!this->read_bytes(LIS3DH_REG_OUT_X_L | LIS3DH_AUTO_INCREMENT, raw, 6)) {
+  int16_t raw[3];
+  if (!this->read_bytes_16_le(LIS3DH_REG_OUT_X_L | LIS3DH_AUTO_INCREMENT, raw, 3)) {
     this->status_set_warning(LOG_STR("Failed to read acceleration data"));
     return false;
   }
 
-  float scale;
-  progmem_memcpy(&scale, &SCALE_G[this->range_], sizeof(scale));
+  const float scale = progmem_load(&SCALE_G[this->range_]);
 
   // Data is little-endian and left-justified in a signed 16-bit register.
-  int16_t raw_x = (int16_t) encode_uint16(raw[1], raw[0]);
-  int16_t raw_y = (int16_t) encode_uint16(raw[3], raw[2]);
-  int16_t raw_z = (int16_t) encode_uint16(raw[5], raw[4]);
+  int16_t raw_x = raw[0];
+  int16_t raw_y = raw[1];
+  int16_t raw_z = raw[2];
   ESP_LOGV(TAG, "Read raw accel data: %d, %d, %d", raw_x, raw_y, raw_z);
   data.acceleration[motion::X_AXIS] = raw_x * scale;
   data.acceleration[motion::Y_AXIS] = raw_y * scale;
   data.acceleration[motion::Z_AXIS] = raw_z * scale;
 
-  if (this->temperature_callback_.empty() || this->publish_temperature_())
-    this->status_clear_warning();
+#ifdef USE_MOTION_TEMPERATURE_PUBLISHER
+  if (this->temperature_publisher_ != nullptr && !this->publish_temperature_())
+    return true;
+#endif
+  this->status_clear_warning();
   return true;
 }
 
+#ifdef USE_MOTION_TEMPERATURE_PUBLISHER
 bool LIS3DHComponent::publish_temperature_() {
-  uint8_t raw[2];
-  if (!this->read_bytes(LIS3DH_REG_OUT_ADC3_L | LIS3DH_AUTO_INCREMENT, raw, 2)) {
+  int16_t raw;
+  if (!this->read_bytes_16_le(LIS3DH_REG_OUT_ADC3_L | LIS3DH_AUTO_INCREMENT, &raw, 1)) {
     this->status_set_warning(LOG_STR("Failed to read temperature data"));
     return false;
   }
   // Signed, left-justified, relative value with 1 °C per count of the high byte; the
   // low byte carries the fractional bits in the modes that have them.
-  float temperature = (int16_t) encode_uint16(raw[1], raw[0]) / 256.0f + LIS3DH_TEMP_REFERENCE_C;
-  this->temperature_callback_.call(temperature);
+  float temperature = raw / 256.0f + LIS3DH_TEMP_REFERENCE_C;
+  this->temperature_publisher_(temperature);
   return true;
 }
+#endif
 
 }  // namespace esphome::lis3dh

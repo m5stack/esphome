@@ -36,10 +36,21 @@ void I2SAudioSpeakerBase::setup() {
     return;
   }
 
-  // Initialize volume control. When audio_dac is configured, this sets the DAC volume and mute state.
+  // Initialize volume control. When audio_dac is configured, this sets every DAC's volume and mute state.
   // When no audio_dac is configured, this initializes software volume control.
   this->set_volume(this->volume_);
   this->set_mute_state(this->mute_state_);
+
+#ifdef USE_I2S_AUDIO_FULL_DUPLEX
+  // The parent set up before us and already routed dout to the shared TX channel, which is never re-initialized.
+  // Parking would detach the pin for good. SPDIF speakers cannot use a full duplex bus.
+  if (this->parent_->is_full_duplex()) {
+    if (this->parent_->is_failed()) {
+      this->mark_failed(LOG_STR("Full duplex bus setup failed"));
+    }
+    return;
+  }
+#endif
 
   // Until the I2S driver first starts, dout sits in its reset state (often pulled high, or a JTAG
   // function on the ESP32-S3), which keeps a SPDIF optical transmitter lit. Park it low now.
@@ -90,10 +101,15 @@ void I2SAudioSpeakerBase::loop() {
     this->state_ = speaker::STATE_RUNNING;
 #ifdef USE_AUDIO_DAC
     // The task raises TASK_RUNNING only after enabling the channel, so the clocks are already running
-    if (this->audio_dac_ != nullptr) {
-      this->audio_dac_->on_audio_started();
-    }
+    this->notify_audio_dacs_started_();
 #endif  // USE_AUDIO_DAC
+  }
+  if ((this->state_ == speaker::STATE_RUNNING) && (event_group_bits & SpeakerEventGroupBits::TASK_IDLE)) {
+    ESP_LOGV(TAG, "Idle");
+    this->state_ = speaker::STATE_IDLE;
+  } else if ((this->state_ == speaker::STATE_IDLE) && !(event_group_bits & SpeakerEventGroupBits::TASK_IDLE)) {
+    ESP_LOGV(TAG, "Playing");
+    this->state_ = speaker::STATE_RUNNING;
   }
   if (event_group_bits & SpeakerEventGroupBits::TASK_STOPPING) {
     ESP_LOGV(TAG, "Stopping");
@@ -130,7 +146,7 @@ void I2SAudioSpeakerBase::loop() {
 
   // Handle the speaker's state
   switch (this->state_) {
-    case speaker::STATE_STARTING:
+    case speaker::STATE_STARTING: {
       if (this->status_has_error()) {
         break;
       }
@@ -140,7 +156,21 @@ void I2SAudioSpeakerBase::loop() {
         break;
       }
 
-      if (this->start_i2s_driver(this->audio_stream_info_) != ESP_OK) {
+#ifdef USE_I2S_AUDIO_FULL_DUPLEX
+      if (this->parent_->is_tx_in_use()) {
+        // Another speaker on the bus is playing; wait for it to release the channel
+        break;
+      }
+#endif
+      const esp_err_t err = this->start_i2s_driver(this->audio_stream_info_);
+      if (err == ESP_ERR_NOT_SUPPORTED) {
+        // Retrying cannot help; stay stopped so the audio source gives up instead of waiting forever
+        ESP_LOGE(TAG, "Stream format not supported; not starting");
+        this->rejected_stream_info_ = this->audio_stream_info_;
+        this->state_ = speaker::STATE_STOPPED;
+        break;
+      }
+      if (err != ESP_OK) {
         ESP_LOGE(TAG, "Driver failed to start; retrying in 1 second");
         this->status_momentary_error(1000);
         break;
@@ -159,7 +189,9 @@ void I2SAudioSpeakerBase::loop() {
         this->stop_i2s_driver_(false);  // Stops the driver to return the lock; will be reloaded in next attempt
       }
       break;
+    }
     case speaker::STATE_RUNNING:   // Intentional fallthrough
+    case speaker::STATE_IDLE:      // Intentional fallthrough
     case speaker::STATE_STOPPING:  // Intentional fallthrough
     case speaker::STATE_STOPPED:
       break;
@@ -178,7 +210,7 @@ void I2SAudioSpeakerBase::set_mute_state(bool mute_state) {
 
 void I2SAudioSpeakerBase::post_software_gain_(uint32_t rate_samples) {
 #ifdef USE_AUDIO_DAC
-  if (this->audio_dac_ != nullptr) {
+  if (this->has_audio_dac_()) {
     return;  // Hardware volume; the ramp stays at unity
   }
 #endif  // USE_AUDIO_DAC
@@ -200,18 +232,18 @@ size_t I2SAudioSpeakerBase::play(const uint8_t *data, size_t length, TickType_t 
     return 0;
   }
 
-  if (this->state_ != speaker::STATE_RUNNING && this->state_ != speaker::STATE_STARTING) {
+  if (!this->is_running() && this->state_ != speaker::STATE_STARTING) {
     this->start();
   }
 
-  if (this->state_ != speaker::STATE_RUNNING) {
+  if (!this->is_running()) {
     // Unable to write data to a running speaker, so delay the max amount of time so it can get ready
     vTaskDelay(ticks_to_wait);
     ticks_to_wait = 0;
   }
 
   size_t bytes_written = 0;
-  if (this->state_ == speaker::STATE_RUNNING) {
+  if (this->is_running()) {
     std::shared_ptr<ring_buffer::RingBuffer> temp_ring_buffer = this->audio_ring_buffer_.lock();
     if (temp_ring_buffer != nullptr) {
       // The weak_ptr locks successfully only while the speaker task owns the ring buffer, so it is safe to write
@@ -230,6 +262,11 @@ bool I2SAudioSpeakerBase::has_buffered_data() const {
   return false;
 }
 
+bool I2SAudioSpeakerBase::has_unplayed_audio() const {
+  // Ring buffer first: the task clears TASK_IDLE before emptying it
+  return this->has_buffered_data() || !(xEventGroupGetBits(this->event_group_) & SpeakerEventGroupBits::TASK_IDLE);
+}
+
 void I2SAudioSpeakerBase::speaker_task(void *params) {
   I2SAudioSpeakerBase *this_speaker = (I2SAudioSpeakerBase *) params;
   this_speaker->run_speaker_task();
@@ -238,7 +275,10 @@ void I2SAudioSpeakerBase::speaker_task(void *params) {
 void I2SAudioSpeakerBase::start() {
   if (!this->is_ready() || this->is_failed() || this->status_has_error())
     return;
-  if ((this->state_ == speaker::STATE_STARTING) || (this->state_ == speaker::STATE_RUNNING))
+  if ((this->state_ == speaker::STATE_STARTING) || this->is_running())
+    return;
+  // play() calls start() on every write, so without this a rejected stream would be retried and logged nonstop
+  if (this->rejected_stream_info_.has_value() && this->rejected_stream_info_.value() == this->audio_stream_info_)
     return;
 
   xEventGroupSetBits(this->event_group_, SpeakerEventGroupBits::COMMAND_START);
@@ -247,6 +287,12 @@ void I2SAudioSpeakerBase::start() {
 void I2SAudioSpeakerBase::stop() { this->stop_(false); }
 
 void I2SAudioSpeakerBase::finish() { this->stop_(true); }
+
+void I2SAudioSpeakerBase::drain() {
+  if (!this->drain_keeps_running_) {
+    this->finish();
+  }
+}
 
 void I2SAudioSpeakerBase::stop_(bool wait_on_empty) {
   if (!this->is_ready() || this->is_failed())
@@ -277,6 +323,15 @@ esp_err_t I2SAudioSpeakerBase::init_i2s_channel_(const i2s_chan_config_t &chan_c
     return err;
   }
 
+  err = this->prepare_event_queues_(event_queue_size);
+  if (err != ESP_OK) {
+    this->delete_channel_();
+    this->parent_->unlock();
+  }
+  return err;
+}
+
+esp_err_t I2SAudioSpeakerBase::prepare_event_queues_(size_t event_queue_size) {
   // Both queues are drained by the speaker task before it preloads, whether the channel is new or kept
   if (this->i2s_event_queue_ == nullptr) {
     this->i2s_event_queue_ = xQueueCreate(event_queue_size, sizeof(int64_t));
@@ -290,15 +345,41 @@ esp_err_t I2SAudioSpeakerBase::init_i2s_channel_(const i2s_chan_config_t &chan_c
 
   if (this->i2s_event_queue_ == nullptr || this->write_records_queue_ == nullptr) {
     ESP_LOGE(TAG, "Failed to allocate I2S event queue(s)");
-    this->delete_channel_();
-    this->parent_->unlock();
     return ESP_ERR_NO_MEM;
   }
 
   return ESP_OK;
 }
 
+#ifdef USE_I2S_AUDIO_FULL_DUPLEX
+esp_err_t I2SAudioSpeakerBase::acquire_full_duplex_channel_(size_t event_queue_size) {
+  this->tx_handle_ = this->parent_->acquire_tx_channel();
+  if (this->tx_handle_ == nullptr) {
+    ESP_LOGE(TAG, "Full duplex channel unavailable");
+    return ESP_ERR_INVALID_STATE;
+  }
+
+  esp_err_t err = this->prepare_event_queues_(event_queue_size);
+  if (err != ESP_OK) {
+    this->parent_->release_tx_channel();
+    this->tx_handle_ = nullptr;
+  }
+  return err;
+}
+#endif
+
 void I2SAudioSpeakerBase::stop_i2s_driver_(bool keep_channel) {
+#ifdef USE_I2S_AUDIO_FULL_DUPLEX
+  if (this->parent_->is_full_duplex()) {
+    // The parent owns the channel pair and its pins, so only hand the TX channel back
+    if (this->tx_handle_ != nullptr) {
+      this->parent_->release_tx_channel();
+      this->tx_handle_ = nullptr;
+    }
+    return;
+  }
+#endif
+
   if (this->tx_handle_ != nullptr) {
     i2s_channel_disable(this->tx_handle_);
     // A kept channel lets the next start skip i2s_new_channel and i2s_channel_init_std_mode, whose GPIO and
@@ -327,7 +408,6 @@ bool IRAM_ATTR I2SAudioSpeakerBase::i2s_on_sent_cb(i2s_chan_handle_t handle, i2s
 
   BaseType_t need_yield1 = pdFALSE;
   BaseType_t need_yield2 = pdFALSE;
-  BaseType_t need_yield3 = pdFALSE;
 
   I2SAudioSpeakerBase *this_speaker = (I2SAudioSpeakerBase *) user_ctx;
 
@@ -335,18 +415,28 @@ bool IRAM_ATTR I2SAudioSpeakerBase::i2s_on_sent_cb(i2s_chan_handle_t handle, i2s
     // Queue is full, so discard the oldest event. The lockstep queues are now desynced; the task resyncs them.
     int64_t dummy;
     xQueueReceiveFromISR(this_speaker->i2s_event_queue_, &dummy, &need_yield1);
-    xEventGroupSetBitsFromISR(this_speaker->event_group_, SpeakerEventGroupBits::ERR_DROPPED_EVENT, &need_yield2);
+    this_speaker->dropped_event_.store(1, std::memory_order_relaxed);
   }
 
-  xQueueSendToBackFromISR(this_speaker->i2s_event_queue_, &now, &need_yield3);
+  xQueueSendToBackFromISR(this_speaker->i2s_event_queue_, &now, &need_yield2);
 
-  return need_yield1 | need_yield2 | need_yield3;
+  // The buffer the DMA starts now must already have a write record waiting. If it does not, the DMA plays it unwritten,
+  // so this event takes the next buffer's record and every later timestamp is one buffer early.
+  // Events are read before records on purpose: if the task pops a pair between the reads on the other core, the check
+  // can only raise a false alarm instead of missing an underrun.
+  const UBaseType_t events_waiting = uxQueueMessagesWaitingFromISR(this_speaker->i2s_event_queue_);
+  const UBaseType_t records_waiting = uxQueueMessagesWaitingFromISR(this_speaker->write_records_queue_);
+  if (records_waiting <= events_waiting) {
+    this_speaker->late_buffer_.store(1, std::memory_order_relaxed);
+  }
+
+  return need_yield1 | need_yield2;
 }
 
 void I2SAudioSpeakerBase::drain_lockstep_(uint32_t extra_frames) {
   // Stop DMA so no more completion events arrive while the queues are rebuilt
   i2s_channel_disable(this->tx_handle_);
-  xEventGroupClearBits(this->event_group_, SpeakerEventGroupBits::ERR_DROPPED_EVENT);
+  this->clear_lockstep_errors_();
 
   uint32_t frames = extra_frames;
   uint32_t record_frames = 0;
@@ -361,9 +451,40 @@ void I2SAudioSpeakerBase::drain_lockstep_(uint32_t extra_frames) {
   }
 }
 
+bool I2SAudioSpeakerBase::take_lockstep_error_() {
+  if (this->dropped_event_.exchange(0, std::memory_order_relaxed) != 0) {
+    ESP_LOGE(TAG, "ISR event queue overflow, resyncing DMA lockstep");
+    return true;
+  }
+  if (this->late_buffer_.exchange(0, std::memory_order_relaxed) != 0) {
+    ESP_LOGW(TAG, "DMA underrun, resyncing DMA lockstep");
+    return true;
+  }
+  return false;
+}
+
+bool I2SAudioSpeakerBase::leave_idle_if_needed_(uint32_t event_group_bits,
+                                                const audio::RingBufferAudioSource &audio_source) {
+  if (!(event_group_bits & SpeakerEventGroupBits::TASK_IDLE)) {
+    return false;
+  }
+  if (this->pause_state_ || audio_source.has_buffered_data()) {
+    xEventGroupClearBits(this->event_group_, SpeakerEventGroupBits::TASK_IDLE);
+    return false;
+  }
+  return true;
+}
+
+void I2SAudioSpeakerBase::enter_idle_if_drained_(uint32_t pending_real_dma_buffers,
+                                                 const audio::RingBufferAudioSource &audio_source) {
+  if (!this->pause_state_ && (pending_real_dma_buffers == 0) && !audio_source.has_buffered_data()) {
+    xEventGroupSetBits(this->event_group_, SpeakerEventGroupBits::TASK_IDLE);
+  }
+}
+
 void I2SAudioSpeakerBase::apply_software_volume_(uint8_t *data, size_t bytes_read) {
 #ifdef USE_AUDIO_DAC
-  if (this->audio_dac_ != nullptr) {
+  if (this->has_audio_dac_()) {
     return;  // Hardware volume; the ramp is never targeted
   }
 #endif  // USE_AUDIO_DAC
@@ -372,9 +493,9 @@ void I2SAudioSpeakerBase::apply_software_volume_(uint8_t *data, size_t bytes_rea
                            this->current_stream_info_.bytes_to_samples(bytes_read));
 }
 
-bool I2SAudioSpeakerBase::esp32_mono_swap_needed_() const {
+bool I2SAudioSpeakerBase::esp32_mono_swap_needed(const audio::AudioStreamInfo &stream_info) {
 #ifdef USE_ESP32_VARIANT_ESP32
-  return this->output_stream_info_.get_channels() == 1 && this->output_stream_info_.get_bits_per_sample() == 16;
+  return stream_info.get_channels() == 1 && stream_info.get_bits_per_sample() == 16;
 #else
   return false;
 #endif  // USE_ESP32_VARIANT_ESP32

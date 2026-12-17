@@ -5,7 +5,6 @@
 #include "esphome/core/log.h"
 #include "esphome/core/progmem.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -21,6 +20,9 @@ static constexpr uint32_t COMMAND_GAP_MS = 100;
 static constexpr uint32_t COALESCE_MS = 1000;
 static constexpr uint32_t DEFAULT_TIMEOUT_MS = 1000;
 static constexpr uint32_t LONG_TIMEOUT_MS = 2000;
+static constexpr uint32_t FACTORY_RESET_TIMEOUT_MS = 3000;
+// resetSystem has no answer; this is how long the module takes to boot again
+static constexpr uint32_t RESTART_MS = 1500;
 static constexpr uint32_t GIVE_UP_BACKOFF_MS = 30000;
 // Presence frames come every second (setUartOutput period); this long without one means the module lost them
 static constexpr uint32_t FRAME_TIMEOUT_MS = 10000;
@@ -61,15 +63,6 @@ static bool starts_with(const char *str, ESPHOME_PGM_P prefix) {
   return ESPHOME_strncmp_P(str, prefix, ESPHOME_strlen_P(prefix)) == 0;
 }
 
-static bool contains(const char *str, ESPHOME_PGM_P needle) {
-  const size_t len = ESPHOME_strlen_P(needle);
-  for (; *str != '\0'; str++) {
-    if (ESPHOME_strncmp_P(str, needle, len) == 0)
-      return true;
-  }
-  return false;
-}
-
 // Splits "a,b,c*" in place; returns the number of fields stored in `fields`
 static uint8_t split_fields(char *str, char **fields, uint8_t max_fields) {
   uint8_t count = 0;
@@ -91,9 +84,9 @@ static uint8_t split_fields(char *str, char **fields, uint8_t max_fields) {
 static bool answer_means_done(Operation operation, const char *line) {
   switch (operation) {
     case Operation::OPERATION_STOP:
-      return contains(line, ESPHOME_PSTR("stopped already"));
+      return ESPHOME_strstr_P(line, ESPHOME_PSTR("stopped already")) != nullptr;
     case Operation::OPERATION_START:
-      return contains(line, ESPHOME_PSTR("started already"));
+      return ESPHOME_strstr_P(line, ESPHOME_PSTR("started already")) != nullptr;
     case Operation::OPERATION_SAVE:
       return starts_with(line, ESPHOME_PSTR("no parameter"));
     default:
@@ -101,27 +94,11 @@ static bool answer_means_done(Operation operation, const char *line) {
   }
 }
 
-static bool parse_float(const char *str, float &value) {
-  char *end;
-  value = strtof(str, &end);
-  return end != str && *end == '\0';
-}
+// Indexed by Operation
+PROGMEM_STRING_TABLE(OperationStrings, "none", "stop", "start", "restart", "factory reset", "write", "save", "read");
 
 static const LogString *operation_to_str(Operation operation) {
-  switch (operation) {
-    case Operation::OPERATION_STOP:
-      return LOG_STR("stop");
-    case Operation::OPERATION_START:
-      return LOG_STR("start");
-    case Operation::OPERATION_WRITE:
-      return LOG_STR("write");
-    case Operation::OPERATION_SAVE:
-      return LOG_STR("save");
-    case Operation::OPERATION_READ:
-      return LOG_STR("read");
-    default:
-      return LOG_STR("none");
-  }
+  return OperationStrings::get_log_str(operation, Operation::OPERATION_NONE);
 }
 
 DFRobotSEN0609Component::DFRobotSEN0609Component(RunMode mode) : mode_(mode) {
@@ -140,9 +117,9 @@ void DFRobotSEN0609Component::dump_config() {
   LOG_BINARY_SENSOR("  ", "HasTarget", this->has_target_binary_sensor_);
 #endif
 #ifdef USE_SENSOR
-  LOG_SENSOR("  ", "TargetDistance", this->target_distance_sensor_);
-  LOG_SENSOR("  ", "TargetSpeed", this->target_speed_sensor_);
-  LOG_SENSOR("  ", "TargetEnergy", this->target_energy_sensor_);
+  LOG_SENSOR_WITH_DEDUP("  ", "TargetDistance", this->target_distance_sensor_);
+  LOG_SENSOR_WITH_DEDUP("  ", "TargetSpeed", this->target_speed_sensor_);
+  LOG_SENSOR_WITH_DEDUP("  ", "TargetEnergy", this->target_energy_sensor_);
 #endif
 #ifdef USE_TEXT_SENSOR
   LOG_TEXT_SENSOR("  ", "Version", this->version_text_sensor_);
@@ -161,6 +138,11 @@ void DFRobotSEN0609Component::dump_config() {
 #ifdef USE_SELECT
   LOG_SELECT("  ", "OutPinLevel", this->out_pin_level_select_);
 #endif
+#ifdef USE_BUTTON
+  LOG_BUTTON("  ", "FactoryReset", this->factory_reset_button_);
+  LOG_BUTTON("  ", "Query", this->query_params_button_);
+  LOG_BUTTON("  ", "Restart", this->restart_button_);
+#endif
 }
 
 void DFRobotSEN0609Component::setup() {
@@ -170,58 +152,33 @@ void DFRobotSEN0609Component::setup() {
     switch_::Switch *sw = this->switches_[i];
     if (sw == nullptr)
       continue;
-    const bool on = sw->get_initial_state_with_restore_mode().value_or(true);
-    this->publish_switch_(static_cast<SwitchSetting>(i), on != sw->is_inverted());
+    // A disabled restore mode leaves the switch on, which an inverted switch writes as off
+    this->publish_switch_(static_cast<SwitchSetting>(i), sw->get_initial_write_state().value_or(!sw->is_inverted()));
   }
 #endif
   this->queue_configuration_();
 }
 
 void DFRobotSEN0609Component::loop() {
-  uint8_t buf[MAX_LINE_LENGTH];
-  size_t avail = this->available();
-  while (avail > 0) {
-    const size_t to_read = std::min(avail, sizeof(buf));
-    if (!this->read_array(buf, to_read)) {
-      if (!this->read_failed_) {
-        ESP_LOGW(TAG, "UART read failed");
-      }
-      this->read_failed_ = true;
-      break;
-    }
+  if (this->read_available<MAX_LINE_LENGTH>([this](uint8_t b) { this->readline_(b); })) {
     this->read_failed_ = false;
-    avail -= to_read;
-    for (size_t i = 0; i < to_read; i++)
-      this->readline_(buf[i]);
+  } else if (!this->read_failed_) {
+    ESP_LOGW(TAG, "UART read failed");
+    this->read_failed_ = true;
   }
   this->run_sequencer_();
 }
 
 void DFRobotSEN0609Component::readline_(uint8_t c) {
-  if (c == '\r')
-    return;
-  if (c == '\n') {
-    if (!this->line_overflow_) {
-      this->line_[this->line_pos_] = '\0';
-      this->handle_line_(this->line_);
-    }
-    this->line_overflow_ = false;
-    this->line_pos_ = 0;
+  char *line = this->line_reader_.feed(c);
+  if (line != nullptr) {
+    this->handle_line_(line);
     return;
   }
-  if (this->line_overflow_)
-    return;
-  if (this->line_pos_ >= MAX_LINE_LENGTH - 1) {
-    ESP_LOGW(TAG, "Line too long, dropped");
-    this->line_overflow_ = true;
-    return;
-  }
-  this->line_[this->line_pos_++] = static_cast<char>(c);
+  this->line_reader_.log_if_overflowed(TAG);
   // The prompt has no line end, and the echo of the next command follows it on the same line
-  if (c == '>') {
-    this->line_[this->line_pos_] = '\0';
-    if (ESPHOME_strcmp_P(this->line_, ESPHOME_PSTR("DFRobot:/>")) == 0)
-      this->line_pos_ = 0;
+  if (c == '>' && ESPHOME_strcmp_P(this->line_reader_.partial(), ESPHOME_PSTR("DFRobot:/>")) == 0) {
+    this->line_reader_.reset();
   }
 }
 
@@ -240,9 +197,7 @@ void DFRobotSEN0609Component::handle_line_(char *line) {
         this->param_ == (software ? PARAM_SW_VERSION : PARAM_HW_VERSION))
       this->version_received_ = true;
 #ifdef USE_TEXT_SENSOR
-    text_sensor::TextSensor *sens = software ? this->version_text_sensor_ : this->hardware_version_text_sensor_;
-    if (sens != nullptr)
-      sens->publish_state(line + 16);
+    PUBLISH_STATE(software ? this->version_text_sensor_ : this->hardware_version_text_sensor_, line + 16);
 #endif
     return;
   }
@@ -264,11 +219,12 @@ void DFRobotSEN0609Component::handle_line_(char *line) {
     this->finish_operation_();
   } else if (starts_with(line, ESPHOME_PSTR("Response "))) {
     this->parse_response_(line + 9);
-  } else if (contains(line, ESPHOME_PSTR("not stopped"))) {
+  } else if (ESPHOME_strstr_P(line, ESPHOME_PSTR("not stopped")) != nullptr) {
     // Stop the sensor before the next attempt
     this->stopped_ = false;
     this->fail_operation_();
-  } else if (starts_with(line, ESPHOME_PSTR("Error")) || contains(line, ESPHOME_PSTR("not recognized"))) {
+  } else if (starts_with(line, ESPHOME_PSTR("Error")) ||
+             ESPHOME_strstr_P(line, ESPHOME_PSTR("not recognized")) != nullptr) {
     ESP_LOGW(TAG, "Command '%s' rejected: %s", this->command_, line);
     this->fail_operation_();
   } else {
@@ -286,8 +242,7 @@ void DFRobotSEN0609Component::handle_frame_(char *line) {
     }
     this->last_frame_ms_ = App.get_loop_component_start_time();
 #ifdef USE_BINARY_SENSOR
-    if (this->has_target_binary_sensor_ != nullptr)
-      this->has_target_binary_sensor_->publish_state(presence == '1');
+    PUBLISH_STATE(this->has_target_binary_sensor_, presence == '1');
 #endif
     return;
   }
@@ -297,9 +252,6 @@ void DFRobotSEN0609Component::handle_frame_(char *line) {
     return;
   }
   char *fields[FRAME_FIELDS];
-  float distance;
-  float speed;
-  float energy;
   if (split_fields(line + 7, fields, FRAME_FIELDS) < FRAME_FIELDS) {
     this->log_bad_frame_(LOG_STR("Malformed target frame"), line);
     return;
@@ -311,24 +263,25 @@ void DFRobotSEN0609Component::handle_frame_(char *line) {
   }
   if (*targets == 0) {
 #ifdef USE_BINARY_SENSOR
-    if (this->has_target_binary_sensor_ != nullptr)
-      this->has_target_binary_sensor_->publish_state(false);
+    PUBLISH_STATE(this->has_target_binary_sensor_, false);
 #endif
 #ifdef USE_SENSOR
     this->publish_target_(NAN, NAN, NAN);
 #endif
     return;
   }
-  if (!parse_float(fields[2], distance) || !parse_float(fields[3], speed) || !parse_float(fields[4], energy)) {
+  const optional<float> distance = parse_number<float>(fields[2]);
+  const optional<float> speed = parse_number<float>(fields[3]);
+  const optional<float> energy = parse_number<float>(fields[4]);
+  if (!distance.has_value() || !speed.has_value() || !energy.has_value()) {
     this->log_bad_frame_(LOG_STR("Malformed target frame"), line);
     return;
   }
 #ifdef USE_BINARY_SENSOR
-  if (this->has_target_binary_sensor_ != nullptr)
-    this->has_target_binary_sensor_->publish_state(true);
+  PUBLISH_STATE(this->has_target_binary_sensor_, true);
 #endif
 #ifdef USE_SENSOR
-  this->publish_target_(distance, speed, energy);
+  this->publish_target_(*distance, *speed, *energy);
 #endif
 }
 
@@ -341,17 +294,18 @@ void DFRobotSEN0609Component::log_bad_frame_(const LogString *problem, const cha
 }
 
 #ifdef USE_SENSOR
-static void publish_deduplicated(sensor::Sensor *sens, Deduplicator<float> &dedup, float value) {
-  if (sens == nullptr)
-    return;
-  if (std::isnan(value) ? dedup.next_unknown() : dedup.next(value))
-    sens->publish_state(value);
+static void publish_deduplicated(sensor::SensorWithDedup<float> &sens, float value) {
+  if (std::isnan(value)) {
+    sens.publish_state_unknown();
+  } else {
+    sens.publish_state_if_not_dup(value);
+  }
 }
 
 void DFRobotSEN0609Component::publish_target_(float distance, float speed, float energy) {
-  publish_deduplicated(this->target_distance_sensor_, this->distance_dedup_, distance);
-  publish_deduplicated(this->target_speed_sensor_, this->speed_dedup_, speed);
-  publish_deduplicated(this->target_energy_sensor_, this->energy_dedup_, energy);
+  publish_deduplicated(this->target_distance_sensor_, distance);
+  publish_deduplicated(this->target_speed_sensor_, speed);
+  publish_deduplicated(this->target_energy_sensor_, energy);
 }
 #endif
 
@@ -436,6 +390,21 @@ void DFRobotSEN0609Component::request_write_(Param param) {
     this->hold_(COALESCE_MS);
 }
 
+void DFRobotSEN0609Component::restart() {
+  this->restart_pending_ = true;
+  this->hold_(COMMAND_GAP_MS);
+}
+
+void DFRobotSEN0609Component::factory_reset() {
+  this->factory_reset_pending_ = true;
+  this->hold_(COMMAND_GAP_MS);
+}
+
+void DFRobotSEN0609Component::query_params() {
+  this->pending_reads_ |= this->wanted_reads_();
+  this->hold_(COMMAND_GAP_MS);
+}
+
 #ifdef USE_NUMBER
 void DFRobotSEN0609Component::control_number(NumberSetting setting, float value) {
   // The module needs min_range <= trigger_range <= max_range; a value not read yet is NAN and passes
@@ -455,6 +424,15 @@ void DFRobotSEN0609Component::control_number(NumberSetting setting, float value)
   this->request_write_(static_cast<Param>(progmem_read_byte(&NUMBER_PARAMS[setting])));
 }
 
+void DFRobotSEN0609Component::control_number(number::Number *number, float value) {
+  for (uint8_t i = 0; i < NUMBER_COUNT; i++) {
+    if (this->numbers_[i] == number) {
+      this->control_number(static_cast<NumberSetting>(i), value);
+      return;
+    }
+  }
+}
+
 void DFRobotSEN0609Component::forget_number_changes_(Param param, bool unknown) {
   for (uint8_t i = 0; i < NUMBER_COUNT; i++) {
     if (progmem_read_byte(&NUMBER_PARAMS[i]) != param)
@@ -467,8 +445,7 @@ void DFRobotSEN0609Component::forget_number_changes_(Param param, bool unknown) 
 
 void DFRobotSEN0609Component::publish_number_(NumberSetting setting, float value) {
   this->number_values_[setting] = value;
-  if (this->numbers_[setting] != nullptr)
-    this->numbers_[setting]->publish_state(value);
+  PUBLISH_STATE(this->numbers_[setting], value);
 }
 #endif
 
@@ -490,8 +467,7 @@ void DFRobotSEN0609Component::control_switch(SwitchSetting setting, bool state) 
 
 void DFRobotSEN0609Component::publish_switch_(SwitchSetting setting, bool state) {
   this->switch_states_[setting] = state;
-  if (this->switches_[setting] != nullptr)
-    this->switches_[setting]->publish_state(state);
+  PUBLISH_STATE(this->switches_[setting], state);
 }
 #endif
 
@@ -511,20 +487,42 @@ void DFRobotSEN0609Component::hold_(uint32_t duration_ms) {
 void DFRobotSEN0609Component::run_sequencer_() {
   const uint32_t now = App.get_loop_component_start_time();
   if (this->operation_ != Operation::OPERATION_NONE) {
-    const bool slow = this->operation_ == Operation::OPERATION_STOP || this->operation_ == Operation::OPERATION_SAVE;
-    if (now - this->sent_ms_ < (slow ? LONG_TIMEOUT_MS : DEFAULT_TIMEOUT_MS))
+    uint32_t timeout = DEFAULT_TIMEOUT_MS;
+    switch (this->operation_) {
+      case Operation::OPERATION_RESTART:
+        timeout = RESTART_MS;
+        break;
+      case Operation::OPERATION_FACTORY_RESET:
+        timeout = FACTORY_RESET_TIMEOUT_MS;
+        break;
+      case Operation::OPERATION_STOP:
+      case Operation::OPERATION_SAVE:
+        timeout = LONG_TIMEOUT_MS;
+        break;
+      default:
+        break;
+    }
+    if (now - this->sent_ms_ < timeout)
       return;
-    ESP_LOGD(TAG, "No answer to '%s'", this->command_);
-    this->fail_operation_();
+    if (this->operation_ == Operation::OPERATION_RESTART) {
+      this->finish_operation_();
+    } else {
+      ESP_LOGD(TAG, "No answer to '%s'", this->command_);
+      this->fail_operation_();
+    }
     return;
   }
   if (now - this->hold_start_ms_ < this->hold_ms_)
     return;
 
-  const bool work_pending = this->save_pending_ || this->pending_writes_ != 0 || this->pending_reads_ != 0;
+  const bool work_pending =
+      this->factory_reset_pending_ || this->save_pending_ || this->pending_writes_ != 0 || this->pending_reads_ != 0;
   Operation operation;
   Param param = PARAM_COUNT;
-  if (!work_pending) {
+  if (this->restart_pending_) {
+    // The reboot drops a write the module took but did not save; writes not sent yet are kept for after it
+    operation = this->stopped_ && this->save_pending_ ? Operation::OPERATION_SAVE : Operation::OPERATION_RESTART;
+  } else if (!work_pending) {
     if (!this->stopped_) {
       this->check_frames_(now);
       // Work given up on is tried again in a later sequence, so the sensor runs in between
@@ -539,6 +537,8 @@ void DFRobotSEN0609Component::run_sequencer_() {
     operation = Operation::OPERATION_START;
   } else if (!this->stopped_) {
     operation = Operation::OPERATION_STOP;
+  } else if (this->factory_reset_pending_) {
+    operation = Operation::OPERATION_FACTORY_RESET;
   } else if (this->pending_writes_ != 0) {
     operation = Operation::OPERATION_WRITE;
     param = static_cast<Param>(__builtin_ctz(this->pending_writes_));
@@ -610,6 +610,12 @@ bool DFRobotSEN0609Component::build_command_(Operation operation, Param param) {
       return true;
     case Operation::OPERATION_START:
       ESPHOME_strncpy_P(buf, ESPHOME_PSTR("sensorStart"), len);
+      return true;
+    case Operation::OPERATION_RESTART:
+      ESPHOME_strncpy_P(buf, ESPHOME_PSTR("resetSystem"), len);
+      return true;
+    case Operation::OPERATION_FACTORY_RESET:
+      ESPHOME_strncpy_P(buf, ESPHOME_PSTR("resetCfg"), len);
       return true;
     case Operation::OPERATION_SAVE:
       ESPHOME_strncpy_P(buf, ESPHOME_PSTR("saveConfig"), len);
@@ -785,6 +791,16 @@ void DFRobotSEN0609Component::finish_operation_() {
         this->status_clear_warning();
       this->sequence_failed_ = false;
       break;
+    case Operation::OPERATION_RESTART:
+      // The module starts sensing on its own after a reboot
+      this->restart_pending_ = false;
+      this->stopped_ = false;
+      this->queue_configuration_();
+      break;
+    case Operation::OPERATION_FACTORY_RESET:
+      this->factory_reset_pending_ = false;
+      this->queue_configuration_();
+      break;
     case Operation::OPERATION_WRITE:
       this->deferred_writes_ &= ~param_bit(this->param_);
       if (PERSISTENT_PARAMS & param_bit(this->param_))
@@ -846,6 +862,12 @@ void DFRobotSEN0609Component::fail_operation_() {
   ESP_LOGW(TAG, "Giving up on %s '%s'", LOG_STR_ARG(operation_to_str(operation)), this->command_);
   this->sequence_failed_ = true;
   switch (operation) {
+    case Operation::OPERATION_RESTART:
+      this->restart_pending_ = false;
+      break;
+    case Operation::OPERATION_FACTORY_RESET:
+      this->factory_reset_pending_ = false;
+      break;
     case Operation::OPERATION_WRITE:
 #ifdef USE_SWITCH
       if (is_led(this->param_)) {
