@@ -420,7 +420,8 @@ bool SCS9009Component::is_echo_() const {
 
 void SCS9009Component::dump_config() {
   ESP_LOGCONFIG(TAG, "SCS9009 bus:");
-  ESP_LOGCONFIG(TAG, "  Response timeout: %u ms, minimum interval: %u ms", this->timeout_ms_, this->min_interval_ms_);
+  ESP_LOGCONFIG(TAG, "  Response timeout: %u ms, minimum interval: %u ms", static_cast<unsigned>(this->timeout_ms_),
+                static_cast<unsigned>(this->min_interval_ms_));
   ESP_LOGCONFIG(TAG, "  Requests waiting: %u, sync write/read: up to %u servos", this->pending_.size(),
                 static_cast<unsigned>(SCS_MAX_SYNC_SERVOS));
 }

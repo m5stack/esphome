@@ -1,0 +1,3 @@
+# Declaring the number domain makes the C++ unit test build define USE_NUMBER and
+# include the number component, which the motion tests exercise.
+number: []
