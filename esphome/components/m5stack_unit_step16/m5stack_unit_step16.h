@@ -16,7 +16,7 @@ static constexpr uint8_t STEP16_RGB_VALUE_REG = 0x50;
 static constexpr uint8_t STEP16_SAVE_FLASH_REG = 0xF0;
 static constexpr uint8_t STEP16_VERSION_REG = 0xFE;
 
-class M5StackUnitStep16 : public i2c::I2CDevice, public Component {
+class M5StackUnitStep16 final : public i2c::I2CDevice, public Component {
  public:
   void setup() override;
   void dump_config() override;
@@ -50,7 +50,9 @@ class M5StackUnitStep16 : public i2c::I2CDevice, public Component {
   uint8_t firmware_version_{0};
 };
 
-class M5StackUnitStep16Sensor : public sensor::Sensor, public PollingComponent, public Parented<M5StackUnitStep16> {
+class M5StackUnitStep16Sensor final : public sensor::Sensor,
+                                      public PollingComponent,
+                                      public Parented<M5StackUnitStep16> {
  public:
   void update() override;
   void dump_config() override;

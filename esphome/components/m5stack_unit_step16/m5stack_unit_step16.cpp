@@ -38,11 +38,14 @@ void M5StackUnitStep16::dump_config() {
   if (!this->is_failed()) {
     ESP_LOGCONFIG(TAG, "  Firmware Version: 0x%02X", this->firmware_version_);
   }
-  ESP_LOGCONFIG(TAG, "  LED Enabled: %s", YESNO(this->initial_led_enabled_));
-  ESP_LOGCONFIG(TAG, "  LED Brightness: %u%%", this->initial_led_brightness_);
-  ESP_LOGCONFIG(TAG, "  RGB Enabled: %s", YESNO(this->initial_rgb_enabled_));
-  ESP_LOGCONFIG(TAG, "  RGB Brightness: %u%%", this->initial_rgb_brightness_);
-  ESP_LOGCONFIG(TAG, "  RGB Color: (%u, %u, %u)", this->initial_rgb_[0], this->initial_rgb_[1], this->initial_rgb_[2]);
+  ESP_LOGCONFIG(TAG,
+                "  LED Enabled: %s\n"
+                "  LED Brightness: %u%%\n"
+                "  RGB Enabled: %s\n"
+                "  RGB Brightness: %u%%\n"
+                "  RGB Color: (%u, %u, %u)",
+                YESNO(this->initial_led_enabled_), this->initial_led_brightness_, YESNO(this->initial_rgb_enabled_),
+                this->initial_rgb_brightness_, this->initial_rgb_[0], this->initial_rgb_[1], this->initial_rgb_[2]);
 }
 
 bool M5StackUnitStep16::read_value(uint8_t *value) {

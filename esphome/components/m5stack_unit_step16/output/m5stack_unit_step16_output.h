@@ -15,7 +15,7 @@ enum OutputChannel : uint8_t {
   RGB_BLUE = 4,
 };
 
-class M5StackUnitStep16Output : public output::FloatOutput, public Parented<M5StackUnitStep16> {
+class M5StackUnitStep16Output final : public output::FloatOutput, public Parented<M5StackUnitStep16> {
  public:
   void set_channel(OutputChannel channel) { this->channel_ = channel; }
 
