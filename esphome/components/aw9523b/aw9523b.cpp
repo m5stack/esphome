@@ -96,18 +96,8 @@ void AW9523BComponent::setup() {
     this->mark_failed(LOG_STR(ESP_LOG_MSG_COMM_FAIL));
     return;
   }
-  this->set_pin_cache_valid_();
   // The cache is refreshed by loop(), which is only enabled while there is something to watch.
-  this->set_invalidate_on_read_(false);
-
-  this->disable_loop();
-  if (this->interrupt_pin_ != nullptr) {
-    this->interrupt_pin_->setup();
-    this->interrupt_pin_->attach_interrupt(&AW9523BComponent::gpio_intr, this, gpio::INTERRUPT_FALLING_EDGE);
-    // An edge that happened before the interrupt was attached never fires, so check the line once.
-    if (!this->interrupt_pin_->digital_read())
-      this->enable_loop();
-  }
+  this->setup_interrupt_pin_();
 }
 
 void AW9523BComponent::loop() {
@@ -115,11 +105,9 @@ void AW9523BComponent::loop() {
     // Keep looping on an I2C error so the next pass retries.
     if (!this->read_inputs_())
       return;
-    this->set_pin_cache_valid_();
     // Stop only once INTN is released. A transition that straddles the read leaves the line low
     // without another falling edge, so waiting for an edge alone could strand stale states.
-    if (this->interrupt_pin_->digital_read())
-      this->disable_loop();
+    this->disable_loop_when_released_();
     return;
   }
 
@@ -140,8 +128,6 @@ void AW9523BComponent::dump_config() {
   LOG_PIN("  Interrupt pin: ", this->interrupt_pin_);
   LOG_I2C_DEVICE(this);
 }
-
-void IRAM_ATTR AW9523BComponent::gpio_intr(AW9523BComponent *arg) { arg->enable_loop_soon_any_context(); }
 
 // AW9523B only supports INPUT and OUTPUT pins in GPIO mode
 void AW9523BComponent::pin_mode(uint8_t pin, gpio::Flags flags) {
@@ -169,7 +155,7 @@ void AW9523BComponent::pin_mode(uint8_t pin, gpio::Flags flags) {
       this->disable_loop();
     }
   } else if (input) {
-    this->enable_loop();
+    this->enable_polling_loop_();
   } else if (this->mode_mask_ == 0x0000) {
     this->disable_loop();
   }
@@ -184,7 +170,10 @@ bool AW9523BComponent::read_inputs_() {
     return false;
   }
 
-  this->input_mask_ = p0 | (p1 << 8);
+  this->input_[0] = p0;
+  this->input_[1] = p1;
+  // Both ports were refreshed by this read, so every bank is up to date.
+  this->set_pin_cache_valid_();
   this->status_clear_warning();
   return true;
 }
@@ -264,8 +253,6 @@ bool AW9523BComponent::write_gpio_interrupts_() {
 }
 
 bool AW9523BComponent::digital_read_hw(uint8_t pin) { return this->read_inputs_(); }
-
-bool AW9523BComponent::digital_read_cache(uint8_t pin) { return (this->input_mask_ & (1 << pin)) != 0; }
 
 void AW9523BComponent::digital_write_hw(uint8_t pin, bool value) {
   if (this->is_failed())
@@ -357,3 +344,5 @@ bool AW9523BComponent::set_gpio_interrupt_(uint8_t pin, bool enabled) {
 }
 
 }  // namespace esphome::aw9523b
+
+ESPHOME_EXPANDER_PIN_SUMMARY(esphome::aw9523b::AW9523BComponent, "%u via AW9523B")

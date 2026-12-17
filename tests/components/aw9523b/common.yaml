@@ -5,6 +5,7 @@ aw9523b:
     led_max_current: 27.75mA
   - id: aw9523b_hub_int
     i2c_id: i2c_bus
+    address: 0x59
     interrupt_pin: ${interrupt_pin}
 
 binary_sensor:

@@ -5,7 +5,8 @@
 
 #include <cstring>
 
-#include "esphome/components/gpio_expander/cached_gpio.h"
+#include "esphome/components/gpio_expander/cached_gpio_component.h"
+#include "esphome/components/gpio_expander/expander_gpio_pin.h"
 #include "esphome/components/i2c/i2c.h"
 #include "esphome/core/component.h"
 #include "esphome/core/gpio.h"
@@ -21,9 +22,7 @@ enum AW9523BLEDMaxCurrent : uint8_t {
   CURRENT_1QUARTER = 0x03
 };
 
-class AW9523BComponent : public Component,
-                         public i2c::I2CDevice,
-                         public gpio_expander::CachedGpioExpander<uint8_t, 16> {
+class AW9523BComponent final : public gpio_expander::CachedGpioExpanderComponent<uint8_t, 16>, public i2c::I2CDevice {
  public:
   AW9523BComponent() = default;
 
@@ -35,13 +34,8 @@ class AW9523BComponent : public Component,
   /// when the hub has an interrupt pin configured.
   void pin_mode(uint8_t pin, gpio::Flags flags);
 
-  float get_setup_priority() const override { return setup_priority::IO; }
-
   /// Indicate if the component should reset the state during setup
   void set_reset(bool reset) { this->reset_ = reset; }
-
-  /// Pin connected to the chip's open-drain, active-low INTN output
-  void set_interrupt_pin(InternalGPIOPin *interrupt_pin) { this->interrupt_pin_ = interrupt_pin; }
 
   /// Set P0 output mode: 1 for push-pull, 0 for open-drain
   void set_p0_drive_mode(AW9523BP0DriveMode mode) { this->p0_drive_mode_ = mode; }
@@ -56,10 +50,7 @@ class AW9523BComponent : public Component,
   void write_led_current(uint8_t pin, uint8_t current);
 
  protected:
-  static void IRAM_ATTR gpio_intr(AW9523BComponent *arg);
-
   bool digital_read_hw(uint8_t pin) override;
-  bool digital_read_cache(uint8_t pin) override;
   void digital_write_hw(uint8_t pin, bool value) override;
 
   /// Mark every bank as cached, for a read that refreshed all of them at once.
@@ -82,8 +73,6 @@ class AW9523BComponent : public Component,
   uint16_t mode_mask_{0x0000};
   /// 1 = HIGH, 0 = LOW (Output_Port0/1, 02H/03H)
   uint16_t output_mask_{0x0000};
-  /// Last Input_Port0/1 read - 1 = HIGH, 0 = LOW
-  uint16_t input_mask_{0x0000};
   /// 1 = interrupt disabled, 0 = enabled (Int_Port0/1, 06H/07H).
   /// The chip powers up with every interrupt enabled (0000H).
   uint16_t interrupt_mask_{0xFFFF};
@@ -101,33 +90,10 @@ class AW9523BComponent : public Component,
   /// 2              | Imax * 0.5     | [0 ~ Imax * 0.5]
   /// 3              | Imax * 0.25    | [0 ~ Imax * 0.25]
   AW9523BLEDMaxCurrent led_max_current_{CURRENT_MAX};
-
-  /// Interrupt pin
-  InternalGPIOPin *interrupt_pin_{nullptr};
 };
 
-/// Pin of the AW9523B hub. Kept local rather than using a shared expander pin class so the component
-/// builds against ESPHome releases that do not have one.
-class AW9523BGPIOPin final : public GPIOPin, public Parented<AW9523BComponent> {
- public:
-  void setup() override { this->pin_mode(this->flags_); }
-  void pin_mode(gpio::Flags flags) override { this->parent_->pin_mode(this->pin_, flags); }
-  bool digital_read() override { return this->parent_->digital_read(this->pin_) != this->inverted_; }
-  void digital_write(bool value) override { this->parent_->digital_write(this->pin_, value != this->inverted_); }
-  size_t dump_summary(char *buffer, size_t len) const override {
-    return buf_append_printf(buffer, len, 0, "%u via AW9523B", this->pin_);
-  }
-
-  void set_pin(uint8_t pin) { this->pin_ = pin; }
-  void set_inverted(bool inverted) { this->inverted_ = inverted; }
-  void set_flags(gpio::Flags flags) { this->flags_ = flags; }
-
-  gpio::Flags get_flags() const override { return this->flags_; }
-
- protected:
-  uint8_t pin_{0};
-  bool inverted_{false};
-  gpio::Flags flags_{};
-};
+using AW9523BGPIOPin = gpio_expander::ExpanderGPIOPin<AW9523BComponent>;
 
 }  // namespace esphome::aw9523b
+
+ESPHOME_EXPANDER_PIN_SUMMARY_DECL(esphome::aw9523b::AW9523BComponent);

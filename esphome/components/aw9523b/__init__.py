@@ -1,5 +1,4 @@
 from collections.abc import Iterable, Iterator
-import logging
 from typing import Any
 
 from esphome import pins
@@ -10,8 +9,6 @@ from esphome.const import (
     CONF_ID,
     CONF_INPUT,
     CONF_INTERRUPT_PIN,
-    CONF_INVERTED,
-    CONF_MODE,
     CONF_NUMBER,
     CONF_OUTPUT,
     CONF_PIN,
@@ -20,8 +17,6 @@ from esphome.const import (
 )
 import esphome.final_validate as fv
 from esphome.types import ConfigType
-
-_LOGGER = logging.getLogger(__name__)
 
 AUTO_LOAD = ["gpio_expander"]
 CODEOWNERS = ["@m5stack"]
@@ -71,61 +66,24 @@ CONFIG_SCHEMA = (
             cv.Optional(CONF_LED_MAX_CURRENT, default="37mA"): cv.enum(
                 LED_MAX_CURRENTS
             ),
-            cv.Optional(CONF_INTERRUPT_PIN): gpio_expander.validate_interrupt_pin,
         }
     )
-    .extend(cv.COMPONENT_SCHEMA)
+    .extend(gpio_expander.INTERRUPT_EXPANDER_SCHEMA)
     .extend(i2c.i2c_device_schema(0x58))
 )
 
 
-def validate_mode(value: ConfigType) -> ConfigType:
-    """Pins are either an input or an output, never both."""
-    if value[CONF_INPUT] == value[CONF_OUTPUT]:
-        raise cv.Invalid("Mode must be either input or output")
-    return value
-
-
-def _remove_use_interrupt(config: ConfigType) -> ConfigType:
-    """Drop the `use_interrupt` option, which the hub now decides on its own.
-
-    Every input pin is watched through `interrupt_pin` when the hub has one, so the option no longer
-    selects anything, and rejecting it would break configurations written for the previous behaviour.
-    """
-    if "use_interrupt" in config:
-        _LOGGER.warning(
-            "The 'use_interrupt' option of '%s' pins is ignored: an input pin is watched through "
-            "'%s' when the hub has one, and polled otherwise",
-            DOMAIN,
-            CONF_INTERRUPT_PIN,
-        )
-        config.pop("use_interrupt")
-    return config
-
-
-AW9523B_PIN_SCHEMA = cv.All(
-    pins.gpio_base_schema(
-        AW9523BGPIOPin,
-        cv.int_range(min=0, max=15),
-        modes=[CONF_INPUT, CONF_OUTPUT],
-        mode_validator=validate_mode,
-    )
-    .extend(BASE_SCHEMA)
-    # Legacy per-pin option, accepted so existing configurations keep loading but no longer used.
-    .extend({cv.Optional("use_interrupt"): cv.boolean}),
-    _remove_use_interrupt,
-)
+AW9523B_PIN_SCHEMA = pins.gpio_base_schema(
+    AW9523BGPIOPin,
+    cv.int_range(min=0, max=15),
+    modes=[CONF_INPUT, CONF_OUTPUT],
+    mode_validator=pins.gpio_validate_input_xor_output,
+).extend(BASE_SCHEMA)
 
 
 @pins.PIN_SCHEMA_REGISTRY.register(CONF_AW9523B_ID, AW9523B_PIN_SCHEMA)
 async def aw9523b_pin_to_code(config: ConfigType) -> cg.MockObj:
-    var = cg.new_Pvariable(config[CONF_ID])
-    parent = await cg.get_variable(config[CONF_AW9523B_ID])
-    cg.add(var.set_parent(parent))
-    cg.add(var.set_pin(config[CONF_NUMBER]))
-    cg.add(var.set_inverted(config[CONF_INVERTED]))
-    cg.add(var.set_flags(pins.gpio_flags_expr(config[CONF_MODE])))
-    return var
+    return await pins.new_parented_pin(config, CONF_AW9523B_ID)
 
 
 def _iter_config_dicts(node: Any) -> Iterator[ConfigType]:
@@ -176,7 +134,7 @@ def _find_pin_uses(hub_id: str, single_hub: bool) -> tuple[set[int], dict[int, i
     return gpio_pins, output_pins
 
 
-def final_validate_pins(config: ConfigType) -> ConfigType:
+def final_validate_pins(config: ConfigType) -> None:
     """Reject pins that the output platform and a GPIO pin both want.
 
     A pin switched to LED mode drives its PWM instead of being a GPIO, so the GPIO would silently
@@ -204,19 +162,13 @@ def final_validate_pins(config: ConfigType) -> ConfigType:
             "`output` entry. Each pin has a single brightness register."
         )
 
-    return config
-
 
 FINAL_VALIDATE_SCHEMA = final_validate_pins
 
 
 async def to_code(config: ConfigType) -> None:
-    var = cg.new_Pvariable(config[CONF_ID])
-    await cg.register_component(var, config)
-    await i2c.register_i2c_device(var, config)
-
-    if interrupt_pin := config.get(CONF_INTERRUPT_PIN):
-        cg.add(var.set_interrupt_pin(await cg.gpio_pin_expression(interrupt_pin)))
+    var = await i2c.new_i2c_component(config)
+    await cg.add_pin(var.set_interrupt_pin, config.get(CONF_INTERRUPT_PIN))
 
     cg.add(var.set_p0_drive_mode(config[CONF_P0_DRIVE_MODE]))
     cg.add(var.set_led_max_current(config[CONF_LED_MAX_CURRENT]))
