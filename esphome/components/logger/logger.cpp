@@ -22,7 +22,7 @@ ESPHOME_LOG_TAG(TAG, "logger");
 #ifdef USE_LOGGER_DEFER_UNDER_LWIP_LOCK
 // lwIP code run under the core lock (tcpip_api_call, netif callbacks) can log. A listener that writes to a socket would
 // take that lock again and deadlock, so such a line is queued for loop() instead. It can print after later inline
-// lines, and is lost if loop() never runs again (safe_reboot()).
+// lines; on_powerdown() prints what is still queued at a restart.
 static inline bool HOT ESPHOME_ALWAYS_INLINE under_lwip_core_lock() {
   return sys_thread_tcpip(LWIP_CORE_LOCK_QUERY_HOLDER) && sys_thread_tcpip(LWIP_CORE_IS_TCPIP_INITIALIZED);
 }
@@ -257,7 +257,18 @@ void Logger::loop() {
 }
 #endif
 
-void Logger::process_messages_() {
+#if defined(USE_ESPHOME_TASK_LOG_BUFFER) || defined(USE_LOGGER_WAIT_TX_DONE)
+void Logger::on_powerdown() {
+  // The loop no longer runs, so print what other tasks logged; not when a log listener itself restarted
+  if (!this->main_task_recursion_guard_)
+    this->process_messages_(UINT16_MAX);
+#ifdef USE_LOGGER_WAIT_TX_DONE
+  this->wait_tx_done_();
+#endif
+}
+#endif
+
+void Logger::process_messages_(uint16_t max_messages) {
 #ifdef USE_ESPHOME_TASK_LOG_BUFFER
   // Process any buffered messages when available
   if (this->log_buffer_.has_messages()) {
@@ -267,7 +278,7 @@ void Logger::process_messages_() {
     RecursionGuard guard(this->main_task_recursion_guard_);
     logger::TaskLogBuffer::LogMessage *message;
     uint16_t text_length;
-    while (this->log_buffer_.borrow_message_main_loop(message, text_length)) {
+    for (; max_messages != 0 && this->log_buffer_.borrow_message_main_loop(message, text_length); --max_messages) {
       const char *thread_name = message->thread_name[0] != '\0' ? message->thread_name : nullptr;
       LogBuffer buf{this->tx_buffer_, ESPHOME_LOGGER_TX_BUFFER_SIZE};
       this->format_buffered_message_and_notify_(message->level, message->tag, message->line, thread_name,
@@ -276,6 +287,10 @@ void Logger::process_messages_() {
       this->log_buffer_.release_message_main_loop();
       this->write_log_buffer_to_console_(buf);
     }
+    // Stopped by the cap: run the next pass now, not after loop_interval. A failed borrow (a writer
+    // holds the LibreTiny mutex) waits for the next pass so the writer can run
+    if (max_messages == 0 && this->log_buffer_.has_messages())
+      App.wake_loop_threadsafe();
   }
   // Zephyr with USB CDC keeps the loop running for cdc_loop_()
 #ifndef USE_LOGGER_ZEPHYR_CDC_LOOP
