@@ -25,7 +25,7 @@ enum RGBChannel : uint8_t {
   CHANNEL_B = 2,
 };
 
-class M5StackUnitJoystick2 : public i2c::I2CDevice, public Component {
+class M5StackUnitJoystick2 final : public i2c::I2CDevice, public Component {
  public:
   void setup() override;
   void dump_config() override;
@@ -38,9 +38,9 @@ class M5StackUnitJoystick2 : public i2c::I2CDevice, public Component {
   uint8_t firmware_version_{0};
 };
 
-class M5StackUnitJoystick2Sensor : public sensor::Sensor,
-                                   public PollingComponent,
-                                   public Parented<M5StackUnitJoystick2> {
+class M5StackUnitJoystick2Sensor final : public sensor::Sensor,
+                                         public PollingComponent,
+                                         public Parented<M5StackUnitJoystick2> {
  public:
   void set_axis(Axis axis) { this->axis_ = axis; }
   void set_mode(OutputMode mode) { this->mode_ = mode; }
@@ -53,9 +53,9 @@ class M5StackUnitJoystick2Sensor : public sensor::Sensor,
   OutputMode mode_{MODE_OFFSET_12BIT};
 };
 
-class M5StackUnitJoystick2Button : public binary_sensor::BinarySensor,
-                                   public PollingComponent,
-                                   public Parented<M5StackUnitJoystick2> {
+class M5StackUnitJoystick2Button final : public binary_sensor::BinarySensor,
+                                         public PollingComponent,
+                                         public Parented<M5StackUnitJoystick2> {
  public:
   void update() override;
   void dump_config() override;

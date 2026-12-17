@@ -7,7 +7,7 @@
 
 namespace esphome::m5stack_unit_joystick2 {
 
-class M5StackUnitJoystick2Output : public output::FloatOutput, public Parented<M5StackUnitJoystick2> {
+class M5StackUnitJoystick2Output final : public output::FloatOutput, public Parented<M5StackUnitJoystick2> {
  public:
   void set_channel(RGBChannel channel) { this->channel_ = channel; }
 
