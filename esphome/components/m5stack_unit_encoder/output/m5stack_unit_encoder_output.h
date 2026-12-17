@@ -6,7 +6,7 @@
 
 namespace esphome::m5stack_unit_encoder {
 
-class M5StackUnitEncoderLedOutput : public output::FloatOutput, public Parented<M5StackUnitEncoder> {
+class M5StackUnitEncoderLedOutput final : public output::FloatOutput, public Parented<M5StackUnitEncoder> {
  public:
   void set_led_index(uint8_t led_index) { this->led_index_ = led_index; }
   void set_channel(LedColorChannel channel) { this->channel_ = channel; }

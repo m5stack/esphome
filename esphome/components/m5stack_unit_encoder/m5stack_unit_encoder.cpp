@@ -7,13 +7,7 @@ namespace esphome::m5stack_unit_encoder {
 
 ESPHOME_LOG_TAG(TAG, "m5stack_unit_encoder");
 
-void M5StackUnitEncoder::setup() {
-  const i2c::ErrorCode err = this->read(nullptr, 0);
-  if (err != i2c::ERROR_OK) {
-    ESP_LOGE(TAG, "I2C error %02X", err);
-    this->mark_failed(LOG_STR(ESP_LOG_MSG_COMM_FAIL));
-  }
-}
+void M5StackUnitEncoder::setup() { this->setup_check(this->read(nullptr, 0) == i2c::ERROR_OK); }
 
 void M5StackUnitEncoder::dump_config() {
   ESP_LOGCONFIG(TAG, "M5Stack Unit Encoder:");

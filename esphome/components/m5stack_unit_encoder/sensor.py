@@ -1,7 +1,12 @@
 import esphome.codegen as cg
 from esphome.components import sensor
 import esphome.config_validation as cv
-from esphome.const import DEVICE_CLASS_EMPTY, ICON_ROTATE_RIGHT, UNIT_STEPS
+from esphome.const import (
+    DEVICE_CLASS_EMPTY,
+    ICON_ROTATE_RIGHT,
+    STATE_CLASS_NONE,
+    UNIT_STEPS,
+)
 from esphome.types import ConfigType
 
 from . import CONF_M5STACK_UNIT_ENCODER_ID, M5StackUnitEncoder, m5stack_unit_encoder_ns
@@ -19,7 +24,7 @@ CONFIG_SCHEMA = (
         icon=ICON_ROTATE_RIGHT,
         accuracy_decimals=0,
         device_class=DEVICE_CLASS_EMPTY,
-        state_class="",
+        state_class=STATE_CLASS_NONE,
     )
     .extend(
         {

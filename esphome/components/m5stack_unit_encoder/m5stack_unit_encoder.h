@@ -18,7 +18,7 @@ enum LedColorChannel : uint8_t {
   LED_BLUE = 2,
 };
 
-class M5StackUnitEncoder : public i2c::I2CDevice, public Component {
+class M5StackUnitEncoder final : public i2c::I2CDevice, public Component {
  public:
   void setup() override;
   void dump_config() override;
@@ -34,15 +34,17 @@ class M5StackUnitEncoder : public i2c::I2CDevice, public Component {
   uint8_t led_color_[2][3]{{0}};
 };
 
-class M5StackUnitEncoderSensor : public sensor::Sensor, public PollingComponent, public Parented<M5StackUnitEncoder> {
+class M5StackUnitEncoderSensor final : public sensor::Sensor,
+                                       public PollingComponent,
+                                       public Parented<M5StackUnitEncoder> {
  public:
   void update() override;
   void dump_config() override;
 };
 
-class M5StackUnitEncoderButton : public binary_sensor::BinarySensor,
-                                 public PollingComponent,
-                                 public Parented<M5StackUnitEncoder> {
+class M5StackUnitEncoderButton final : public binary_sensor::BinarySensor,
+                                       public PollingComponent,
+                                       public Parented<M5StackUnitEncoder> {
  public:
   void update() override;
   void dump_config() override;
