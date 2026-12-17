@@ -44,13 +44,13 @@ class M5StackModuleDualKmeter final : public sensor::Sensor, public PollingCompo
   bool read_temperature_string_(uint8_t reg, char *destination);
   void format_temperature_string_(const uint8_t *source, char *destination);
 
+  uint32_t sampling_start_{0};
   char temperature_string_[9]{};
   char internal_temperature_string_[9]{};
   KmeterUnit unit_{CELSIUS};
   KmeterChannel channel_{KMETER_1};
   uint8_t firmware_version_{0};
   bool sampling_{false};
-  uint32_t sampling_start_{0};
 };
 
 }  // namespace esphome::m5stack_module_dual_kmeter

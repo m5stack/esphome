@@ -87,8 +87,8 @@ void M5StackModuleDualKmeter::dump_config() {
   if (!this->is_failed()) {
     ESP_LOGCONFIG(TAG, "  Firmware Version: 0x%02X", this->firmware_version_);
   }
-  ESP_LOGCONFIG(TAG, "  Channel: %u", this->channel_);
-  ESP_LOGCONFIG(TAG, "  Unit: %s", this->unit_ == CELSIUS ? LOG_STR_LITERAL("Celsius") : LOG_STR_LITERAL("Fahrenheit"));
+  ESP_LOGCONFIG(TAG, "  Channel: %u\n  Unit: %s", this->channel_,
+                this->unit_ == CELSIUS ? LOG_STR_LITERAL("Celsius") : LOG_STR_LITERAL("Fahrenheit"));
   LOG_UPDATE_INTERVAL(this);
 }
 

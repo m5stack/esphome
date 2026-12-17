@@ -4,9 +4,7 @@ import esphome.config_validation as cv
 from esphome.const import (
     CONF_CHANNEL,
     CONF_UNIT_OF_MEASUREMENT,
-    DEVICE_CLASS_TEMPERATURE,
     ICON_THERMOMETER,
-    STATE_CLASS_MEASUREMENT,
     UNIT_CELSIUS,
     UNIT_FAHRENHEIT,
 )
@@ -39,17 +37,18 @@ UNITS = {
 
 def _set_default_unit(config: ConfigType) -> ConfigType:
     if CONF_UNIT_OF_MEASUREMENT not in config:
+        unit = str(config.get(CONF_UNIT, "CELSIUS")).upper()
         config[CONF_UNIT_OF_MEASUREMENT] = (
-            UNIT_FAHRENHEIT if config[CONF_UNIT] == "FAHRENHEIT" else UNIT_CELSIUS
+            UNIT_FAHRENHEIT if unit == "FAHRENHEIT" else UNIT_CELSIUS
         )
     return config
 
 
 CONFIG_SCHEMA = cv.All(
+    _set_default_unit,
     sensor.sensor_schema(
         M5StackModuleDualKmeter,
-        device_class=DEVICE_CLASS_TEMPERATURE,
-        state_class=STATE_CLASS_MEASUREMENT,
+        kind=sensor.TEMPERATURE,
         icon=ICON_THERMOMETER,
         accuracy_decimals=2,
     )
@@ -61,7 +60,6 @@ CONFIG_SCHEMA = cv.All(
     )
     .extend(cv.polling_component_schema("60s"))
     .extend(i2c.i2c_device_schema(0x11)),
-    _set_default_unit,
 )
 
 
