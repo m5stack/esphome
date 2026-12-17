@@ -15,7 +15,7 @@ static constexpr uint8_t UNIT_ACMEASURE_KWH_REG = 0xB0;
 static constexpr uint8_t UNIT_ACMEASURE_GET_READY_REG = 0xFC;
 static constexpr uint8_t UNIT_ACMEASURE_FIRMWARE_VERSION_REG = 0xFE;
 
-class M5StackUnitACMeasure : public i2c::I2CDevice, public PollingComponent {
+class M5StackUnitACMeasure final : public i2c::I2CDevice, public PollingComponent {
  public:
   void set_voltage_sensor(sensor::Sensor *value) { this->voltage_sensor_ = value; }
   void set_current_sensor(sensor::Sensor *value) { this->current_sensor_ = value; }
