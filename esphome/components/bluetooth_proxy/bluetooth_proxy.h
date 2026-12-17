@@ -270,7 +270,9 @@ class BluetoothProxy final : public Component {
 #endif
     this->response_.advertisements_len = 0;
   }
+#if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_VERBOSE
   void log_advertisement_flush_(bool sent);
+#endif
 
 #ifdef USE_BLUETOOTH_PROXY_CONNECTIONS
   BluetoothConnection *get_connection_(uint64_t address, bool reserve);
@@ -328,6 +330,8 @@ class BluetoothProxy final : public Component {
   /// Drops state only, never sends: api_connection_ is the departing
   /// subscriber on subscribe and nullptr on unsubscribe.
   void reset_owed_replies_();
+  /// Tear down every held link; repeat calls are no-ops.
+  void disconnect_all_connections_();
 #ifdef USE_BLUETOOTH_PROXY_CONNECTIONS
   /// Report a reply we deliberately do not latch, so no drop is silent.
   void log_reply_dropped_(const char *what, uint64_t address);

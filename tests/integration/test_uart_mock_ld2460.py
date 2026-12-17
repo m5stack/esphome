@@ -18,7 +18,11 @@ from aioesphomeapi import ButtonInfo
 import pytest
 
 from .log_utils import LineWaiter
-from .state_utils import InitialStateHelper, SensorStateCollector, require_entity
+from .state_utils import (
+    SensorStateCollector,
+    require_entity,
+    subscribe_after_initial_states,
+)
 from .types import APIClientConnectedFactory, RunCompiledFunction
 from .wait_utils import wait_or_fail
 
@@ -72,11 +76,9 @@ async def test_uart_mock_ld2460(
         entities, _ = await client.list_entities_services()
         collector.build_key_mapping(entities)
 
-        initial_state_helper = InitialStateHelper(entities)
-        client.subscribe_states(
-            initial_state_helper.on_state_wrapper(collector.on_state)
+        await subscribe_after_initial_states(
+            client, entities, on_state=collector.on_state
         )
-        await initial_state_helper.wait_for_initial_states()
 
         start_btn = require_entity(entities, "start_scenario", ButtonInfo)
         client.button_command(start_btn.key)
@@ -112,9 +114,6 @@ async def test_uart_mock_ld2460(
             "Timeout waiting for the recovery frame",
             sensor_states=collector.sensor_states,
         )
-        assert any("Max frame length exceeded" in line for line in waiter.lines), (
-            "Expected 'Max frame length exceeded' in the log"
-        )
         assert (
             pytest.approx(3.606, abs=0.01)
             in collector.sensor_states["target_1_distance"]
@@ -123,6 +122,8 @@ async def test_uart_mock_ld2460(
             pytest.approx(-33.7, abs=0.1) in collector.sensor_states["target_1_angle"]
         )
         assert pytest.approx(26.6, abs=0.1) in collector.sensor_states["target_2_angle"]
+        # Later bytes completed phase 4's truncated frame, which was then rejected
+        assert any("Invalid footer" in line for line in waiter.lines)
 
         # Phase 6: the top-mount receipt changes the angle for the same coordinates
         await wait_or_fail(
