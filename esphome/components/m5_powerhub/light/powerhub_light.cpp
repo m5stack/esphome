@@ -1,35 +1,24 @@
 #include "powerhub_light.h"
 #include "esphome/core/progmem.h"
 
-
 namespace esphome {
 namespace powerhub {
 
-static const char *TAG = "powerhub.light";
-
+ESPHOME_LOG_TAG(TAG, "powerhub.light");
 /// @brief convert the float input to (0 - scale_factor) uint8_t value
 /// @param value input float value
 /// @param scale_factor scaling factor
 /// @return uint8_t value
 static uint8_t to_uint8_t(float value, int scale_factor) {
-    if ( value < -1e-6f || value > 1.0f + 1e-6f ) {
-        ESP_LOGW(TAG, "Invalid range, support 0.0 - 1.0 only");
-    }
-    return static_cast<uint8_t>(value * scale_factor);
+  if (value < -1e-6f || value > 1.0f + 1e-6f) {
+    ESP_LOGW(TAG, "Invalid range, support 0.0 - 1.0 only");
+  }
+  return static_cast<uint8_t>(value * scale_factor);
 }
 
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
-PROGMEM_STRING_TABLE(LightChannelStrings,
-  "USB Type A Light",
-  "USB Type C Light",
-  "Grove Red Light",
-  "Grove Blue Light",
-  "RS485 CAN Light",
-  "Charge Light",
-  "Power Left Light",
-  "Power Right Light",
-  "Unknown"
-);
+PROGMEM_STRING_TABLE(LightChannelStrings, "USB Type A Light", "USB Type C Light", "Grove Red Light", "Grove Blue Light",
+                     "RS485 CAN Light", "Charge Light", "Power Left Light", "Power Right Light", "Unknown");
 
 static const LogString *power_channel_to_str(LightChannel channel) {
   return LightChannelStrings::get_log_str(static_cast<uint8_t>(channel), -1);
@@ -38,20 +27,16 @@ static const LogString *power_channel_to_str(LightChannel channel) {
 #endif
 
 light::LightTraits PowerHubLight::get_traits() {
-    auto traits = light::LightTraits();
-    traits.set_supported_color_modes({light::ColorMode::RGB});
-    return traits;
+  auto traits = light::LightTraits();
+  traits.set_supported_color_modes({light::ColorMode::RGB});
+  return traits;
 }
 
 void PowerHubLight::write_state(light::LightState *state) {
   float r, g, b, brightness = 0.0f;
   state->current_values_as_rgb(&r, &g, &b);
   state->current_values_as_brightness(&brightness);
-  BGR_t color {
-    .b = to_uint8_t(b, 255),
-    .g = to_uint8_t(g, 255),
-    .r = to_uint8_t(r, 255)
-  };
+  BGR_t color{.b = to_uint8_t(b, 255), .g = to_uint8_t(g, 255), .r = to_uint8_t(r, 255)};
   switch (this->channel_) {
     case LightChannel::LED_USB_A:
       this->parent_->set_led_usb_a_color(color);
@@ -92,7 +77,5 @@ void PowerHubLight::write_state(light::LightState *state) {
   state->publish_state();
 }
 
-
-
-} // namespace powerhub
-} // namespace esphome
+}  // namespace powerhub
+}  // namespace esphome

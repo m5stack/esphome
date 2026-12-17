@@ -7,7 +7,6 @@
 #include "esphome/core/helpers.h"
 #include <cstdint>
 
-
 namespace esphome::extio2 {
 
 enum EXTIO2LightChannel {
@@ -21,10 +20,7 @@ enum EXTIO2LightChannel {
   LIGHT_7 = 7
 };
 
-class EXTIO2Light : public light::LightOutput,
-                    public Component,
-                    public Parented<EXTIO2Component>
-{
+class EXTIO2Light : public light::LightOutput, public Component, public Parented<EXTIO2Component> {
  public:
   void setup() override;
   void dump_config() override;
@@ -32,13 +28,12 @@ class EXTIO2Light : public light::LightOutput,
   void write_state(light::LightState *state) override;
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
   void set_light_channel(EXTIO2LightChannel channel) { this->channel_ = channel; }
+
  protected:
   EXTIO2LightChannel channel_;
 };
 
-class EXTIO2AddressableLight : public light::AddressableLight,
-                               public Parented<EXTIO2Component>
-{
+class EXTIO2AddressableLight : public light::AddressableLight, public Parented<EXTIO2Component> {
  public:
   void setup() override;
   void dump_config() override;
@@ -49,11 +44,10 @@ class EXTIO2AddressableLight : public light::AddressableLight,
   int32_t size() const override { return this->num_leds_; }
 
   void clear_effect_data() override;
+
  protected:
-  light::ESPColorView get_view_internal(int32_t index) const override; 
-  int32_t num_leds_;
-  uint8_t *buf_{nullptr};
-  uint8_t *effect_data_{nullptr};
+  light::CorrectedBufferColorAccessor internal_accessor_;
+  int32_t num_leds_{1};
 };
 
 }  // namespace esphome::extio2

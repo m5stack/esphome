@@ -14,9 +14,7 @@ struct EarlyInitPinConfig {
 
 class EarlyInitComponent : public Component {
  public:
-  void add_pin(GPIOPin *pin, bool level) {
-    this->pins_.push_back({pin, level});
-  }
+  void add_pin(GPIOPin *pin, bool level) { this->pins_.push_back({pin, level}); }
 
   void set_delay(uint32_t delay_ms) { this->delay_ms_ = delay_ms; }
 

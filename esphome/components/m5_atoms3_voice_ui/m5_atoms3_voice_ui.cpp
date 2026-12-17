@@ -13,7 +13,7 @@ extern "C" {
 
 namespace esphome::m5_atoms3_voice_ui {
 
-static const char *const TAG = "m5_atoms3_voice_ui";
+ESPHOME_LOG_TAG(TAG, "m5_atoms3_voice_ui");
 // Rendering is the most deferrable work in the system, so it runs at the lowest
 // usable priority: audio (19), Wi-Fi/lwIP (18), sendspin FLAC decoding (6) and
 // micro wake word (3) all take precedence. The ESPHome main loop also runs at
@@ -102,8 +102,6 @@ void M5Atoms3VoiceUI::setup() {
   }
 }
 
-void M5Atoms3VoiceUI::loop() {}
-
 void M5Atoms3VoiceUI::phase_task_(void *arg) {
   auto *self = static_cast<M5Atoms3VoiceUI *>(arg);
   while (self->phase_task_running_) {
@@ -175,8 +173,8 @@ void M5Atoms3VoiceUI::flush_(int x1, int y1, int x2, int y2, const void *data) {
   const int height = y2 - y1;
   if (width <= 0 || height <= 0)
     return;
-  this->display_->draw_pixels_at(x1, y1, width, height, static_cast<const uint8_t *>(data), display::COLOR_ORDER_RGB,
-                                 display::COLOR_BITNESS_565, this->big_endian_);
+  this->display_->draw_pixels_at(x1, y1, width, height, static_cast<const uint8_t *>(data), display::COLOR_BITNESS_565,
+                                 this->big_endian_);
 }
 
 void M5Atoms3VoiceUI::on_shutdown() {
@@ -198,8 +196,9 @@ void M5Atoms3VoiceUI::on_shutdown() {
 
 void M5Atoms3VoiceUI::dump_config() {
   ESP_LOGCONFIG(TAG, "M5 AtomS3 Voice UI:");
-  if (this->display_ != nullptr)
+  if (this->display_ != nullptr) {
     ESP_LOGCONFIG(TAG, "  Display: %d x %d", this->display_->get_width(), this->display_->get_height());
+  }
   ESP_LOGCONFIG(TAG, "  Frame rate: %u fps", static_cast<unsigned>(this->fps_));
   ESP_LOGCONFIG(TAG, "  Big endian: %s", YESNO(this->big_endian_));
   ESP_LOGCONFIG(TAG, "  Voice assistant configured: %s", YESNO(this->voice_assistant_ != nullptr));

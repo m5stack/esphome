@@ -756,7 +756,7 @@ void AXP192::dump_config() {
 
     function = static_cast<uint8_t>((function_reg >> (pin == 3 ? 0 : 2)) & 0x03);
     ESP_LOGCONFIG(TAG, "  GPIO%u: %s%s, reads %s", static_cast<unsigned>(pin),
-                  (function_reg & GPIO34_ENABLE) != 0 ? LOG_STR("") : LOG_STR("not in GPIO mode, "),
+                  LOG_STR_ARG((function_reg & GPIO34_ENABLE) != 0 ? LOG_STR("") : LOG_STR("not in GPIO mode, ")),
                   LOG_STR_ARG(gpio34_function_name(function)), LOG_STR_ARG(level));
   }
 }

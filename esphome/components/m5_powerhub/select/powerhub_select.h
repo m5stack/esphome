@@ -6,9 +6,7 @@
 namespace esphome {
 namespace powerhub {
 
-class USBModeSelect : public select::Select,
-                       public Parented<PowerHub>
-{
+class USBModeSelect : public select::Select, public Parented<PowerHub> {
  public:
   void control(const std::string &value) override {
     auto index = this->index_of(value);
@@ -18,5 +16,5 @@ class USBModeSelect : public select::Select,
     }
   }
 };
-} // namespace powerhub
-} // namespace esphome
+}  // namespace powerhub
+}  // namespace esphome

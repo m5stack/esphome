@@ -1,22 +1,22 @@
 import esphome.codegen as cg
+from esphome.components import binary_sensor, i2c, sensor
 import esphome.config_validation as cv
-from esphome.components import i2c, sensor, binary_sensor
 from esphome.const import (
+    CONF_HEAT_MODE,
+    CONF_ID,
+    CONF_LED,
     CONF_TEMPERATURE,
-    UNIT_CELSIUS,
-    DEVICE_CLASS_TEMPERATURE,
-    STATE_CLASS_MEASUREMENT,
-    DEVICE_CLASS_VOLTAGE,
-    UNIT_MILLIVOLT,
-    UNIT_OHM,
-    UNIT_EMPTY,
     DEVICE_CLASS_EMPTY,
+    DEVICE_CLASS_LIGHT,
+    DEVICE_CLASS_TEMPERATURE,
+    DEVICE_CLASS_VOLTAGE,
     ENTITY_CATEGORY_DIAGNOSTIC,
     ICON_FLASH,
-    DEVICE_CLASS_LIGHT,
-    CONF_HEAT_MODE,
-    CONF_LED,
-    CONF_ID
+    STATE_CLASS_MEASUREMENT,
+    UNIT_CELSIUS,
+    UNIT_EMPTY,
+    UNIT_MILLIVOLT,
+    UNIT_OHM,
 )
 
 DEPENDENCIES = ["i2c"]
@@ -27,9 +27,7 @@ CODEOWNERS = ["@m5stack"]
 
 
 unit_mq_ns = cg.esphome_ns.namespace("unit_mq")
-UnitMQSensor = unit_mq_ns.class_(
-    "UnitMQSensor", cg.PollingComponent, 
-                       i2c.I2CDevice)
+UnitMQSensor = unit_mq_ns.class_("UnitMQSensor", cg.PollingComponent, i2c.I2CDevice)
 
 
 HeatMode = unit_mq_ns.enum("HeatMode", is_class=True)
@@ -58,7 +56,6 @@ CONFIG_SCHEMA = (
     cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(UnitMQSensor),
-
             cv.Optional(CONF_TEMPERATURE): sensor.sensor_schema(
                 unit_of_measurement=UNIT_CELSIUS,
                 accuracy_decimals=1,
@@ -108,8 +105,7 @@ CONFIG_SCHEMA = (
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
             cv.Optional(CONF_LED): binary_sensor.binary_sensor_schema(
-                icon=ICON_LED,
-                device_class=DEVICE_CLASS_LIGHT
+                icon=ICON_LED, device_class=DEVICE_CLASS_LIGHT
             ),
             cv.Optional(CONF_HEAT_MODE): cv.enum(HEAT_MODES, upper=True, space="_"),
             cv.Optional(CONF_HIGH_LEVEL_TIME, default=30): cv.All(
@@ -138,7 +134,7 @@ async def to_code(config):
     if ref_volt := config.get(CONF_REFERENCE_VOLTAGE):
         sens = await sensor.new_sensor(ref_volt)
         cg.add(var.set_reference_voltage_sensor(sens))
-    
+
     if mq_volt := config.get(CONF_MQ_VOLTAGE):
         sens = await sensor.new_sensor(mq_volt)
         cg.add(var.set_mq_voltage_sensor(sens))

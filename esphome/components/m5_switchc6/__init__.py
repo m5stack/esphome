@@ -1,8 +1,9 @@
 import esphome.codegen as cg
-from esphome.components import espnow
+from esphome.components import espnow as espnow
 
 DEPENDENCIES = ["espnow"]
 CODEOWNERS = ["@jason"]
+DOMAIN = "m5_switchc6"
 
 m5stack_switchc6_ns = cg.esphome_ns.namespace("m5stack_switchc6")
 

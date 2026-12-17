@@ -2,11 +2,9 @@
 
 #include "esphome/core/log.h"
 
-
 namespace esphome::si5351 {
 
-static const char *const TAG = "si5351.binary_sensor";
-
+ESPHOME_LOG_TAG(TAG, "si5351.binary_sensor");
 void Si5351StatusSensor::update() {
   if (this->parent_ == nullptr) {
     this->status_set_warning();
@@ -26,5 +24,4 @@ void Si5351StatusSensor::dump_config() {
   ESP_LOGCONFIG(TAG, "  Status bit: %u", this->status_bit_);
 }
 
-} // namespace esphome::si5351
-
+}  // namespace esphome::si5351

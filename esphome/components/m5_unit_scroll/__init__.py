@@ -1,13 +1,16 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import i2c
+import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
 DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@m5stack"]
+DOMAIN = "m5_unit_scroll"
 
 unit_scroll_ns = cg.esphome_ns.namespace("unit_scroll")
-UnitScrollComponent = unit_scroll_ns.class_("UnitScrollComponent", cg.Component, i2c.I2CDevice)
+UnitScrollComponent = unit_scroll_ns.class_(
+    "UnitScrollComponent", cg.Component, i2c.I2CDevice
+)
 
 CONF_UNIT_SCROLL_ID = "unit_scroll_id"
 CONF_DIRECTION = "direction"
@@ -34,8 +37,11 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     await i2c.register_i2c_device(var, config)
-    
+
     # Set initial values
     cg.add(var.set_initial_direction(config[CONF_DIRECTION]))
-    cg.add(var.set_initial_rgb_color(config[CONF_RGB_RED], config[CONF_RGB_GREEN], config[CONF_RGB_BLUE]))
-
+    cg.add(
+        var.set_initial_rgb_color(
+            config[CONF_RGB_RED], config[CONF_RGB_GREEN], config[CONF_RGB_BLUE]
+        )
+    )

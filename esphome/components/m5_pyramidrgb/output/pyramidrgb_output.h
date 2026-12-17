@@ -6,8 +6,7 @@
 namespace esphome {
 namespace pyramidrgb {
 
-class PyramidRGBOutput : public output::FloatOutput,
-                         public Parented<PyramidRGBComponent> {
+class PyramidRGBOutput : public output::FloatOutput, public Parented<PyramidRGBComponent> {
  public:
   void set_channel(uint8_t channel) { channel_ = channel; }
   void set_color(RGBColorChannel color) { color_ = color; }
@@ -18,8 +17,8 @@ class PyramidRGBOutput : public output::FloatOutput,
   }
 
  protected:
-  uint8_t channel_ {0};
-  RGBColorChannel color_ {COLOR_R};
+  uint8_t channel_{0};
+  RGBColorChannel color_{COLOR_R};
 };
 
 }  // namespace pyramidrgb

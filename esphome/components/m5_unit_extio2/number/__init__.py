@@ -1,19 +1,19 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import number
+import esphome.config_validation as cv
 from esphome.const import (
-    CONF_ID,
     CONF_CHANNEL,
-    CONF_MIN_VALUE,
+    CONF_ID as CONF_ID,
     CONF_MAX_VALUE,
+    CONF_MIN_VALUE,
     CONF_STEP,
     CONF_TYPE,
     UNIT_DEGREES,
 )
 
-from .. import extio2_ns, BASE_SCHEMA, CONF_EXTIO2_ID
+from .. import BASE_SCHEMA, CONF_EXTIO2_ID, extio2_ns
 
-DEPENDENCIES = ["extio2"]
+DEPENDENCIES = ["m5_unit_extio2"]
 
 EXTIO2AngleNumber = extio2_ns.class_("EXTIO2AngleNumber", number.Number, cg.Component)
 EXTIO2PulseNumber = extio2_ns.class_("EXTIO2PulseNumber", number.Number, cg.Component)
@@ -38,36 +38,40 @@ SERVO_CHANNELS = {
     "SERVO_4": EXTIO2ServoChannel.SERVO_4,
     "SERVO_5": EXTIO2ServoChannel.SERVO_5,
     "SERVO_6": EXTIO2ServoChannel.SERVO_6,
-    "SERVO_7": EXTIO2ServoChannel.SERVO_7
+    "SERVO_7": EXTIO2ServoChannel.SERVO_7,
 }
 
 
-ANGLE_SCHEMA = number.number_schema(
-    EXTIO2AngleNumber,
-    icon=ICON_ANGLE,
-    unit_of_measurement=UNIT_DEGREES
-).extend(
-    {
-        cv.Required(CONF_CHANNEL) : cv.enum(SERVO_CHANNELS, upper=True, space='_'),
-        cv.Optional(CONF_MIN_VALUE, default=0.0): cv.float_,
-        cv.Optional(CONF_MAX_VALUE, default=180.0): cv.float_,
-        cv.Optional(CONF_STEP,      default=3.0): cv.float_
-    }
-).extend(BASE_SCHEMA)
+ANGLE_SCHEMA = (
+    number.number_schema(
+        EXTIO2AngleNumber, icon=ICON_ANGLE, unit_of_measurement=UNIT_DEGREES
+    )
+    .extend(
+        {
+            cv.Required(CONF_CHANNEL): cv.enum(SERVO_CHANNELS, upper=True, space="_"),
+            cv.Optional(CONF_MIN_VALUE, default=0.0): cv.float_,
+            cv.Optional(CONF_MAX_VALUE, default=180.0): cv.float_,
+            cv.Optional(CONF_STEP, default=3.0): cv.float_,
+        }
+    )
+    .extend(BASE_SCHEMA)
+)
 
 
-PULSE_SCHEMA = number.number_schema(
-    EXTIO2PulseNumber,
-    icon=ICON_AXIS,
-    unit_of_measurement=UNIT_MICROSECONDS
-).extend(
-    {
-        cv.Required(CONF_CHANNEL) : cv.enum(SERVO_CHANNELS, upper=True, space='_'),
-        cv.Optional(CONF_MIN_VALUE, default=500.0): cv.float_,
-        cv.Optional(CONF_MAX_VALUE, default=2500.0): cv.float_,
-        cv.Optional(CONF_STEP,      default=100.0): cv.float_
-    }
-).extend(BASE_SCHEMA)
+PULSE_SCHEMA = (
+    number.number_schema(
+        EXTIO2PulseNumber, icon=ICON_AXIS, unit_of_measurement=UNIT_MICROSECONDS
+    )
+    .extend(
+        {
+            cv.Required(CONF_CHANNEL): cv.enum(SERVO_CHANNELS, upper=True, space="_"),
+            cv.Optional(CONF_MIN_VALUE, default=500.0): cv.float_,
+            cv.Optional(CONF_MAX_VALUE, default=2500.0): cv.float_,
+            cv.Optional(CONF_STEP, default=100.0): cv.float_,
+        }
+    )
+    .extend(BASE_SCHEMA)
+)
 
 
 CONFIG_SCHEMA = cv.typed_schema(
@@ -85,7 +89,7 @@ async def to_code(config):
         config,
         min_value=config[CONF_MIN_VALUE],
         max_value=config[CONF_MAX_VALUE],
-        step=config[CONF_STEP]
+        step=config[CONF_STEP],
     )
     await cg.register_parented(var, config[CONF_EXTIO2_ID])
     await cg.register_component(var, config)

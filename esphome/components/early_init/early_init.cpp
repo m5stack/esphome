@@ -2,14 +2,14 @@
 #include "esphome/core/log.h"
 #include "esphome/core/hal.h"
 
+#include <cinttypes>
+
 namespace esphome {
 namespace early_init {
 
-static const char *const TAG = "early_init";
+ESPHOME_LOG_TAG(TAG, "early_init");
 
-float EarlyInitComponent::get_setup_priority() const {
-  return setup_priority::BUS + 1.0f;
-}
+float EarlyInitComponent::get_setup_priority() const { return setup_priority::BUS + 1.0f; }
 
 void EarlyInitComponent::setup() {
   ESP_LOGI(TAG, "Running early initialization");
@@ -19,11 +19,11 @@ void EarlyInitComponent::setup() {
       continue;
     cfg.pin->setup();
     cfg.pin->digital_write(cfg.level);
-    ESP_LOGI(TAG, "Set early GPIO to %s", cfg.level ? "HIGH" : "LOW");
+    ESP_LOGI(TAG, "Set early GPIO to %s", LOG_STR_ARG(cfg.level ? LOG_STR("HIGH") : LOG_STR("LOW")));
   }
 
   if (this->delay_ms_ > 0) {
-    ESP_LOGI(TAG, "Delaying %u ms", this->delay_ms_);
+    ESP_LOGI(TAG, "Delaying %" PRIu32 " ms", this->delay_ms_);
     delay(this->delay_ms_);
   }
 }

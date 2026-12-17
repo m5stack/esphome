@@ -12,14 +12,13 @@ void M5Unit8Servos2Light::setup() {
   this->parent_->request_mode(this->channel_, Servos2Mode::SERVOS2_MODE_RGB);
 
   RAMAllocator<uint8_t> allocator;
-  this->buffer_ = allocator.allocate(this->num_leds_ * 3);
-  this->effect_data_ = allocator.allocate(this->num_leds_);
-  if (this->buffer_ == nullptr || this->effect_data_ == nullptr) {
-    this->mark_failed();
+  this->internal_accessor_.channel_colors = light::ChannelColors(0, 1, 2);
+  this->internal_accessor_.color_correction = &this->correction_;
+  if (!this->internal_accessor_.allocate(allocator, this->num_leds_)) {
+    this->mark_failed(LOG_STR("Failed to allocate the LED buffer"));
     return;
   }
-  std::memset(this->buffer_, 0, this->num_leds_ * 3);
-  std::memset(this->effect_data_, 0, this->num_leds_);
+  this->accessor_ = &this->internal_accessor_;
 }
 
 void M5Unit8Servos2Light::dump_config() {
@@ -30,10 +29,10 @@ void M5Unit8Servos2Light::dump_config() {
 }
 
 void M5Unit8Servos2Light::write_state(light::LightState *) {
-  if (this->parent_ == nullptr || this->buffer_ == nullptr)
+  if (this->parent_ == nullptr || this->internal_accessor_.color_data == nullptr)
     return;
   this->parent_->request_mode(this->channel_, Servos2Mode::SERVOS2_MODE_RGB);
-  this->parent_->set_rgb_buffer(this->channel_, this->offset_, this->num_leds_, this->buffer_);
+  this->parent_->set_rgb_buffer(this->channel_, this->offset_, this->num_leds_, this->internal_accessor_.color_data);
 }
 
 light::LightTraits M5Unit8Servos2Light::get_traits() {
@@ -42,11 +41,6 @@ light::LightTraits M5Unit8Servos2Light::get_traits() {
   return traits;
 }
 
-void M5Unit8Servos2Light::clear_effect_data() { std::memset(this->effect_data_, 0, this->num_leds_); }
-
-light::ESPColorView M5Unit8Servos2Light::get_view_internal(int32_t index) const {
-  auto *pixel = this->buffer_ + index * 3;
-  return {pixel, pixel + 1, pixel + 2, nullptr, this->effect_data_ + index, &this->correction_};
-}
+void M5Unit8Servos2Light::clear_effect_data() { this->internal_accessor_.clear_effect_data(this->num_leds_); }
 
 }  // namespace esphome::m5_unit_8servos2_chain

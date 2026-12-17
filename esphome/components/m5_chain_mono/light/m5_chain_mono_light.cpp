@@ -12,14 +12,13 @@ ESPHOME_LOG_TAG(TAG, "m5_chain_mono.light");
 
 void M5ChainMonoLight::setup() {
   RAMAllocator<uint8_t> allocator;
-  this->buffer_ = allocator.allocate(64 * 3);
-  this->effect_data_ = allocator.allocate(64);
-  if (this->buffer_ == nullptr || this->effect_data_ == nullptr) {
-    this->mark_failed();
+  this->internal_accessor_.channel_colors = light::ChannelColors(0, 1, 2);
+  this->internal_accessor_.color_correction = &this->correction_;
+  if (!this->internal_accessor_.allocate(allocator, 64)) {
+    this->mark_failed(LOG_STR("Failed to allocate the LED buffer"));
     return;
   }
-  std::memset(this->buffer_, 0, 64 * 3);
-  std::memset(this->effect_data_, 0, 64);
+  this->accessor_ = &this->internal_accessor_;
 }
 
 void M5ChainMonoLight::dump_config() {
@@ -45,7 +44,7 @@ void M5ChainMonoLight::write_state(light::LightState *state) {
   const auto values = state->current_values;
   uint8_t display_buffer[8]{};
   for (uint8_t index = 0; index < 64; index++) {
-    const uint8_t *pixel = this->buffer_ + index * 3;
+    const uint8_t *pixel = this->internal_accessor_.color_data + index * 3;
     if (pixel[0] != 0 || pixel[1] != 0 || pixel[2] != 0)
       display_buffer[index / 8] |= static_cast<uint8_t>(0x80U >> (index % 8));
   }
@@ -60,11 +59,6 @@ void M5ChainMonoLight::write_state(light::LightState *state) {
     this->status_set_warning();
 }
 
-void M5ChainMonoLight::clear_effect_data() { std::memset(this->effect_data_, 0, 64); }
-
-light::ESPColorView M5ChainMonoLight::get_view_internal(int32_t index) const {
-  auto *pixel = this->buffer_ + index * 3;
-  return {pixel, pixel + 1, pixel + 2, nullptr, this->effect_data_ + index, &this->correction_};
-}
+void M5ChainMonoLight::clear_effect_data() { this->internal_accessor_.clear_effect_data(64); }
 
 }  // namespace esphome::m5_chain_mono

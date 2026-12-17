@@ -8,10 +8,10 @@ device itself only has to write a pre-computed table (see AN619).
 import logging
 import re
 
-import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome import automation, pins
+import esphome.codegen as cg
 from esphome.components import i2c
+import esphome.config_validation as cv
 from esphome.const import CONF_ADDRESS, CONF_CHANNEL, CONF_FREQUENCY, CONF_ID
 
 from . import si5351_plan
@@ -95,8 +95,7 @@ def _validate_capacitance(value):
     picofarads = float(match.group(1))
     if picofarads not in LOAD_CAPACITANCES:
         raise cv.Invalid(
-            "load_capacitance must be one of "
-            + ", ".join(LOAD_CAPACITANCES.values())
+            "load_capacitance must be one of " + ", ".join(LOAD_CAPACITANCES.values())
         )
     return int(picofarads)
 
@@ -177,7 +176,9 @@ CRYSTAL_SCHEMA = cv.Schema(
 
 CLKIN_SCHEMA = cv.Schema(
     {
-        cv.Required(CONF_FREQUENCY): cv.All(cv.frequency, cv.Range(min=10e6, max=100e6)),
+        cv.Required(CONF_FREQUENCY): cv.All(
+            cv.frequency, cv.Range(min=10e6, max=100e6)
+        ),
     }
 )
 
@@ -186,9 +187,7 @@ SPREAD_SPECTRUM_SCHEMA = cv.Schema(
         cv.Optional(CONF_PROFILE, default="down"): cv.one_of(
             "down", "center", lower=True
         ),
-        cv.Required(CONF_AMOUNT): cv.All(
-            cv.percentage, cv.Range(min=0.0, max=0.025)
-        ),
+        cv.Required(CONF_AMOUNT): cv.All(cv.percentage, cv.Range(min=0.0, max=0.025)),
     }
 )
 
@@ -196,7 +195,9 @@ VCXO_SCHEMA = cv.Schema({cv.Required(CONF_PULL_RANGE): _validate_pull_range})
 
 PLL_SCHEMA = cv.Schema(
     {
-        cv.Optional(CONF_SOURCE, default="xtal"): cv.one_of("xtal", "clkin", lower=True),
+        cv.Optional(CONF_SOURCE, default="xtal"): cv.one_of(
+            "xtal", "clkin", lower=True
+        ),
         cv.Optional(CONF_VCO): cv.All(cv.frequency, cv.Range(min=600e6, max=900e6)),
         cv.Optional(CONF_INTEGER_MODE, default="auto"): _validate_integer_mode,
         cv.Optional(CONF_SPREAD_SPECTRUM): SPREAD_SPECTRUM_SCHEMA,
@@ -262,11 +263,17 @@ def _validate_device(config):
     if CONF_OEB_PIN in config and not has_oeb:
         raise cv.Invalid(f"the {package} package has no OEB pin")
     if CONF_CLKIN in config and not has_clkin:
-        raise cv.Invalid(f"clkin is only available on the Si5351C, not on Si5351{variant.upper()}")
+        raise cv.Invalid(
+            f"clkin is only available on the Si5351C, not on Si5351{variant.upper()}"
+        )
     if CONF_INTR_PIN in config and (not has_intr or package != "qfn20"):
-        raise cv.Invalid("intr_pin is only available on the Si5351C in the 20-QFN package")
+        raise cv.Invalid(
+            "intr_pin is only available on the Si5351C in the 20-QFN package"
+        )
     if CONF_SSEN_PIN in config and (not has_ssen or package != "qfn20"):
-        raise cv.Invalid("ssen_pin is only available on the Si5351A/B in the 20-QFN package")
+        raise cv.Invalid(
+            "ssen_pin is only available on the Si5351A/B in the 20-QFN package"
+        )
 
     for name in (CONF_PLL_A, CONF_PLL_B):
         pll = config.get(name, {})
@@ -408,7 +415,9 @@ CONFIG_SCHEMA = cv.All(
         {
             cv.GenerateID(): cv.declare_id(Si5351Component),
             cv.Optional(CONF_VARIANT, default="a"): cv.one_of(*VARIANTS, lower=True),
-            cv.Optional(CONF_PACKAGE, default="qfn20"): cv.one_of(*PACKAGES, lower=True),
+            cv.Optional(CONF_PACKAGE, default="qfn20"): cv.one_of(
+                *PACKAGES, lower=True
+            ),
             cv.Optional(CONF_CRYSTAL, default={}): CRYSTAL_SCHEMA,
             cv.Optional(CONF_CLKIN): CLKIN_SCHEMA,
             cv.Optional(CONF_PLL_A, default={}): PLL_SCHEMA,

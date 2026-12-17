@@ -1,24 +1,23 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import sensor
-
+import esphome.config_validation as cv
 from esphome.const import (
-    CONF_ID, 
     CONF_BATTERY_LEVEL,
-    ICON_BATTERY,
-    ICON_FLASH,
+    CONF_ID as CONF_ID,
     DEVICE_CLASS_BATTERY,
     DEVICE_CLASS_POWER,
+    ICON_BATTERY,
+    ICON_FLASH,
     STATE_CLASS_MEASUREMENT,
-    UNIT_PERCENT,
+    UNIT_MILLIAMP,
     UNIT_MILLIVOLT,
-    UNIT_MILLIAMP
+    UNIT_PERCENT,
 )
 
-from .. import powerhub_ns, BASE_SCHEMA, CONF_POWER_HUB_ID
+from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns as powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
-DEPENDENCIES = ["powerhub"]
+DEPENDENCIES = ["m5_powerhub"]
 
 CONF_BATTERY_VOLTAGE = "battery_voltage"
 CONF_BATTERY_CURRENT = "battery_current"
@@ -49,21 +48,18 @@ CONFIG_SCHEMA = (
                 device_class=DEVICE_CLASS_BATTERY,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
-
             cv.Optional(CONF_BATTERY_CURRENT): sensor.sensor_schema(
                 unit_of_measurement=UNIT_MILLIAMP,
                 icon=ICON_BATTERY,
                 device_class=DEVICE_CLASS_BATTERY,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
-
             cv.Optional(CONF_BATTERY_LEVEL): sensor.sensor_schema(
                 unit_of_measurement=UNIT_PERCENT,
                 icon=ICON_BATTERY,
                 device_class=DEVICE_CLASS_POWER,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
-
             cv.Optional(CONF_GROVE_RED_VOLTAGE): sensor.sensor_schema(
                 unit_of_measurement=UNIT_MILLIVOLT,
                 icon=ICON_FLASH,
@@ -76,7 +72,6 @@ CONFIG_SCHEMA = (
                 device_class=DEVICE_CLASS_POWER,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
-
             cv.Optional(CONF_GROVE_BLUE_VOLTAGE): sensor.sensor_schema(
                 unit_of_measurement=UNIT_MILLIVOLT,
                 icon=ICON_FLASH,
@@ -89,7 +84,6 @@ CONFIG_SCHEMA = (
                 device_class=DEVICE_CLASS_POWER,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
-
             cv.Optional(CONF_CAN_VOLTAGE): sensor.sensor_schema(
                 unit_of_measurement=UNIT_MILLIVOLT,
                 icon=ICON_FLASH,
@@ -102,7 +96,6 @@ CONFIG_SCHEMA = (
                 device_class=DEVICE_CLASS_POWER,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
-
             cv.Optional(CONF_RS485_VOLTAGE): sensor.sensor_schema(
                 unit_of_measurement=UNIT_MILLIVOLT,
                 icon=ICON_FLASH,
@@ -115,7 +108,6 @@ CONFIG_SCHEMA = (
                 device_class=DEVICE_CLASS_POWER,
                 state_class=STATE_CLASS_MEASUREMENT,
             ),
-
             cv.Optional(CONF_USB_VOLTAGE): sensor.sensor_schema(
                 unit_of_measurement=UNIT_MILLIVOLT,
                 icon=ICON_FLASH,
@@ -133,7 +125,6 @@ CONFIG_SCHEMA = (
     .extend(BASE_SCHEMA)
     .extend(cv.polling_component_schema("60s"))
 )
-
 
 
 async def to_code(config):
@@ -183,4 +174,3 @@ async def to_code(config):
     if CONF_USB_CURRENT in config:
         sens = await sensor.new_sensor(config[CONF_USB_CURRENT])
         cg.add(powerhub.set_usb_current_sensor(sens))
-        

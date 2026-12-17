@@ -9,29 +9,11 @@
 
 namespace esphome::extio2 {
 
-enum EXTIO2PWMFrequency {
-  FREQ_2KHZ = 0,
-  FREQ_1KHZ = 1,
-  FREQ_500HZ = 2,
-  FREQ_250HZ = 3,
-  FREQ_125HZ = 4
-};
+enum EXTIO2PWMFrequency { FREQ_2KHZ = 0, FREQ_1KHZ = 1, FREQ_500HZ = 2, FREQ_250HZ = 3, FREQ_125HZ = 4 };
 
-enum PinFunc {
-  PIN_INPUT,
-  PIN_OUTPUT,
-  PIN_ADC_8,
-  PIN_ADC_12,
-  PIN_SERVO_8,
-  PIN_SERVO_16,
-  PIN_RGB,
-  PIN_PWM
-};
+enum PinFunc { PIN_INPUT, PIN_OUTPUT, PIN_ADC_8, PIN_ADC_12, PIN_SERVO_8, PIN_SERVO_16, PIN_RGB, PIN_PWM };
 
-class EXTIO2Component : public i2c::I2CDevice,
-                        public Component,
-                        public gpio_expander::CachedGpioExpander<uint8_t, 8> 
-{
+class EXTIO2Component : public i2c::I2CDevice, public Component, public gpio_expander::CachedGpioExpander<uint8_t, 8> {
  public:
   void setup() override;
   void pin_mode(uint8_t pin, gpio::Flags flags);
@@ -62,7 +44,7 @@ class EXTIO2Component : public i2c::I2CDevice,
   uint8_t get_adc_8(uint8_t pin) { return this->read_adc8_(pin); }
   uint16_t get_adc_12(uint8_t pin) { return this->read_adc12_(pin); }
 
-  /// servo 
+  /// servo
   void set_servo_angle(uint8_t pin, uint8_t angle) { this->write_servo8_(pin, angle); }
   void set_servo_pulse(uint8_t pin, uint16_t us) { this->write_servo16_(pin, us); }
 
@@ -87,16 +69,14 @@ class EXTIO2Component : public i2c::I2CDevice,
   uint16_t pull_enable_mask_{0};
   /// Mask for drive mode - 1 means open-drain, 0 means push-pull
   uint16_t drv_mode_mask_{0};
-  /// The mask to write as pullup state 
+  /// The mask to write as pullup state
   uint16_t pull_up_mask_{0};
   /// The mask to write as pulldown state
   uint16_t pull_down_mask_{0};
 
-  
   bool read_gpio_modes_();
   bool write_gpio_modes_();
   bool read_gpio_outputs_();
-
 
   uint8_t read_adc8_(uint8_t pin);
   uint16_t read_adc12_(uint8_t pin);
@@ -116,15 +96,13 @@ class EXTIO2Component : public i2c::I2CDevice,
   uint8_t firm_ver_;
 };
 
-class EXTIO2Pin : public GPIOPin, 
-                  public Parented<EXTIO2Component>
-{
+class EXTIO2Pin : public GPIOPin, public Parented<EXTIO2Component> {
  public:
   void setup() override;
   void pin_mode(gpio::Flags flags) override;
   bool digital_read() override;
   void digital_write(bool value) override;
-  size_t dump_summary(char *buffer, size_t len)  const override;
+  size_t dump_summary(char *buffer, size_t len) const override;
 
   void set_pin(uint8_t pin) { this->pin_ = pin; }
   void set_inverted(bool inverted) { this->inverted_ = inverted; }
@@ -138,4 +116,4 @@ class EXTIO2Pin : public GPIOPin,
   gpio::Flags flags_;
 };
 
-} // namespace esphome::extio2
+}  // namespace esphome::extio2

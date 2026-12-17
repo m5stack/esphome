@@ -1,11 +1,12 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import output
-from esphome.const import CONF_ID, CONF_CHANNEL
-from .. import unit_step16_ns, CONF_UNIT_STEP16_ID
+import esphome.config_validation as cv
+from esphome.const import CONF_CHANNEL, CONF_ID
+
+from .. import CONF_UNIT_STEP16_ID, unit_step16_ns
 
 CODEOWNERS = ["@m5stack"]
-DEPENDENCIES = ["unit_step16"]
+DEPENDENCIES = ["m5_unit_step16"]
 
 UnitStep16Output = unit_step16_ns.class_("UnitStep16Output", output.FloatOutput)
 OutputChannel = unit_step16_ns.enum("OutputChannel", is_class=True)
@@ -30,7 +31,7 @@ CONFIG_SCHEMA = output.FLOAT_OUTPUT_SCHEMA.extend(
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await output.register_output(var, config)
-    
+
     parent = await cg.get_variable(config[CONF_UNIT_STEP16_ID])
     cg.add(var.set_parent(parent))
     cg.add(var.set_channel(config[CONF_CHANNEL]))

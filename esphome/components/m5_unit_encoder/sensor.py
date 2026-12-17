@@ -1,11 +1,7 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import i2c, sensor
-from esphome.const import (
-    STATE_CLASS_NONE,
-    UNIT_STEPS,
-    ICON_ROTATE_RIGHT,
-)
+import esphome.config_validation as cv
+from esphome.const import ICON_ROTATE_RIGHT, STATE_CLASS_NONE, UNIT_STEPS
 
 from . import M5UnitEncoder
 

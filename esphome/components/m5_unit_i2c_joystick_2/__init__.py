@@ -1,12 +1,13 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import binary_sensor, i2c, sensor
+import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
 CODEOWNERS = ["@ItsRebaseTime"]
 DEPENDENCIES = ["i2c"]
 AUTO_LOAD = ["binary_sensor", "sensor", "output"]
 MULTI_CONF = True
+DOMAIN = "m5_unit_i2c_joystick_2"
 
 CONF_I2C_JOYSTICK_2_ID = "i2c_joystick_2_id"
 

@@ -5,7 +5,7 @@ from esphome import external_files
 import esphome.codegen as cg
 from esphome.components import display, globals as globals_component
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_TYPE
+from esphome.const import CONF_BACKGROUND_COLOR, CONF_DISPLAY_ID, CONF_ID, CONF_TYPE
 from esphome.core import ID, HexInt
 import esphome.final_validate as fv
 from esphome.types import ConfigType
@@ -14,12 +14,10 @@ DEPENDENCIES = ["display", "esp32"]
 CODEOWNERS = ["@m5stack"]
 DOMAIN = "m5_atoms3_voice_ui"
 
-CONF_DISPLAY_ID = "display_id"
 CONF_VOICE_ASSISTANT_ID = "voice_assistant_id"
 CONF_PHASE_ID = "phase_id"
 CONF_ANIMATIONS = "animations"
 CONF_PHASE_MAPPING = "phase_mapping"
-CONF_BACKGROUND_COLOR = "background_color"
 CONF_FRAME_DELAY = "frame_delay"
 
 voice_ui_ns = cg.esphome_ns.namespace("m5_atoms3_voice_ui")

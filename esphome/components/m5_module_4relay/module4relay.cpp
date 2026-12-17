@@ -5,12 +5,10 @@
 namespace esphome {
 namespace module4relay {
 
-static const char *TAG = "module4relay";
+ESPHOME_LOG_TAG(TAG, "module4relay");
 static const uint8_t REG_RELAY_CTRL = 0x10;
 
-void Module4Relay::setup() {
-  ESP_LOGD(TAG, "Setup complete...");
-}
+void Module4Relay::setup() { ESP_LOGD(TAG, "Setup complete..."); }
 
 void Module4Relay::dump_config() {
   LOG_I2C_DEVICE(this);

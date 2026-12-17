@@ -17,11 +17,9 @@ class M5ChainMonoLight : public light::AddressableLight, public Parented<M5Chain
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
 
  protected:
-  light::ESPColorView get_view_internal(int32_t index) const override;
   /// Map a 0..1 brightness onto the panel's eight levels, keeping any lit value above zero.
   static uint8_t screen_brightness_level_(float level);
-  uint8_t *buffer_{nullptr};
-  uint8_t *effect_data_{nullptr};
+  light::CorrectedBufferColorAccessor internal_accessor_;
 };
 
 }  // namespace esphome::m5_chain_mono

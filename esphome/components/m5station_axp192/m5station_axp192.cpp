@@ -5,8 +5,7 @@
 namespace esphome {
 namespace m5station_axp192 {
 
-static const char *const TAG = "m5station_axp192";
-
+ESPHOME_LOG_TAG(TAG, "m5station_axp192");
 // ===== High-level Component API =====
 
 void M5StationAXP192Component::setup() {
@@ -17,11 +16,11 @@ void M5StationAXP192Component::setup() {
   ESP_LOGD(TAG, "AXP192 chip ID: 0x%02X", chip_id);
 
   this->begin();
-  
+
   // Force backlight to maximum brightness (100%) to ensure visibility
   this->screen_breath(100);
   ESP_LOGD(TAG, "Set backlight to 100%% brightness");
-  
+
   // Force backlight ON immediately after initialization
   // This ensures LDO3 is enabled regardless of switch restore state
   this->set_backlight(true);
@@ -60,9 +59,7 @@ void M5StationAXP192Component::update() {
 
 // ===== Low-level I2C helpers =====
 
-void M5StationAXP192Component::write_1_byte(uint8_t reg, uint8_t value) {
-  this->write_byte(reg, value);
-}
+void M5StationAXP192Component::write_1_byte(uint8_t reg, uint8_t value) { this->write_byte(reg, value); }
 
 uint8_t M5StationAXP192Component::read_8_bit(uint8_t reg) {
   uint8_t data = 0;
@@ -207,14 +204,12 @@ void M5StationAXP192Component::screen_breath(int brightness_percent) {
     vol_mv = 3300;
 
   // value = (voltage/100) - 18, same as AXP192::SetLDOVoltage
-  uint8_t value = (uint8_t)((vol_mv / 100) - 18);
+  uint8_t value = (uint8_t) ((vol_mv / 100) - 18);
   // Preserve LDO2 (high 4 bits) while updating LDO3 (low 4 bits)
   this->write_1_byte(0x28, (this->read_8_bit(0x28) & 0xF0) | (value & 0x0F));
 }
 
-void M5StationAXP192Component::set_adc_state(bool state) {
-  this->write_1_byte(0x82, state ? 0xFF : 0x00);
-}
+void M5StationAXP192Component::set_adc_state(bool state) { this->write_1_byte(0x82, state ? 0xFF : 0x00); }
 
 float M5StationAXP192Component::get_battery_voltage() {
   // Same formula as M5Station AXP192::GetBatVoltage()
@@ -238,9 +233,9 @@ void M5StationAXP192Component::set_backlight(bool on) {
   // IMPORTANT: use explicit uint8_t mask to avoid sign-extension bug with ~(1<<3)
   uint8_t reg = this->read_8_bit(0x12);
   if (on) {
-    reg |= (uint8_t) 0x08;   // set bit3
+    reg |= (uint8_t) 0x08;  // set bit3
   } else {
-    reg &= (uint8_t) 0xF7;   // clear bit3 (0xF7 = ~0x08 as uint8_t)
+    reg &= (uint8_t) 0xF7;  // clear bit3 (0xF7 = ~0x08 as uint8_t)
   }
   this->write_1_byte(0x12, reg);
 }

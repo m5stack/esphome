@@ -17,33 +17,27 @@ enum EXTIO2ServoChannel {
   SERVO_7 = 7
 };
 
-class EXTIO2AngleNumber : public number::Number,
-                          public Component,
-                          public Parented<EXTIO2Component>
-{
+class EXTIO2AngleNumber : public number::Number, public Component, public Parented<EXTIO2Component> {
  public:
   void setup() override;
   void dump_config() override;
   void set_servo_channel(EXTIO2ServoChannel channel) { this->channel_ = channel; }
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
+
  protected:
   void control(float value) override;
   EXTIO2ServoChannel channel_;
-
 };
 
-
-class EXTIO2PulseNumber : public number::Number,
-                          public Component,
-                          public Parented<EXTIO2Component>
-{
+class EXTIO2PulseNumber : public number::Number, public Component, public Parented<EXTIO2Component> {
  public:
   void setup() override;
   void dump_config() override;
   void set_servo_channel(EXTIO2ServoChannel channel) { this->channel_ = channel; }
+
  protected:
   void control(float value) override;
-  EXTIO2ServoChannel channel_;  
+  EXTIO2ServoChannel channel_;
 };
 
 }  // namespace esphome::extio2

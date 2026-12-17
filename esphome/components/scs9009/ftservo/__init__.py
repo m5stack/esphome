@@ -1,21 +1,19 @@
-from ... import ftservo
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_ADDRESS
-from .. import scs9009_ns, BASE_SCHEMA, CONF_SCS9009_ID
+from esphome.const import CONF_ADDRESS, CONF_ID
+
+from ... import ftservo
+from .. import BASE_SCHEMA, CONF_SCS9009_ID, scs9009_ns
 
 SCS9009Servo = scs9009_ns.class_("SCS9009Servo", ftservo.FTServo, cg.Component)
 
 
-CONFIG_SCHEMA = (
-    cv.Schema(
-        {
-            cv.GenerateID(): cv.declare_id(SCS9009Servo),
-            cv.Required(CONF_ADDRESS): cv.uint8_t
-        }
-    )
-    .extend(BASE_SCHEMA)
-)
+CONFIG_SCHEMA = cv.Schema(
+    {
+        cv.GenerateID(): cv.declare_id(SCS9009Servo),
+        cv.Required(CONF_ADDRESS): cv.uint8_t,
+    }
+).extend(BASE_SCHEMA)
 
 
 async def to_code(config):

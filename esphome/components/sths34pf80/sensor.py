@@ -1,11 +1,11 @@
 import esphome.codegen as cg
+from esphome.components import binary_sensor, i2c, sensor
 import esphome.config_validation as cv
-from esphome.components import i2c, sensor, binary_sensor
 from esphome.const import (
     CONF_ID,
-    UNIT_CELSIUS,
     DEVICE_CLASS_TEMPERATURE,
     STATE_CLASS_MEASUREMENT,
+    UNIT_CELSIUS,
 )
 
 from . import STHS34PF80Component
@@ -52,11 +52,19 @@ CONFIG_SCHEMA = (
                 icon="mdi:run-fast",
             ),
             # Hardware detection thresholds (0–32767); default matches Arduino example (0xC8 = 200)
-            cv.Optional(CONF_PRESENCE_THRESHOLD, default=200): cv.int_range(min=0, max=32767),
-            cv.Optional(CONF_MOTION_THRESHOLD, default=200): cv.int_range(min=0, max=32767),
+            cv.Optional(CONF_PRESENCE_THRESHOLD, default=200): cv.int_range(
+                min=0, max=32767
+            ),
+            cv.Optional(CONF_MOTION_THRESHOLD, default=200): cv.int_range(
+                min=0, max=32767
+            ),
             # Hysteresis (0–255); default matches Arduino example (0x32 = 50)
-            cv.Optional(CONF_PRESENCE_HYSTERESIS, default=50): cv.int_range(min=0, max=255),
-            cv.Optional(CONF_MOTION_HYSTERESIS, default=50): cv.int_range(min=0, max=255),
+            cv.Optional(CONF_PRESENCE_HYSTERESIS, default=50): cv.int_range(
+                min=0, max=255
+            ),
+            cv.Optional(CONF_MOTION_HYSTERESIS, default=50): cv.int_range(
+                min=0, max=255
+            ),
             # Internal sensor ODR (1=0.25Hz 2=0.5Hz 3=1Hz 4=2Hz 5=4Hz 6=8Hz 7=15Hz 8=30Hz)
             # MUST be >= 1/update_interval. Higher ODR = smaller per-frame thermal deltas
             # = fewer false motion triggers. Default 8 (30Hz) matches Arduino example.
@@ -83,14 +91,21 @@ async def to_code(config):
         cg.add(var.set_temperature_sensor(await sensor.new_sensor(temp_conf)))
 
     if pres_flag_conf := config.get(CONF_PRES_FLAG):
-        cg.add(var.set_pres_flag_sensor(await binary_sensor.new_binary_sensor(pres_flag_conf)))
+        cg.add(
+            var.set_pres_flag_sensor(
+                await binary_sensor.new_binary_sensor(pres_flag_conf)
+            )
+        )
 
     if mot_flag_conf := config.get(CONF_MOT_FLAG):
-        cg.add(var.set_mot_flag_sensor(await binary_sensor.new_binary_sensor(mot_flag_conf)))
+        cg.add(
+            var.set_mot_flag_sensor(
+                await binary_sensor.new_binary_sensor(mot_flag_conf)
+            )
+        )
 
     cg.add(var.set_presence_threshold(config[CONF_PRESENCE_THRESHOLD]))
     cg.add(var.set_motion_threshold(config[CONF_MOTION_THRESHOLD]))
     cg.add(var.set_presence_hysteresis(config[CONF_PRESENCE_HYSTERESIS]))
     cg.add(var.set_motion_hysteresis(config[CONF_MOTION_HYSTERESIS]))
     cg.add(var.set_odr(config[CONF_ODR]))
-

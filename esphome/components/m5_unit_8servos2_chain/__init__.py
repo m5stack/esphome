@@ -14,7 +14,7 @@ from esphome.const import (
     CONF_MODE,
     CONF_REFRESH,
 )
-from esphome.core import CORE, ID
+from esphome.core import CORE, ID, core_data_accessor
 from esphome.coroutine import CoroPriority, coroutine_with_priority
 from esphome.cpp_generator import MockObj
 from esphome.types import ConfigType
@@ -95,10 +95,7 @@ class M5Unit8Servos2ChainData:
     rgb_job_added: bool = False
 
 
-def _get_data() -> M5Unit8Servos2ChainData:
-    if DOMAIN not in CORE.data:
-        CORE.data[DOMAIN] = M5Unit8Servos2ChainData()
-    return CORE.data[DOMAIN]
+_get_data = core_data_accessor(DOMAIN, M5Unit8Servos2ChainData)
 
 
 def claim_channel(

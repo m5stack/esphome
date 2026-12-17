@@ -5,7 +5,6 @@
 
 #include "../si5351.h"
 
-
 namespace esphome::si5351 {
 
 /// Exposes a single Si5351 clock output as an ESPHome output so it can be
@@ -27,5 +26,4 @@ class Si5351Output : public output::FloatOutput, public Component {
   uint8_t channel_{0};
 };
 
-} // namespace esphome::si5351
-
+}  // namespace esphome::si5351

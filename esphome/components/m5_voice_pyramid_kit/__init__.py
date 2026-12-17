@@ -15,6 +15,7 @@ from esphome.const import (
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["i2c"]
 MULTI_CONF = True
+DOMAIN = "m5_voice_pyramid_kit"
 
 CONF_M5_VOICE_PYRAMID_KIT_ID = "m5_voice_pyramid_kit_id"
 CONF_TOUCH_POLLING = "touch_polling"

@@ -6,12 +6,7 @@
 namespace esphome {
 namespace si12t {
 
-enum SI12TFirstTouchTime : uint8_t {
-  FTT_5S = 0x00,
-  FTT_10S = 0x01,
-  FTT_15S = 0x02,
-  FTT_20S = 0x03
-};
+enum SI12TFirstTouchTime : uint8_t { FTT_5S = 0x00, FTT_10S = 0x01, FTT_15S = 0x02, FTT_20S = 0x03 };
 
 enum SI12TInterruptLevel : uint8_t {
   OUTPUT_MEDIUM_HIGH = 0x00,
@@ -57,11 +52,8 @@ enum SI12TChannel : uint8_t {
   CH_12 = 11
 };
 
-class SI12TComponent : public Component,
-                       public i2c::I2CDevice 
-{
-
-public:
+class SI12TComponent : public Component, public i2c::I2CDevice {
+ public:
   void setup() override;
   void loop() override;
   void dump_config() override;
@@ -78,8 +70,7 @@ public:
   void write_channel_sensitivity(SI12TChannel channel, SI12TSensitivityLevel sensitivity, bool extend_threshold);
   uint8_t read_channel_output(SI12TChannel channel);
 
-protected:
-
+ protected:
   // Bad namings from datasheet ...
   // Register Configuration Parameters
   // Name  Description
@@ -92,10 +83,9 @@ protected:
   SI12TInterruptLevel ilc_{OUTPUT_MEDIUM_HIGH};
   SI12TResponseTime rtc_{RES_CYCLE_5};
 
-  bool reset_{true}; // reset
+  bool reset_{true};       // reset
   bool sleep_mode_{true};  // sleep mode
-
 };
 
-} // namespace si12t
-} // namespace esphome
+}  // namespace si12t
+}  // namespace esphome

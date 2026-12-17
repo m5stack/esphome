@@ -2,7 +2,7 @@ import esphome.codegen as cg
 from esphome.components import switch
 import esphome.config_validation as cv
 
-from .. import aw87559_ns, BASE_SCHEMA, CONF_AW87559_ID
+from .. import BASE_SCHEMA, CONF_AW87559_ID, aw87559_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["aw87559"]

@@ -13,6 +13,8 @@ def override_manifest(manifest: ComponentManifestOverride) -> None:
     """
 
     async def to_code_testing(config: ConfigType) -> None:
+        # The unit-test build compiles both AXP test packages together, so use the
+        # larger count required by the AXP2101 entity tests.
         cg.add_define("AXP_POLLED_ENTITY_COUNT", 6)
 
     manifest.to_code = to_code_testing

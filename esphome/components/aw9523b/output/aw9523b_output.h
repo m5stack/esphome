@@ -6,19 +6,16 @@
 
 namespace esphome::aw9523b {
 
-class AW9523BFloatOutput : public output::FloatOutput,
-                      public Component,
-                      public Parented<AW9523BComponent>
-{
-public:
+class AW9523BFloatOutput : public output::FloatOutput, public Component, public Parented<AW9523BComponent> {
+ public:
   void setup() override;
   void dump_config() override;
   void set_pin(uint8_t pin) { this->pin_ = pin; }
-  
-protected:
+
+ protected:
   void write_state(float state) override;
   // pin number passed by configuration
   uint8_t pin_;
 };
 
-} // namespace esphome::aw9523b
+}  // namespace esphome::aw9523b

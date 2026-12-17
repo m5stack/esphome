@@ -6,14 +6,9 @@
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 
-
-
 namespace esphome::scs9009 {
 
-class SCS9009Servo : public ftservo::FTServo,
-                     public Component,
-                     public Parented<SCS9009Component>
-{
+class SCS9009Servo : public ftservo::FTServo, public Component, public Parented<SCS9009Component> {
  public:
   void setup() override;
   void loop() override;
@@ -22,6 +17,7 @@ class SCS9009Servo : public ftservo::FTServo,
   bool read_torque_enable() override;
   void write_torque_enable(bool enable) override;
   void set_address(uint8_t addr) { this->addr_ = addr; }
+
  protected:
   uint8_t addr_;
   bool servo_ready_{false};

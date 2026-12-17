@@ -1,16 +1,13 @@
-import esphome.codegen as cg
-import esphome.config_validation as cv
-from esphome.components import time
 from esphome import automation
+import esphome.codegen as cg
+from esphome.components import time
+import esphome.config_validation as cv
+from esphome.const import CONF_ID
 
-from esphome.const import (
-    CONF_ID
-)
-
-from .. import powerhub_ns, CONF_POWER_HUB_ID, BASE_SCHEMA
+from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
-DEPENDENCIES = ["powerhub"]
+DEPENDENCIES = ["m5_powerhub"]
 
 
 CONF_POWERHUB_TIME = "powerhub_time"
@@ -41,6 +38,7 @@ async def powerhub_write_time_to_code(config, action_id, template_arg, args):
     var = cg.new_Pvariable(action_id, template_arg)
     await cg.register_parented(var, config[CONF_ID])
     return var
+
 
 @automation.register_action(
     "powerhub.read_time",

@@ -5,8 +5,7 @@
 namespace esphome {
 namespace unit_acmeasure {
 
-static const char *const TAG = "unit_acmeasure";
-
+ESPHOME_LOG_TAG(TAG, "unit_acmeasure");
 void UnitACMeasureComponent::setup() {
   ESP_LOGCONFIG(TAG, "Setting up Unit ACMeasure...");
 
@@ -85,7 +84,7 @@ void UnitACMeasureComponent::update() {
   if (this->power_factor_sensor_ != nullptr) {
     uint8_t raw = 0;
     if (this->read_byte(UNIT_ACMEASURE_POWER_FACTOR_REG, &raw)) {
-      float value = raw / 100.0f;  // 0.01 power factor (0.00-1.00)
+      float value = raw / 100.0f;                                 // 0.01 power factor (0.00-1.00)
       this->power_factor_sensor_->publish_state(value * 100.0f);  // publish as percent
     } else {
       ESP_LOGW(TAG, "Failed to read power factor");

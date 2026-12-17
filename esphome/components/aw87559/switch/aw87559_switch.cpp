@@ -9,8 +9,7 @@
 
 namespace esphome::aw87559 {
 
-static const char *const TAG = "switch.aw87559";
-
+ESPHOME_LOG_TAG(TAG, "switch.aw87559");
 void AW87559Switch::setup() {
   // Keep every switch in sync with the amplifier, no matter which one changed it.
   this->parent_->add_on_pa_state_callback([this](bool state) { this->publish_state(state); });

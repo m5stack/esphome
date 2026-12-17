@@ -9,26 +9,13 @@
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/core/component.h"
 
-
 namespace esphome::dual_kmeter {
 
-enum KmeterChannel : uint8_t {
-  KMETER_1 = 0,
-  KMETER_2 = 1,
-  INTERNAL = 2
-};
+enum KmeterChannel : uint8_t { KMETER_1 = 0, KMETER_2 = 1, INTERNAL = 2 };
 
-enum KmeterUnit : uint8_t {
-  CELSIUS,
-  FAHRENHEIT
-};
+enum KmeterUnit : uint8_t { CELSIUS, FAHRENHEIT };
 
-
-class DualKmeterComponent : public sensor::Sensor,
-                            public i2c::I2CDevice,
-                            public PollingComponent
-{
-
+class DualKmeterComponent : public sensor::Sensor, public i2c::I2CDevice, public PollingComponent {
  public:
   void setup() override;
   void update() override;
@@ -50,13 +37,13 @@ class DualKmeterComponent : public sensor::Sensor,
   // Useful if you want to print the text results on LCD/OLED
   // Alternatively you can create template text sensor to read these values
   // Here we just stick to numeric sensors
-  const char* get_thermocouple_temp_str();
-  const char* get_internal_temp_str();
+  const char *get_thermocouple_temp_str();
+  const char *get_internal_temp_str();
 
  protected:
   optional<int32_t> read_thermocouple_temp_();
   optional<int32_t> read_internal_temp_();
-  
+
   bool write_kmeter_select_();
 
   bool read_ready_flag_();
@@ -65,7 +52,6 @@ class DualKmeterComponent : public sensor::Sensor,
   bool read_internal_temp_str_();
   void format_temperature_string_(const uint8_t *src, char *dst);
 
-
   char temp_str_buf_[9]{};
   char internal_temp_str_buf_[9]{};
 
@@ -73,9 +59,6 @@ class DualKmeterComponent : public sensor::Sensor,
   KmeterUnit unit_{CELSIUS};
   KmeterChannel channel_{KMETER_1};
   uint8_t firm_ver_{0};
-
 };
-  
-} // namespace esphome::dual_kmeter
 
-
+}  // namespace esphome::dual_kmeter

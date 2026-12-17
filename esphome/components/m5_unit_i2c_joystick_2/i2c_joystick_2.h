@@ -20,11 +20,7 @@ enum OutputMode : uint8_t {
   MODE_OFFSET_8BIT = 3,
 };
 
-enum RGBChannel : uint8_t {
-  CHANNEL_R,
-  CHANNEL_G,
-  CHANNEL_B
-};
+enum RGBChannel : uint8_t { CHANNEL_R, CHANNEL_G, CHANNEL_B };
 
 class I2CJoystick2Component : public Component, public i2c::I2CDevice {
  public:

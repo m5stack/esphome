@@ -3,6 +3,7 @@ from esphome.components import i2c
 
 DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@Jasionf"]
+DOMAIN = "m5station_axp192"
 
 m5station_axp192_ns = cg.esphome_ns.namespace("m5station_axp192")
 M5StationAXP192Component = m5station_axp192_ns.class_(

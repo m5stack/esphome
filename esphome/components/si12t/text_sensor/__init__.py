@@ -1,16 +1,17 @@
 import esphome.codegen as cg
 from esphome.components import text_sensor
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_CHANNEL, CONF_SENSITIVITY
+from esphome.const import CONF_CHANNEL, CONF_ID as CONF_ID, CONF_SENSITIVITY
 
-from .. import si12t_ns, BASE_SCHEMA, CONF_SI12T
-
+from .. import BASE_SCHEMA, CONF_SI12T, si12t_ns
 
 DEPENDENCIES = ["si12t"]
 
 ICON_GESTURE_TAP_BUTTON = "mdi:gesture-tap-button"
 
-SI12TTextSensor = si12t_ns.class_("SI12TTextSensor", text_sensor.TextSensor, cg.PollingComponent)
+SI12TTextSensor = si12t_ns.class_(
+    "SI12TTextSensor", text_sensor.TextSensor, cg.PollingComponent
+)
 
 SI12TChannel = si12t_ns.enum("SI12TChannel")
 
@@ -51,13 +52,11 @@ CONFIG_SCHEMA = cv.Schema(
     )
     .extend(
         {
-            cv.Required(CONF_CHANNEL): cv.enum(
-                CHANNEL, upper=True, space="_"
-            ),
+            cv.Required(CONF_CHANNEL): cv.enum(CHANNEL, upper=True, space="_"),
             cv.Optional(CONF_SENSITIVITY, default="SENS_LEVEL_3"): cv.enum(
                 SENS_LEVEL, upper=True, space="_"
             ),
-            cv.Optional(CONF_EXTEND_THRESHOLD, default=True): cv.boolean
+            cv.Optional(CONF_EXTEND_THRESHOLD, default=True): cv.boolean,
         }
     )
     .extend(BASE_SCHEMA)

@@ -41,7 +41,7 @@ class STHS34PF80Component : public PollingComponent, public i2c::I2CDevice {
 
   uint16_t presence_threshold_{200};  // default 0xC8 as in Arduino example
   uint16_t motion_threshold_{200};
-  uint8_t presence_hysteresis_{50};   // default 0x32
+  uint8_t presence_hysteresis_{50};  // default 0x32
   uint8_t motion_hysteresis_{50};
   uint8_t odr_{8};  // default 30 Hz – matches Arduino example; keeps frame deltas small
 };

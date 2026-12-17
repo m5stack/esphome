@@ -10,8 +10,7 @@
 
 namespace esphome::aw87559 {
 
-static const char *const TAG = "aw87559";
-
+ESPHOME_LOG_TAG(TAG, "aw87559");
 void AW87559Component::setup() {
   if (this->reset_pin_ != nullptr) {
     // RSTN is active low and has an internal pull-down: drive it high to release the reset.

@@ -12,31 +12,25 @@
 #include "esphome/components/switch/switch.h"
 #endif
 
-
 namespace esphome {
 namespace unit4relay {
-    
-class Unit4Relay : public i2c::I2CDevice,
-                   public Component
-{
 
+class Unit4Relay : public i2c::I2CDevice, public Component {
 #ifdef USE_SWITCH
-SUB_SWITCH(relay_1)
-SUB_SWITCH(relay_2)
-SUB_SWITCH(relay_3)
-SUB_SWITCH(relay_4)
+  SUB_SWITCH(relay_1)
+  SUB_SWITCH(relay_2)
+  SUB_SWITCH(relay_3)
+  SUB_SWITCH(relay_4)
 #endif
 
-public:
-    void setup() override;
-    void dump_config() override;
+ public:
+  void setup() override;
+  void dump_config() override;
 
-    uint8_t read_all_relay();
-    void set_all_relay(bool en);
-    void set_relay_by_index(uint8_t index, bool en);
-
+  uint8_t read_all_relay();
+  void set_all_relay(bool en);
+  void set_relay_by_index(uint8_t index, bool en);
 };
 
-
-} // namespace unit4relay
-} // namespace esphome
+}  // namespace unit4relay
+}  // namespace esphome

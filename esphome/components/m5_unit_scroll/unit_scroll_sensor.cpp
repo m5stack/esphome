@@ -5,32 +5,30 @@
 namespace esphome {
 namespace unit_scroll {
 
-static const char *const TAG = "unit_scroll";
-
+ESPHOME_LOG_TAG(TAG, "unit_scroll");
 void UnitScrollComponent::setup() {
   ESP_LOGCONFIG(TAG, "Setting up Unit Scroll...");
-  
+
   // Test if device is connected
   if (!this->read_register_(SCROLL_BOOTLOADER_VERSION_REG, nullptr, 0)) {
     ESP_LOGE(TAG, "Communication with Unit Scroll failed!");
     this->mark_failed();
     return;
   }
-  
+
   uint8_t bootloader_version = 0;
   uint8_t firmware_version = 0;
   this->read_register_(SCROLL_BOOTLOADER_VERSION_REG, &bootloader_version, 1);
   this->read_register_(SCROLL_FIRMWARE_VERSION_REG, &firmware_version, 1);
   ESP_LOGD(TAG, "Unit Scroll bootloader version: 0x%02X", bootloader_version);
   ESP_LOGD(TAG, "Unit Scroll firmware version: 0x%02X", firmware_version);
-  
+
   // Apply initial configuration
   ESP_LOGD(TAG, "Applying initial configuration...");
-  
+
   // Configure RGB
   this->set_rgb(this->initial_rgb_r_, this->initial_rgb_g_, this->initial_rgb_b_);
-  ESP_LOGD(TAG, "RGB color set to: (%d,%d,%d)", 
-           this->initial_rgb_r_, this->initial_rgb_g_, this->initial_rgb_b_);
+  ESP_LOGD(TAG, "RGB color set to: (%d,%d,%d)", this->initial_rgb_r_, this->initial_rgb_g_, this->initial_rgb_b_);
 
   this->set_direction(this->initial_direction_);
   ESP_LOGD(TAG, "Direction set to: %s", this->initial_direction_ ? "BA" : "AB");
@@ -39,12 +37,12 @@ void UnitScrollComponent::setup() {
 void UnitScrollComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "Unit Scroll:");
   LOG_I2C_DEVICE(this);
-  
+
   if (this->is_failed()) {
     ESP_LOGE(TAG, "Communication with Unit Scroll failed!");
     return;
   }
-  
+
   uint8_t bootloader_version = 0;
   uint8_t firmware_version = 0;
   this->read_register_(SCROLL_BOOTLOADER_VERSION_REG, &bootloader_version, 1);

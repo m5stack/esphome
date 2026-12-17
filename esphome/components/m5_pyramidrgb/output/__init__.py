@@ -1,11 +1,12 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import output
-from esphome.const import CONF_ID, CONF_CHANNEL
-from .. import pyramidrgb_ns, CONF_PYRAMIDRGB_ID, BASE_SCHEMA
+import esphome.config_validation as cv
+from esphome.const import CONF_CHANNEL, CONF_ID
+
+from .. import BASE_SCHEMA, CONF_PYRAMIDRGB_ID, pyramidrgb_ns
 
 CODEOWNERS = ["@Jasionf"]
-DEPENDENCIES = ["pyramidrgb"]
+DEPENDENCIES = ["m5_pyramidrgb"]
 
 PyramidRGBOutput = pyramidrgb_ns.class_("PyramidRGBOutput", output.FloatOutput)
 RGBColorChannel = pyramidrgb_ns.enum("RGBColorChannel", is_class=True)

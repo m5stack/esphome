@@ -5,11 +5,8 @@
 namespace esphome {
 namespace m5unit_encoder {
 
-static const char *const TAG = "m5unit_encoder";
-
-void M5UnitEncoder::setup() {
-  ESP_LOGCONFIG(TAG, "Setting up M5Unit Encoder...");
-}
+ESPHOME_LOG_TAG(TAG, "m5unit_encoder");
+void M5UnitEncoder::setup() { ESP_LOGCONFIG(TAG, "Setting up M5Unit Encoder..."); }
 
 void M5UnitEncoder::dump_config() {
   LOG_SENSOR("", "M5Unit Encoder", this);
@@ -32,7 +29,7 @@ int16_t M5UnitEncoder::read_encoder_value_() {
     ESP_LOGW(TAG, "Failed to read encoder value");
     return 0;
   }
-  return (int16_t)((data[0]) | (data[1]) << 8);
+  return (int16_t) ((data[0]) | (data[1]) << 8);
 }
 
 bool M5UnitEncoder::read_button_status_() {
@@ -64,7 +61,7 @@ void M5UnitEncoder::set_led_channel(uint8_t led_index, LedColorChannel channel, 
   if (state > 1.0f)
     state = 1.0f;
 
-  this->led_color_[led_index][channel] = (uint8_t)(state * 255.0f);
+  this->led_color_[led_index][channel] = (uint8_t) (state * 255.0f);
   this->write_led_color_(led_index);
 }
 

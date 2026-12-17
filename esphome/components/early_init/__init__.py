@@ -1,13 +1,9 @@
+from esphome import pins
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome import pins
-from esphome.const import (
-    CONF_ID,
-    CONF_PINS,
-    CONF_PIN,
-    CONF_LEVEL,
-    CONF_DELAY
-)
+from esphome.const import CONF_DELAY, CONF_ID, CONF_LEVEL, CONF_PIN, CONF_PINS
+
+DOMAIN = "early_init"
 
 early_init_ns = cg.esphome_ns.namespace("early_init")
 EarlyInitComponent = early_init_ns.class_("EarlyInitComponent", cg.Component)
@@ -24,6 +20,8 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_DELAY, default="0ms"): cv.positive_time_period_milliseconds,
     }
 ).extend(cv.COMPONENT_SCHEMA)
+
+
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)

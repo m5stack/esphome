@@ -1,15 +1,12 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import switch
-from esphome.const import (
-    DEVICE_CLASS_SWITCH,
-    ICON_FLASH,
-)
+import esphome.config_validation as cv
+from esphome.const import DEVICE_CLASS_SWITCH, ICON_FLASH
 
-from .. import module4relay_ns, BASE_SCHEMA, CONF_MODULE_4_RELAY_ID
+from .. import BASE_SCHEMA, CONF_MODULE_4_RELAY_ID, module4relay_ns
 
 CODEOWNERS = ["@m5stack"]
-DEPENDENCIES = ["module4relay"]
+DEPENDENCIES = ["m5_module_4relay"]
 
 
 CONF_RELAY_1 = "relay_1"
@@ -18,10 +15,18 @@ CONF_RELAY_3 = "relay_3"
 CONF_RELAY_4 = "relay_4"
 
 
-Module4RelaySwitch1 = module4relay_ns.class_("Module4RelaySwitch1", switch.Switch, cg.Component)
-Module4RelaySwitch2 = module4relay_ns.class_("Module4RelaySwitch2", switch.Switch, cg.Component)
-Module4RelaySwitch3 = module4relay_ns.class_("Module4RelaySwitch3", switch.Switch, cg.Component)
-Module4RelaySwitch4 = module4relay_ns.class_("Module4RelaySwitch4", switch.Switch, cg.Component)
+Module4RelaySwitch1 = module4relay_ns.class_(
+    "Module4RelaySwitch1", switch.Switch, cg.Component
+)
+Module4RelaySwitch2 = module4relay_ns.class_(
+    "Module4RelaySwitch2", switch.Switch, cg.Component
+)
+Module4RelaySwitch3 = module4relay_ns.class_(
+    "Module4RelaySwitch3", switch.Switch, cg.Component
+)
+Module4RelaySwitch4 = module4relay_ns.class_(
+    "Module4RelaySwitch4", switch.Switch, cg.Component
+)
 
 
 CONFIG_SCHEMA = cv.Schema(

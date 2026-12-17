@@ -1,27 +1,26 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import number
+import esphome.config_validation as cv
 from esphome.const import (
-    CONF_ID,
-    CONF_STEP,
     CONF_ANGLE,
+    CONF_ID as CONF_ID,
+    CONF_MAX_VALUE,
+    CONF_MIN_VALUE,
     CONF_POSITION,
     CONF_SPEED,
+    CONF_STEP,
     CONF_TIME,
-    CONF_MIN_VALUE,
-    CONF_MAX_VALUE,
     ICON_TIMER,
+    UNIT_DEGREES,
     UNIT_STEPS,
-    UNIT_DEGREES
 )
-from .. import ftservo_ns, FTSERVO_BASE_SCHEMA, CONF_FTSERVO_ID
 
+from .. import CONF_FTSERVO_ID, FTSERVO_BASE_SCHEMA, ftservo_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["ftservo"]
 
 CONF_SERVO_CONTROL = "servo_control"
-CONF_ANGLE = "angle"
 CONF_USE_RAW_ANGLE = "use_raw_angle"
 CONF_ANGLE_OFFSET = "angle_offset"
 ICON_GAME_PAD = "mdi:gamepad"
@@ -29,20 +28,23 @@ ICON_SPEEDOMETER = "mdi:speedometer"
 ICON_ANGLE_ACUTE = "mdi:angle-acute"
 
 ServoPositionNumber = ftservo_ns.class_("ServoPositionNumber", number.Number)
-ServoAngleNumber    = ftservo_ns.class_("ServoAngleNumber",    number.Number)
-ServoSpeedNumber    = ftservo_ns.class_("ServoSpeedNumber",    number.Number)
-ServoTimeNumber     = ftservo_ns.class_("ServoTimeNumber",     number.Number)
+ServoAngleNumber = ftservo_ns.class_("ServoAngleNumber", number.Number)
+ServoSpeedNumber = ftservo_ns.class_("ServoSpeedNumber", number.Number)
+ServoTimeNumber = ftservo_ns.class_("ServoTimeNumber", number.Number)
 
 
 POSITION_SCHEMA = number.number_schema(
     ServoPositionNumber,
     icon=ICON_GAME_PAD,
     unit_of_measurement=UNIT_STEPS,
-).extend({
-    cv.Optional(CONF_MIN_VALUE, default=0.0):   cv.float_,
-    cv.Optional(CONF_MAX_VALUE, default=1024.0): cv.float_,
-    cv.Optional(CONF_STEP,      default=20.0):   cv.positive_float,
-})
+).extend(
+    {
+        cv.Optional(CONF_MIN_VALUE, default=0.0): cv.float_,
+        cv.Optional(CONF_MAX_VALUE, default=1024.0): cv.float_,
+        cv.Optional(CONF_STEP, default=20.0): cv.positive_float,
+    }
+)
+
 
 def validate_angle_config(config):
     if not config[CONF_USE_RAW_ANGLE] and CONF_ANGLE_OFFSET not in config:
@@ -51,18 +53,19 @@ def validate_angle_config(config):
         )
     return config
 
+
 ANGLE_SCHEMA = cv.All(
     number.number_schema(
-        ServoAngleNumber,
-        icon=ICON_ANGLE_ACUTE,
-        unit_of_measurement=UNIT_DEGREES
-    ).extend({
-        cv.Optional(CONF_MIN_VALUE, default=0.0): cv.float_,
-        cv.Optional(CONF_MAX_VALUE, default=360.0): cv.float_,
-        cv.Optional(CONF_STEP, default=10.0): cv.positive_float,
-        cv.Optional(CONF_USE_RAW_ANGLE, default=True): cv.boolean,
-        cv.Optional(CONF_ANGLE_OFFSET): cv.float_,
-    }),
+        ServoAngleNumber, icon=ICON_ANGLE_ACUTE, unit_of_measurement=UNIT_DEGREES
+    ).extend(
+        {
+            cv.Optional(CONF_MIN_VALUE, default=0.0): cv.float_,
+            cv.Optional(CONF_MAX_VALUE, default=360.0): cv.float_,
+            cv.Optional(CONF_STEP, default=10.0): cv.positive_float,
+            cv.Optional(CONF_USE_RAW_ANGLE, default=True): cv.boolean,
+            cv.Optional(CONF_ANGLE_OFFSET): cv.float_,
+        }
+    ),
     validate_angle_config,
 )
 
@@ -74,16 +77,19 @@ def validate_speed_schema(config):
         raise cv.Invalid("speed max_value must be greater than min_value")
     return config
 
+
 SPEED_SCHEMA = cv.All(
     number.number_schema(
         ServoSpeedNumber,
         icon=ICON_SPEEDOMETER,
         unit_of_measurement="steps/s",
-    ).extend({
-        cv.Optional(CONF_MIN_VALUE, default=0.0):   cv.float_,
-        cv.Optional(CONF_MAX_VALUE, default=1500.0): cv.float_,
-        cv.Optional(CONF_STEP,      default=500.0):  cv.positive_float,
-    }),
+    ).extend(
+        {
+            cv.Optional(CONF_MIN_VALUE, default=0.0): cv.float_,
+            cv.Optional(CONF_MAX_VALUE, default=1500.0): cv.float_,
+            cv.Optional(CONF_STEP, default=500.0): cv.positive_float,
+        }
+    ),
     validate_speed_schema,
 )
 
@@ -91,11 +97,14 @@ TIME_SCHEMA = number.number_schema(
     ServoTimeNumber,
     icon=ICON_TIMER,
     unit_of_measurement="ms",
-).extend({
-    cv.Optional(CONF_MIN_VALUE, default=0.0):    cv.positive_float,
-    cv.Optional(CONF_MAX_VALUE, default=5000.0): cv.float_,
-    cv.Optional(CONF_STEP,      default=200.0):  cv.positive_float,
-})
+).extend(
+    {
+        cv.Optional(CONF_MIN_VALUE, default=0.0): cv.positive_float,
+        cv.Optional(CONF_MAX_VALUE, default=5000.0): cv.float_,
+        cv.Optional(CONF_STEP, default=200.0): cv.positive_float,
+    }
+)
+
 
 def validate_servo_control(config):
     if CONF_POSITION not in config and CONF_ANGLE not in config:
@@ -104,16 +113,19 @@ def validate_servo_control(config):
 
 
 CONFIG_SCHEMA = cv.All(
-    cv.Schema({
-        cv.Exclusive(CONF_POSITION, "target_control"): POSITION_SCHEMA,
-        cv.Exclusive(CONF_ANGLE, "target_control"): ANGLE_SCHEMA,
-        cv.Optional(CONF_SPEED): SPEED_SCHEMA,
-        cv.Optional(CONF_TIME): TIME_SCHEMA,
-    })
+    cv.Schema(
+        {
+            cv.Exclusive(CONF_POSITION, "target_control"): POSITION_SCHEMA,
+            cv.Exclusive(CONF_ANGLE, "target_control"): ANGLE_SCHEMA,
+            cv.Optional(CONF_SPEED): SPEED_SCHEMA,
+            cv.Optional(CONF_TIME): TIME_SCHEMA,
+        }
+    )
     .extend(FTSERVO_BASE_SCHEMA)
     .extend(cv.COMPONENT_SCHEMA),
     validate_servo_control,
 )
+
 
 async def to_code(config):
     parent = await cg.get_variable(config[CONF_FTSERVO_ID])

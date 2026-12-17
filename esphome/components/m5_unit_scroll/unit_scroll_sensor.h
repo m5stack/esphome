@@ -46,7 +46,7 @@ class UnitScrollComponent : public Component, public i2c::I2CDevice {
 
   // Encoder control
   bool reset_encoder();
-  bool set_direction(bool dir);// 0：AB, 1：BA
+  bool set_direction(bool dir);  // 0：AB, 1：BA
   bool get_direction();
 
   // Device information
@@ -62,7 +62,6 @@ class UnitScrollComponent : public Component, public i2c::I2CDevice {
   uint8_t initial_rgb_r_{0};
   uint8_t initial_rgb_g_{255};
   uint8_t initial_rgb_b_{0};
-  
 };
 
 class UnitScrollSensor : public sensor::Sensor, public PollingComponent {

@@ -6,13 +6,12 @@
 
 #include "../si5351.h"
 
-
 namespace esphome::si5351 {
 
 /// Mirrors one status bit of register 0 (loss of lock / loss of signal).
 class Si5351StatusSensor : public binary_sensor::BinarySensor,
-                            public PollingComponent,
-                            public Parented<Si5351Component> {
+                           public PollingComponent,
+                           public Parented<Si5351Component> {
  public:
   void update() override;
   void dump_config() override;
@@ -24,5 +23,4 @@ class Si5351StatusSensor : public binary_sensor::BinarySensor,
   uint8_t status_bit_{0};
 };
 
-} // namespace esphome::si5351
-
+}  // namespace esphome::si5351

@@ -1,24 +1,19 @@
-import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome import pins
+import esphome.codegen as cg
 from esphome.components import i2c
-from esphome.const import (
-    CONF_ID,
-    CONF_RESET_PIN,
-    CONF_STARTUP_DELAY,
-)
+import esphome.config_validation as cv
+from esphome.const import CONF_ID, CONF_RESET_PIN, CONF_STARTUP_DELAY
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["i2c"]
 MULTI_CONF = True
+DOMAIN = "aw87559"
 
 CONF_AW87559_ID = "aw87559_id"
 CONF_PA_GAIN = "pa_gain"
 
 aw87559_ns = cg.esphome_ns.namespace("aw87559")
-AW87559Component = aw87559_ns.class_(
-    "AW87559Component", cg.Component, i2c.I2CDevice
-)
+AW87559Component = aw87559_ns.class_("AW87559Component", cg.Component, i2c.I2CDevice)
 
 BASE_SCHEMA = cv.Schema(
     {
@@ -38,8 +33,8 @@ def validate_pa_gain(value):
             value = value[:-2].strip()
     try:
         gain = float(value)
-    except (TypeError, ValueError):
-        raise cv.Invalid("PA gain must be a number in dB, e.g. 24dB")
+    except (TypeError, ValueError) as exc:
+        raise cv.Invalid("PA gain must be a number in dB, e.g. 24dB") from exc
 
     max_gain = 18 * PA_GAIN_STEP
     if not 0.0 <= gain <= max_gain:

@@ -19,9 +19,7 @@ enum class LightChannel {
   LED_POWER_RIGHT
 };
 
-class PowerHubLight : public light::LightOutput,
-                      public Parented<PowerHub>
-{
+class PowerHubLight : public light::LightOutput, public Parented<PowerHub> {
  public:
   light::LightTraits get_traits() override;
 
@@ -31,7 +29,7 @@ class PowerHubLight : public light::LightOutput,
 
  protected:
   LightChannel channel_;
-};                      
-    
-} // namespace powerhub
-} // namespace esphome
+};
+
+}  // namespace powerhub
+}  // namespace esphome

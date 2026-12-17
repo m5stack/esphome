@@ -1,15 +1,12 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import switch
-from esphome.const import (
-    DEVICE_CLASS_SWITCH,
-    ICON_FLASH
-)
+import esphome.config_validation as cv
+from esphome.const import DEVICE_CLASS_SWITCH, ICON_FLASH
 
-from .. import unit4relay_ns, BASE_SCHEMA, CONF_UNIT_4_RELAY_ID
+from .. import BASE_SCHEMA, CONF_UNIT_4_RELAY_ID, unit4relay_ns
 
 CODEOWNERS = ["@m5stack"]
-DEPENDENCIES = ["unit4relay"]
+DEPENDENCIES = ["m5_unit_4relay"]
 
 
 CONF_RELAY_1 = "relay_1"
@@ -18,10 +15,18 @@ CONF_RELAY_3 = "relay_3"
 CONF_RELAY_4 = "relay_4"
 
 
-Unit4RelaySwitch1 = unit4relay_ns.class_("Unit4RelaySwitch1", switch.Switch, cg.Component)
-Unit4RelaySwitch2 = unit4relay_ns.class_("Unit4RelaySwitch2", switch.Switch, cg.Component)
-Unit4RelaySwitch3 = unit4relay_ns.class_("Unit4RelaySwitch3", switch.Switch, cg.Component)
-Unit4RelaySwitch4 = unit4relay_ns.class_("Unit4RelaySwitch4", switch.Switch, cg.Component)
+Unit4RelaySwitch1 = unit4relay_ns.class_(
+    "Unit4RelaySwitch1", switch.Switch, cg.Component
+)
+Unit4RelaySwitch2 = unit4relay_ns.class_(
+    "Unit4RelaySwitch2", switch.Switch, cg.Component
+)
+Unit4RelaySwitch3 = unit4relay_ns.class_(
+    "Unit4RelaySwitch3", switch.Switch, cg.Component
+)
+Unit4RelaySwitch4 = unit4relay_ns.class_(
+    "Unit4RelaySwitch4", switch.Switch, cg.Component
+)
 
 
 CONFIG_SCHEMA = cv.Schema(
@@ -30,28 +35,27 @@ CONFIG_SCHEMA = cv.Schema(
             Unit4RelaySwitch1,
             device_class=DEVICE_CLASS_SWITCH,
             icon=ICON_FLASH,
-            default_restore_mode="RESTORE_DEFAULT_OFF"
+            default_restore_mode="RESTORE_DEFAULT_OFF",
         ),
         cv.Optional(CONF_RELAY_2): switch.switch_schema(
             Unit4RelaySwitch2,
             device_class=DEVICE_CLASS_SWITCH,
             icon=ICON_FLASH,
-            default_restore_mode="RESTORE_DEFAULT_OFF"
+            default_restore_mode="RESTORE_DEFAULT_OFF",
         ),
         cv.Optional(CONF_RELAY_3): switch.switch_schema(
             Unit4RelaySwitch3,
             device_class=DEVICE_CLASS_SWITCH,
             icon=ICON_FLASH,
-            default_restore_mode="RESTORE_DEFAULT_OFF"
+            default_restore_mode="RESTORE_DEFAULT_OFF",
         ),
         cv.Optional(CONF_RELAY_4): switch.switch_schema(
             Unit4RelaySwitch4,
             device_class=DEVICE_CLASS_SWITCH,
             icon=ICON_FLASH,
-            default_restore_mode="RESTORE_DEFAULT_OFF"
+            default_restore_mode="RESTORE_DEFAULT_OFF",
         ),
     }
-
 ).extend(BASE_SCHEMA)
 
 
@@ -60,10 +64,10 @@ async def to_code(config):
     relayhub = await cg.get_variable(config[CONF_UNIT_4_RELAY_ID])
 
     for switch_type in [
-        CONF_RELAY_1, 
-        CONF_RELAY_2, 
-        CONF_RELAY_3, 
-        CONF_RELAY_4, 
+        CONF_RELAY_1,
+        CONF_RELAY_2,
+        CONF_RELAY_3,
+        CONF_RELAY_4,
     ]:
         if conf := config.get(switch_type):
             var = await switch.new_switch(conf)

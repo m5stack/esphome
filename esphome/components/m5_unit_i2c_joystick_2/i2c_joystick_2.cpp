@@ -5,8 +5,7 @@
 namespace esphome {
 namespace i2c_joystick_2 {
 
-static const char *const TAG = "i2c_joystick_2";
-
+ESPHOME_LOG_TAG(TAG, "i2c_joystick_2");
 static const uint8_t JOYSTICK2_ADC_VALUE_12BITS_REG = 0x00;
 static const uint8_t JOYSTICK2_ADC_VALUE_8BITS_REG = 0x10;
 static const uint8_t JOYSTICK2_BUTTON_REG = 0x20;
@@ -20,11 +19,10 @@ static const uint8_t JOYSTICK2_LIGHT_R = 0x32;
 void I2CJoystick2Component::setup() {
   ESP_LOGD(TAG, "Setting up I2C Joystick2...");
   // Read firmware version
-  if ( !read_u8_(JOYSTICK2_FIRMWARE_VERSION_REG, &this->firmware_version_) ) {
+  if (!read_u8_(JOYSTICK2_FIRMWARE_VERSION_REG, &this->firmware_version_)) {
     ESP_LOGW(TAG, "Failed to read firmware version from Joystick2");
     return;
   }
-
 }
 
 bool I2CJoystick2Component::read_axis_value(uint8_t axis, uint8_t mode, float *value) {
@@ -54,8 +52,7 @@ bool I2CJoystick2Component::read_axis_value(uint8_t axis, uint8_t mode, float *v
 
   if (mode == MODE_OFFSET_8BIT) {
     int8_t mapped = 0;
-    uint8_t reg = (axis == AXIS_X) ? JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG
-                                          : (JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG + 1);
+    uint8_t reg = (axis == AXIS_X) ? JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG : (JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG + 1);
     if (!this->read_i8_(reg, &mapped)) {
       return false;
     }
@@ -65,8 +62,8 @@ bool I2CJoystick2Component::read_axis_value(uint8_t axis, uint8_t mode, float *v
 
   if (mode == MODE_OFFSET_12BIT) {
     int16_t mapped = 0;
-    uint8_t reg = (axis == AXIS_X) ? JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG
-                                          : (JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG + 2);
+    uint8_t reg =
+        (axis == AXIS_X) ? JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG : (JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG + 2);
     if (!this->read_le_i16_(reg, &mapped)) {
       return false;
     }
@@ -111,20 +108,15 @@ void I2CJoystick2Component::write_rgb_channel(RGBChannel channel, uint8_t value)
 
   bool ret = this->write_u8_(reg, value);
 
-  if ( !ret ) {
+  if (!ret) {
     ESP_LOGW(TAG, "Failed to write data to RGB channel");
     return;
-  } 
-
+  }
 }
 
-bool I2CJoystick2Component::read_u8_(uint8_t reg, uint8_t *value) {
-  return this->read_byte(reg, value);
-}
+bool I2CJoystick2Component::read_u8_(uint8_t reg, uint8_t *value) { return this->read_byte(reg, value); }
 
-bool I2CJoystick2Component::write_u8_(uint8_t reg, uint8_t value) {
-  return this->write_byte(reg, value);
-}
+bool I2CJoystick2Component::write_u8_(uint8_t reg, uint8_t value) { return this->write_byte(reg, value); }
 
 bool I2CJoystick2Component::read_le_u16_(uint8_t reg, uint16_t *value) {
   uint8_t data[2] = {0};
@@ -157,9 +149,10 @@ void I2CJoystick2Component::dump_config() {
   ESP_LOGCONFIG(TAG, "I2C Joystick2:");
   LOG_I2C_DEVICE(this);
 
-  ESP_LOGCONFIG(TAG, "I2C Joystick2: \n"
-                     "  Firmware version: %u", 
-                     this->firmware_version_);
+  ESP_LOGCONFIG(TAG,
+                "I2C Joystick2: \n"
+                "  Firmware version: %u",
+                this->firmware_version_);
 }
 
 void I2CJoystick2Sensor::update() {
@@ -180,10 +173,10 @@ void I2CJoystick2Sensor::update() {
 void I2CJoystick2Sensor::dump_config() {
   LOG_SENSOR("", "Joystick2 Axis", this);
 
-  ESP_LOGCONFIG(TAG, "  Axis: %s\n"
-                     "  Mode: %u", 
-                     this->axis_ == AXIS_X ? "X" : "Y",
-                     this->mode_);
+  ESP_LOGCONFIG(TAG,
+                "  Axis: %s\n"
+                "  Mode: %u",
+                this->axis_ == AXIS_X ? "X" : "Y", this->mode_);
 }
 
 void I2CJoystick2BinarySensor::update() {
@@ -201,9 +194,7 @@ void I2CJoystick2BinarySensor::update() {
   this->publish_state(pressed);
 }
 
-void I2CJoystick2BinarySensor::dump_config() {
-  LOG_BINARY_SENSOR("", "Joystick2 Button", this);
-}
+void I2CJoystick2BinarySensor::dump_config() { LOG_BINARY_SENSOR("", "Joystick2 Button", this); }
 
 }  // namespace i2c_joystick_2
 }  // namespace esphome

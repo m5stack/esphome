@@ -2,11 +2,9 @@
 
 #include "esphome/core/log.h"
 
-
 namespace esphome::si5351 {
 
-static const char *const TAG = "si5351.output";
-
+ESPHOME_LOG_TAG(TAG, "si5351.output");
 void Si5351Output::write_state(float state) {
   if (this->parent_ == nullptr) {
     return;
@@ -26,5 +24,4 @@ void Si5351Output::dump_config() {
   ESP_LOGCONFIG(TAG, "  Channel: CLK%u", this->channel_);
 }
 
-} // namespace esphome::si5351
-
+}  // namespace esphome::si5351

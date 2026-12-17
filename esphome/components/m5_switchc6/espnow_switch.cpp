@@ -3,30 +3,28 @@
 #include "esphome/core/hal.h"
 #include "esphome/core/application.h"
 
+#include <cinttypes>
+
 namespace esphome {
 namespace m5stack_switchc6 {
 
-static const char *const TAG = "m5stack_switchc6";
+ESPHOME_LOG_TAG(TAG, "m5stack_switchc6");
 
-void ESPNowSwitch::setup() {
-  ESP_LOGCONFIG(TAG, "Setting up ESPNow Switch...");
-  // 无需在 C++ 层注册广播回调；依赖乐观状态与重试发送
-}
+void ESPNowSwitch::setup() {}
 
 void ESPNowSwitch::dump_config() {
   ESP_LOGCONFIG(TAG, "ESPNow Switch:");
   LOG_SWITCH("  ", "Switch", this);
-  ESP_LOGCONFIG(TAG, "  MAC Address: %02X:%02X:%02X:%02X:%02X:%02X", 
-                this->mac_address_[0], this->mac_address_[1], this->mac_address_[2],
-                this->mac_address_[3], this->mac_address_[4], this->mac_address_[5]);
+  ESP_LOGCONFIG(TAG, "  MAC Address: %02X:%02X:%02X:%02X:%02X:%02X", this->mac_address_[0], this->mac_address_[1],
+                this->mac_address_[2], this->mac_address_[3], this->mac_address_[4], this->mac_address_[5]);
   ESP_LOGCONFIG(TAG, "  Response Token: %s", this->response_token_.c_str());
   ESP_LOGCONFIG(TAG, "  Retry Count: %d", this->retry_count_);
-  ESP_LOGCONFIG(TAG, "  Retry Interval: %dms", this->retry_interval_);
+  ESP_LOGCONFIG(TAG, "  Retry Interval: %" PRIu32 "ms", this->retry_interval_);
 }
 
 void ESPNowSwitch::write_state(bool state) {
   ESP_LOGD(TAG, "Setting switch to %s", state ? "ON" : "OFF");
-  
+
   // 设置命令：1 = ON, 0 = OFF
   std::string cmd = state ? "1" : "0";
   this->current_command_ = cmd;
@@ -54,11 +52,9 @@ void ESPNowSwitch::send_command_(const std::string &cmd) {
 
   // 构建消息格式: MAC-ADDRESS=CMD;ch=CHANNEL;
   char data[64];
-  snprintf(data, sizeof(data), "%02X%02X-%02X%02X-%02X%02X=%s;ch=%d;",
-           this->mac_address_[0], this->mac_address_[1],
-           this->mac_address_[2], this->mac_address_[3],
-           this->mac_address_[4], this->mac_address_[5],
-           cmd.c_str(), channel);
+  snprintf(data, sizeof(data), "%02X%02X-%02X%02X-%02X%02X=%s;ch=%d;", this->mac_address_[0], this->mac_address_[1],
+           this->mac_address_[2], this->mac_address_[3], this->mac_address_[4], this->mac_address_[5], cmd.c_str(),
+           channel);
 
   // 发送 ESPNow 消息（避免每次重试都分配 vector，减少 heap 压力）
   this->send_in_flight_ = true;
@@ -66,12 +62,13 @@ void ESPNowSwitch::send_command_(const std::string &cmd) {
   this->attempts_sent_++;
   const size_t payload_len = strlen(data);
 
-  auto cb = [this, data_str = std::string(data)](esp_err_t status) {
+  auto cb = [this](esp_err_t status) {
     this->send_in_flight_ = false;
     if (status == ESP_OK) {
-      ESP_LOGV(TAG, "ESPNow message sent (attempt %d/%d): %s", this->attempts_sent_, this->retry_count_, data_str.c_str());
+      ESP_LOGV(TAG, "ESPNow message sent (attempt %u/%u)", this->attempts_sent_, this->retry_count_);
     } else {
-      ESP_LOGW(TAG, "Failed to send ESPNow message (attempt %d/%d): %s", this->attempts_sent_, this->retry_count_, esp_err_to_name(status));
+      ESP_LOGW(TAG, "Failed to send ESPNow message (attempt %u/%u): %s", this->attempts_sent_, this->retry_count_,
+               esp_err_to_name(status));
     }
   };
 
@@ -79,14 +76,15 @@ void ESPNowSwitch::send_command_(const std::string &cmd) {
   if (result != ESP_OK) {
     // send() 没有入队成功，回调不会触发，手动释放 in-flight
     this->send_in_flight_ = false;
-    ESP_LOGW(TAG, "ESPNow send() failed immediately (attempt %d/%d): %s", this->attempts_sent_, this->retry_count_, esp_err_to_name(result));
+    ESP_LOGW(TAG, "ESPNow send() failed immediately (attempt %d/%d): %s", this->attempts_sent_, this->retry_count_,
+             esp_err_to_name(result));
   }
 }
 
 void ESPNowSwitch::on_espnow_broadcast(const uint8_t *data, size_t len) {
   // 将数据转换为字符串
-  std::string response((char*)data, len);
-  
+  std::string response((char *) data, len);
+
   // 检查响应中是否包含我们的匹配令牌
   if (response.find(this->response_token_) != std::string::npos) {
     ESP_LOGI(TAG, "Response received (matched token): %s", this->response_token_.c_str());
@@ -112,7 +110,7 @@ void ESPNowSwitch::loop() {
     return;
   }
   // 间隔到达后再重试
-  uint32_t now = millis();
+  uint32_t now = App.get_loop_component_start_time();
   if (this->last_send_ms_ == 0 || now - this->last_send_ms_ >= this->retry_interval_) {
     this->send_command_(this->current_command_);
   }

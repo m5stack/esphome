@@ -7,9 +7,7 @@ namespace esphome {
 namespace module4relay {
 
 template<uint8_t RelayIndex>
-class Module4RelaySwitch : public switch_::Switch,
-                           public Component,
-                           public Parented<Module4Relay> {
+class Module4RelaySwitch : public switch_::Switch, public Component, public Parented<Module4Relay> {
  public:
   void setup() override {
     bool initial_state = this->get_initial_state_with_restore_mode().value_or(false);

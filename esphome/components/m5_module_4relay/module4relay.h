@@ -15,9 +15,7 @@
 namespace esphome {
 namespace module4relay {
 
-class Module4Relay : public i2c::I2CDevice,
-                     public Component {
-
+class Module4Relay : public i2c::I2CDevice, public Component {
 #ifdef USE_SWITCH
   SUB_SWITCH(relay_1)
   SUB_SWITCH(relay_2)

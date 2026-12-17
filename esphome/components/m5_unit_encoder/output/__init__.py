@@ -1,9 +1,9 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import output
+import esphome.config_validation as cv
 from esphome.const import CONF_CHANNEL, CONF_ID
 
-from .. import M5UnitEncoder, m5unit_encoder_ns, CONF_M5UNIT_ENCODER_ID
+from .. import CONF_M5UNIT_ENCODER_ID, M5UnitEncoder, m5unit_encoder_ns
 
 CODEOWNERS = ["@m5stack"]
 

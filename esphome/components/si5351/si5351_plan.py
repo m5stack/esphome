@@ -10,8 +10,8 @@ writes pre-computed register values.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
+import math
 
 # --- Synthesis stage limits (AN619 sections 2 and 3) ------------------------
 VCO_MIN_HZ = 600_000_000.0
@@ -182,7 +182,9 @@ def _snap(divider: float) -> float:
     return divider
 
 
-def _fractional_params(divider: float, allow_integer: bool) -> tuple[int, int, int, bool]:
+def _fractional_params(
+    divider: float, allow_integer: bool
+) -> tuple[int, int, int, bool]:
     """Split a divider into a + b/c, using integer mode for even integers."""
     divider = _snap(divider)
     a = int(math.floor(divider))
@@ -222,7 +224,10 @@ def _output_multisynth_valid(divider: float, high_freq_output: bool) -> bool:
             and int(round(divider)) % 2 == 0
             and MS67_MIN <= divider <= MS67_MAX
         )
-    if abs(divider - round(divider)) < 1e-9 and int(round(divider)) in MULTISYNTH_SPECIAL:
+    if (
+        abs(divider - round(divider)) < 1e-9
+        and int(round(divider)) in MULTISYNTH_SPECIAL
+    ):
         return True
     return MULTISYNTH_MIN + 1.0 / MULTISYNTH_DENOM <= divider <= MULTISYNTH_MAX
 
@@ -602,9 +607,8 @@ def solve(
         control = 0
         if not request.powered:
             control |= 0x80
-        if request.index < 6:
-            if plan.integer_mode:
-                control |= 0x40
+        if request.index < 6 and plan.integer_mode:
+            control |= 0x40
         if plan.pll:
             control |= 0x20
         if request.inverted:
@@ -736,7 +740,9 @@ def solve(
 
     registers[REG_PLL_RESET] = 0xA0
     # Register 183: XTAL_CL[1:0] plus bits 5:0, which AN619 fixes to 0b010010.
-    registers[REG_XTAL_LOAD] = (XTAL_LOAD_BITS[crystal_load_capacitance] << 6) | 0b010010
+    registers[REG_XTAL_LOAD] = (
+        XTAL_LOAD_BITS[crystal_load_capacitance] << 6
+    ) | 0b010010
 
     return Plan(
         registers=sorted(registers.items()),

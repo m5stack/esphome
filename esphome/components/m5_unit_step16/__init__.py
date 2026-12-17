@@ -1,13 +1,16 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import i2c
+import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
 DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@m5stack"]
+DOMAIN = "m5_unit_step16"
 
 unit_step16_ns = cg.esphome_ns.namespace("unit_step16")
-UnitStep16Component = unit_step16_ns.class_("UnitStep16Component", cg.Component, i2c.I2CDevice)
+UnitStep16Component = unit_step16_ns.class_(
+    "UnitStep16Component", cg.Component, i2c.I2CDevice
+)
 OutputChannel = unit_step16_ns.enum("OutputChannel", is_class=True)
 
 CONF_UNIT_STEP16_ID = "unit_step16_id"
@@ -41,11 +44,14 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     await i2c.register_i2c_device(var, config)
-    
+
     # Set initial values
     cg.add(var.set_initial_led_brightness(config[CONF_LED_BRIGHTNESS]))
     cg.add(var.set_initial_led_enabled(config[CONF_LED_ENABLED]))
     cg.add(var.set_initial_rgb_brightness(config[CONF_RGB_BRIGHTNESS]))
     cg.add(var.set_initial_rgb_enabled(config[CONF_RGB_ENABLED]))
-    cg.add(var.set_initial_rgb_color(config[CONF_RGB_RED], config[CONF_RGB_GREEN], config[CONF_RGB_BLUE]))
-
+    cg.add(
+        var.set_initial_rgb_color(
+            config[CONF_RGB_RED], config[CONF_RGB_GREEN], config[CONF_RGB_BLUE]
+        )
+    )

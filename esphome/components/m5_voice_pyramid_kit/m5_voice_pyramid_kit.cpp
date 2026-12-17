@@ -3,13 +3,13 @@
 #include <cinttypes>
 #include <cstring>
 
+#include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
 namespace esphome::m5_voice_pyramid_kit {
 
-static const char *const TAG = "m5_voice_pyramid_kit";
-
+ESPHOME_LOG_TAG(TAG, "m5_voice_pyramid_kit");
 void M5VoicePyramidKit::set_initial_brightness(uint8_t channel, uint8_t brightness) {
   if (channel == 1) {
     this->channel1_brightness_ = brightness;
@@ -39,7 +39,7 @@ void M5VoicePyramidKit::dump_config() {
 }
 
 void M5VoicePyramidKit::update() {
-  const uint32_t now = millis();
+  const uint32_t now = App.get_loop_component_start_time();
 
   if (this->touch_polling_enabled_ && (this->touch_callbacks_.size() != 0 || this->swipe_callbacks_.size() != 0)) {
     this->poll_touch_(now);

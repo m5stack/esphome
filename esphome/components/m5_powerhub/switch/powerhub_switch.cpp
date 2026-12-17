@@ -6,19 +6,10 @@
 namespace esphome {
 namespace powerhub {
 
-static const char *TAG = "powerhub.switch";
-
+ESPHOME_LOG_TAG(TAG, "powerhub.switch");
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
-PROGMEM_STRING_TABLE(PowerChannelStrings,
-  "LED",
-  "USB",
-  "Grove Red Port",
-  "Grove Blue Port",
-  "RS485 CAN",
-  "VAMeter",
-  "Charge",
-  "Unknown"
-);
+PROGMEM_STRING_TABLE(PowerChannelStrings, "LED", "USB", "Grove Red Port", "Grove Blue Port", "RS485 CAN", "VAMeter",
+                     "Charge", "Unknown");
 
 static const LogString *power_channel_to_str(PowerChannel channel) {
   return PowerChannelStrings::get_log_str(static_cast<uint8_t>(channel), -1);
@@ -34,13 +25,12 @@ void PowerSwitch::setup() {
   }
 }
 
-
 void PowerSwitch::dump_config() {
-  ESP_LOGCONFIG(TAG, "Channel %s\n"
-                      "State %s", 
-                      LOG_STR_ARG(power_channel_to_str(this->channel_)),
-                      ONOFF(this->state));
-  LOG_SWITCH("  ",  "Power Switch", this);
+  ESP_LOGCONFIG(TAG,
+                "Channel %s\n"
+                "State %s",
+                LOG_STR_ARG(power_channel_to_str(this->channel_)), ONOFF(this->state));
+  LOG_SWITCH("  ", "Power Switch", this);
 }
 
 void PowerSwitch::write_state(bool state) {
@@ -72,7 +62,6 @@ void PowerSwitch::write_state(bool state) {
   this->publish_state(state);
 }
 
-
 void RS485CANDirSwitch::setup() {
   bool initial_state = this->get_initial_state_with_restore_mode().value_or(false);
   if (initial_state) {
@@ -84,7 +73,7 @@ void RS485CANDirSwitch::setup() {
 
 void RS485CANDirSwitch::dump_config() {
   ESP_LOGCONFIG(TAG, "RS485 CAN Output Direction: %s", ONOFF(this->state));
-  LOG_SWITCH("  ", "RS485 CAN Direction Switch", this);  
+  LOG_SWITCH("  ", "RS485 CAN Direction Switch", this);
 }
 
 void RS485CANDirSwitch::write_state(bool state) {
@@ -92,6 +81,5 @@ void RS485CANDirSwitch::write_state(bool state) {
   this->publish_state(state);
 }
 
-} // namespace powerhub
-} // namespace esphome
-
+}  // namespace powerhub
+}  // namespace esphome

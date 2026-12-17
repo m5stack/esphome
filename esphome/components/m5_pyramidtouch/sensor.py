@@ -1,6 +1,6 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import i2c, sensor
+import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_UPDATE_INTERVAL
 
 DEPENDENCIES = ["i2c"]
@@ -26,8 +26,9 @@ CONFIG_SCHEMA = (
             cv.GenerateID(): cv.declare_id(PyramidTouchComponent),
             cv.Optional(CONF_UPDATE_INTERVAL, default="50ms"): cv.update_interval,
             cv.Optional(CONF_PUBLISH_SWIPE, default=True): cv.boolean,
-            cv.Optional(CONF_SWIPE_TIMEOUT_MS, default=500): cv.int_range(min=50, max=2000),
-
+            cv.Optional(CONF_SWIPE_TIMEOUT_MS, default=500): cv.int_range(
+                min=50, max=2000
+            ),
             cv.Optional(CONF_TOUCH1): sensor.sensor_schema(
                 accuracy_decimals=0,
                 icon="mdi:gesture-tap",

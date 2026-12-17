@@ -4,8 +4,7 @@
 
 namespace esphome::m5_voice_pyramid_kit {
 
-static const char *const TAG = "m5_voice_pyramid_kit.touch";
-
+ESPHOME_LOG_TAG(TAG, "m5_voice_pyramid_kit.touch");
 void M5VoicePyramidKitTouch::setup() {
   this->parent_->add_touch_callback(
       [this](uint8_t mask) { this->publish_state((mask & (1u << (this->touch_ - 1))) != 0); });

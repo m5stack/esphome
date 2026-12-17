@@ -8,10 +8,10 @@ from esphome.const import (
     CONF_INVERTED,
     CONF_MODE,
     CONF_NUMBER,
+    CONF_OPEN_DRAIN,
     CONF_OUTPUT,
     CONF_PULLDOWN,
     CONF_PULLUP,
-    CONF_OPEN_DRAIN,
     CONF_RESET,
 )
 
@@ -19,21 +19,20 @@ AUTO_LOAD = ["gpio_expander"]
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["i2c"]
 MULTI_CONF = True
+DOMAIN = "m5_unit_extio2"
 
 extio2_ns = cg.esphome_ns.namespace("extio2")
-EXTIO2Component = extio2_ns.class_(
-    "EXTIO2Component", cg.Component, i2c.I2CDevice
-)
+EXTIO2Component = extio2_ns.class_("EXTIO2Component", cg.Component, i2c.I2CDevice)
 EXTIO2Pin = extio2_ns.class_("EXTIO2Pin", cg.GPIOPin)
 
 EXTIO2PWMFrequency = extio2_ns.enum("EXTIO2PWMFrequency")
 
 PWM_FREQUENCY = {
-    "2kHz" : EXTIO2PWMFrequency.FREQ_2KHZ,
-    "1kHz" : EXTIO2PWMFrequency.FREQ_1KHZ,
-    "500Hz" : EXTIO2PWMFrequency.FREQ_500HZ,
-    "250Hz" : EXTIO2PWMFrequency.FREQ_250HZ,
-    "125Hz" : EXTIO2PWMFrequency.FREQ_125HZ
+    "2kHz": EXTIO2PWMFrequency.FREQ_2KHZ,
+    "1kHz": EXTIO2PWMFrequency.FREQ_1KHZ,
+    "500Hz": EXTIO2PWMFrequency.FREQ_500HZ,
+    "250Hz": EXTIO2PWMFrequency.FREQ_250HZ,
+    "125Hz": EXTIO2PWMFrequency.FREQ_125HZ,
 }
 
 CONF_EXTIO2_ID = "extio2_id"
@@ -52,7 +51,7 @@ CONFIG_SCHEMA = (
         {
             cv.Required(CONF_ID): cv.declare_id(EXTIO2Component),
             cv.Optional(CONF_RESET, default=True): cv.boolean,
-            cv.Optional(CONF_PWM_FREQ, default="1kHz") : cv.enum(PWM_FREQUENCY),
+            cv.Optional(CONF_PWM_FREQ, default="1kHz"): cv.enum(PWM_FREQUENCY),
         }
     )
     .extend(cv.COMPONENT_SCHEMA)

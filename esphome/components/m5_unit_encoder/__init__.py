@@ -5,6 +5,7 @@ from esphome.const import CONF_ID
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["i2c"]
+DOMAIN = "m5_unit_encoder"
 
 CONF_M5UNIT_ENCODER_ID = "m5unit_encoder_id"
 

@@ -2,7 +2,7 @@ import esphome.codegen as cg
 from esphome.components import i2c
 from esphome.components.audio_dac import AudioDac
 import esphome.config_validation as cv
-from esphome.const import CONF_BITS_PER_SAMPLE, CONF_ID, CONF_SAMPLE_RATE
+from esphome.const import CONF_ID, CONF_SAMPLE_RATE
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["i2c"]
@@ -19,9 +19,7 @@ CONFIG_SCHEMA = (
             # cv.Optional(CONF_BITS_PER_SAMPLE, default="16bit"): cv.All(
             #     _validate_bits, cv.enum(ES8311_BITS_PER_SAMPLE_ENUM)
             # ),
-
             cv.Optional(CONF_SAMPLE_RATE, default=16000): cv.int_range(min=1),
-
         }
     )
     .extend(cv.COMPONENT_SCHEMA)

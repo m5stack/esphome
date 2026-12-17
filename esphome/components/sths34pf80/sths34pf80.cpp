@@ -6,33 +6,33 @@
 namespace esphome {
 namespace sths34pf80 {
 
-static const char *const TAG = "sths34pf80";
-
+ESPHOME_LOG_TAG(TAG, "sths34pf80");
 // Main-page register addresses
-static const uint8_t REG_LPF1         = 0x0C;
-static const uint8_t REG_LPF2         = 0x0D;
-static const uint8_t REG_WHO_AM_I     = 0x0F;
-static const uint8_t REG_AVG_TRIM     = 0x10;
+static const uint8_t REG_LPF1 = 0x0C;
+static const uint8_t REG_LPF2 = 0x0D;
+static const uint8_t REG_WHO_AM_I = 0x0F;
+static const uint8_t REG_AVG_TRIM = 0x10;
 // 0x11 = PAGE_RW (accessible only when embedded bank is active via CTRL2 bit4)
-static const uint8_t REG_CTRL1        = 0x20;
-static const uint8_t REG_CTRL2        = 0x21;
-static const uint8_t REG_STATUS       = 0x23;  // bit2 = DRDY
-static const uint8_t REG_FUNC_STATUS  = 0x25;  // bit2=pres_flag, bit1=mot_flag, bit0=tamb_shock_flag
-static const uint8_t REG_TOBJECT_L    = 0x26;
-static const uint8_t REG_TPRESENCE_L  = 0x3A;
-static const uint8_t REG_TMOTION_L    = 0x3C;
+static const uint8_t REG_CTRL1 = 0x20;
+static const uint8_t REG_CTRL2 = 0x21;
+static const uint8_t REG_STATUS = 0x23;       // bit2 = DRDY
+static const uint8_t REG_FUNC_STATUS = 0x25;  // bit2=pres_flag, bit1=mot_flag, bit0=tamb_shock_flag
+static const uint8_t REG_TOBJECT_L = 0x26;
+static const uint8_t REG_TPRESENCE_L = 0x3A;
+static const uint8_t REG_TMOTION_L = 0x3C;
 
 // Embedded-bank register addresses (used via func_cfg_write_)
-static const uint8_t EMB_PRESENCE_THS  = 0x20;
-static const uint8_t EMB_MOTION_THS    = 0x22;
-static const uint8_t EMB_HYST_MOTION   = 0x26;
+static const uint8_t EMB_PRESENCE_THS = 0x20;
+static const uint8_t EMB_MOTION_THS = 0x22;
+static const uint8_t EMB_HYST_MOTION = 0x26;
 static const uint8_t EMB_HYST_PRESENCE = 0x27;
-static const uint8_t EMB_RESET_ALGO    = 0x2A;
+static const uint8_t EMB_RESET_ALGO = 0x2A;
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
 bool STHS34PF80Component::read_bytes_(uint8_t reg, uint8_t *data, uint8_t len) {
-  if (this->write(&reg, 1) != i2c::ERROR_OK) return false;
+  if (this->write(&reg, 1) != i2c::ERROR_OK)
+    return false;
   return this->read(data, len) == i2c::ERROR_OK;
 }
 
@@ -53,24 +53,30 @@ bool STHS34PF80Component::write_byte_(uint8_t reg, uint8_t value) {
 bool STHS34PF80Component::func_cfg_write_(uint8_t embedded_addr, const uint8_t *data, uint8_t len) {
   // 1. Enable embedded-bank access: set CTRL2 = 0x10 (func_cfg_access=1, all others 0)
   //    We intentionally do NOT read-modify-write to avoid re-asserting the boot bit.
-  if (!write_byte_(REG_CTRL2, 0x10)) return false;
+  if (!write_byte_(REG_CTRL2, 0x10))
+    return false;
 
   // 2. Enable write mode: PAGE_RW bit6 = func_cfg_write (= 0x40)
-  if (!write_byte_(0x11, 0x40)) return false;
+  if (!write_byte_(0x11, 0x40))
+    return false;
 
   // 3. Set starting embedded-bank address (auto-increments on each FUNC_CFG_DATA write)
-  if (!write_byte_(0x08, embedded_addr)) return false;  // FUNC_CFG_ADDR
+  if (!write_byte_(0x08, embedded_addr))
+    return false;  // FUNC_CFG_ADDR
 
   // 4. Write each byte
   for (uint8_t i = 0; i < len; i++) {
-    if (!write_byte_(0x09, data[i])) return false;  // FUNC_CFG_DATA
+    if (!write_byte_(0x09, data[i]))
+      return false;  // FUNC_CFG_DATA
   }
 
   // 5. Disable write mode
-  if (!write_byte_(0x11, 0x00)) return false;
+  if (!write_byte_(0x11, 0x00))
+    return false;
 
   // 6. Return to main register bank
-  if (!write_byte_(REG_CTRL2, 0x00)) return false;
+  if (!write_byte_(REG_CTRL2, 0x00))
+    return false;
 
   return true;
 }
@@ -121,8 +127,7 @@ void STHS34PF80Component::setup() {
 
   // 5. Presence threshold (15-bit, little-endian in embedded space)
   {
-    uint8_t buf[2] = {static_cast<uint8_t>(presence_threshold_ & 0xFF),
-                      static_cast<uint8_t>(presence_threshold_ >> 8)};
+    uint8_t buf[2] = {static_cast<uint8_t>(presence_threshold_ & 0xFF), static_cast<uint8_t>(presence_threshold_ >> 8)};
     if (!func_cfg_write_(EMB_PRESENCE_THS, buf, 2)) {
       ESP_LOGE(TAG, "Failed to set presence threshold");
       this->mark_failed();
@@ -132,8 +137,7 @@ void STHS34PF80Component::setup() {
 
   // 6. Motion threshold
   {
-    uint8_t buf[2] = {static_cast<uint8_t>(motion_threshold_ & 0xFF),
-                      static_cast<uint8_t>(motion_threshold_ >> 8)};
+    uint8_t buf[2] = {static_cast<uint8_t>(motion_threshold_ & 0xFF), static_cast<uint8_t>(motion_threshold_ >> 8)};
     if (!func_cfg_write_(EMB_MOTION_THS, buf, 2)) {
       ESP_LOGE(TAG, "Failed to set motion threshold");
       this->mark_failed();
@@ -158,20 +162,19 @@ void STHS34PF80Component::setup() {
   // Verify thresholds were actually written (read back via func_cfg_read equivalent)
   {
     // Re-enable embedded bank for read-back
-    write_byte_(REG_CTRL2, 0x10);  // embedded bank ON
-    write_byte_(0x11, 0x20);       // PAGE_RW: func_cfg_read=1 (bit5)
+    write_byte_(REG_CTRL2, 0x10);         // embedded bank ON
+    write_byte_(0x11, 0x20);              // PAGE_RW: func_cfg_read=1 (bit5)
     write_byte_(0x08, EMB_PRESENCE_THS);  // set address
     uint8_t rb[2] = {0, 0};
     read_bytes_(0x09, rb, 1);  // read low byte
     // increment address
     write_byte_(0x08, EMB_PRESENCE_THS + 1);
     uint8_t rb1[1] = {0};
-    read_bytes_(0x09, rb1, 1);  // read high byte
-    write_byte_(0x11, 0x00);   // disable read mode
+    read_bytes_(0x09, rb1, 1);     // read high byte
+    write_byte_(0x11, 0x00);       // disable read mode
     write_byte_(REG_CTRL2, 0x00);  // back to main bank
     uint16_t readback = rb[0] | (static_cast<uint16_t>(rb1[0]) << 8);
-    ESP_LOGW(TAG, "Presence threshold readback: %u (expected %u)%s",
-             readback, presence_threshold_,
+    ESP_LOGW(TAG, "Presence threshold readback: %u (expected %u)%s", readback, presence_threshold_,
              readback == presence_threshold_ ? " OK" : " *** MISMATCH – embedded bank write may have failed");
   }
 
@@ -198,9 +201,15 @@ void STHS34PF80Component::setup() {
     ESP_LOGW(TAG, "Failed to start ODR");
   }
   ESP_LOGCONFIG(TAG, "  ODR register value: %u (~%s)", odr_,
-                odr_ == 1 ? "0.25Hz" : odr_ == 2 ? "0.5Hz" : odr_ == 3 ? "1Hz" :
-                odr_ == 4 ? "2Hz"   : odr_ == 5 ? "4Hz"   : odr_ == 6 ? "8Hz" :
-                odr_ == 7 ? "15Hz"  : odr_ == 8 ? "30Hz"  : "?");
+                odr_ == 1   ? "0.25Hz"
+                : odr_ == 2 ? "0.5Hz"
+                : odr_ == 3 ? "1Hz"
+                : odr_ == 4 ? "2Hz"
+                : odr_ == 5 ? "4Hz"
+                : odr_ == 6 ? "8Hz"
+                : odr_ == 7 ? "15Hz"
+                : odr_ == 8 ? "30Hz"
+                            : "?");
 }
 
 // ── dump_config ──────────────────────────────────────────────────────────────
@@ -222,7 +231,8 @@ void STHS34PF80Component::dump_config() {
 // ── update ───────────────────────────────────────────────────────────────────
 
 void STHS34PF80Component::update() {
-  if (this->is_failed()) return;
+  if (this->is_failed())
+    return;
 
   // Check data-ready flag (STATUS reg bit2)
   uint8_t status = 0;
@@ -239,9 +249,11 @@ void STHS34PF80Component::update() {
   uint8_t func_status = 0;
   if (read_bytes_(REG_FUNC_STATUS, &func_status, 1)) {
     bool pres = (func_status >> 2) & 0x01;
-    bool mot  = (func_status >> 1) & 0x01;
-    if (pres_flag_sensor_ != nullptr) pres_flag_sensor_->publish_state(pres);
-    if (mot_flag_sensor_  != nullptr) mot_flag_sensor_->publish_state(mot);
+    bool mot = (func_status >> 1) & 0x01;
+    if (pres_flag_sensor_ != nullptr)
+      pres_flag_sensor_->publish_state(pres);
+    if (mot_flag_sensor_ != nullptr)
+      mot_flag_sensor_->publish_state(mot);
   }
 
   uint8_t buf[2];

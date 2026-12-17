@@ -20,9 +20,7 @@ enum LedColorChannel : uint8_t {
   LED_BLUE = 2,
 };
 
-class M5UnitEncoder : public sensor::Sensor,
-                       public PollingComponent,
-                       public i2c::I2CDevice {
+class M5UnitEncoder : public sensor::Sensor, public PollingComponent, public i2c::I2CDevice {
  public:
   void setup() override;
   void update() override;

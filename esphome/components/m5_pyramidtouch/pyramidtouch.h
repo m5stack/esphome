@@ -31,7 +31,8 @@ class PyramidTouchComponent : public i2c::I2CDevice, public PollingComponent {
 
   // Codegen setters
   void set_touch_sensor(uint8_t idx, sensor::Sensor *s) {
-    if (idx < 4) touch_sensors_[idx] = s;
+    if (idx < 4)
+      touch_sensors_[idx] = s;
   }
   void set_swipe_event_sensor(sensor::Sensor *s) { swipe_event_sensor_ = s; }
   void set_publish_swipe_event(bool v) { publish_swipe_event_ = v; }

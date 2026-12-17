@@ -17,9 +17,7 @@ class M5ChainRGBLight : public light::AddressableLight, public Parented<M5ChainR
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
 
  protected:
-  light::ESPColorView get_view_internal(int32_t index) const override;
-  uint8_t *buffer_{nullptr};
-  uint8_t *effect_data_{nullptr};
+  light::CorrectedBufferColorAccessor internal_accessor_;
 };
 
 }  // namespace esphome::m5_chain_rgb

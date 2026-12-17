@@ -1,10 +1,9 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import i2c
-from esphome.const import (
-    CONF_ID,
-    CONF_RESET,
-)
+import esphome.config_validation as cv
+from esphome.const import CONF_ID, CONF_RESET
+
+DOMAIN = "si12t"
 
 si12t_ns = cg.esphome_ns.namespace("si12t")
 
@@ -32,7 +31,7 @@ INTR_LEVEL = {
     "OUTPUT_MEDIUM_HIGH": SI12TInterruptLevel.OUTPUT_MEDIUM_HIGH,
     "OUTPUT_ALL": SI12TInterruptLevel.OUTPUT_ALL,
     "OUTPUT_MEDIUM_HIGH_ALT": SI12TInterruptLevel.OUTPUT_MEDIUM_HIGH_ALT,
-    "OUTPUT_HIGH": SI12TInterruptLevel.OUTPUT_HIGH
+    "OUTPUT_HIGH": SI12TInterruptLevel.OUTPUT_HIGH,
 }
 
 SI12TResponseTime = si12t_ns.enum("SI12TResponseTime")
@@ -49,10 +48,7 @@ RES_TIME = {
 }
 
 
-
-BASE_SCHEMA = cv.Schema({
-    cv.GenerateID(CONF_SI12T): cv.use_id(SI12TComponent)
-})
+BASE_SCHEMA = cv.Schema({cv.GenerateID(CONF_SI12T): cv.use_id(SI12TComponent)})
 
 CONFIG_SCHEMA = (
     cv.Schema(
@@ -66,15 +62,16 @@ CONFIG_SCHEMA = (
                 INTR_LEVEL, upper=True, space="_"
             ),
             cv.Optional(CONF_RES_TIME, default="RES_CYCLE_5"): cv.enum(
-                RES_TIME, upper=True, space = "_"
+                RES_TIME, upper=True, space="_"
             ),
             cv.Optional(CONF_RESET, default=True): cv.boolean,
-            cv.Optional(CONF_SLEEP_MODE, default=True): cv.boolean
+            cv.Optional(CONF_SLEEP_MODE, default=True): cv.boolean,
         }
     )
     .extend(cv.COMPONENT_SCHEMA)
     .extend(i2c.i2c_device_schema(0x68))
 )
+
 
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])

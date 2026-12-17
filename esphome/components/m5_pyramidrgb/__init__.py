@@ -1,11 +1,12 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import i2c
+import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
 DEPENDENCIES = ["i2c"]
 MULTI_CONF = True
 CODEOWNERS = ["@Jasionf"]
+DOMAIN = "m5_pyramidrgb"
 
 CONF_PYRAMIDRGB_ID = "pyramidrgb_id"
 CONF_STRIP = "strip"
@@ -23,11 +24,15 @@ CONF_WHITE_CURRENT = "white_current"
 CONF_REF_CURRENT = "ref_current"
 
 pyramidrgb_ns = cg.esphome_ns.namespace("pyramidrgb")
-PyramidRGBComponent = pyramidrgb_ns.class_("PyramidRGBComponent", cg.Component, i2c.I2CDevice)
+PyramidRGBComponent = pyramidrgb_ns.class_(
+    "PyramidRGBComponent", cg.Component, i2c.I2CDevice
+)
 
-BASE_SCHEMA = cv.Schema({
-    cv.GenerateID(CONF_PYRAMIDRGB_ID): cv.use_id(PyramidRGBComponent),
-})
+BASE_SCHEMA = cv.Schema(
+    {
+        cv.GenerateID(CONF_PYRAMIDRGB_ID): cv.use_id(PyramidRGBComponent),
+    }
+)
 
 CONFIG_SCHEMA = (
     cv.Schema(
@@ -72,9 +77,11 @@ async def to_code(config):
     cg.add(var.set_power_save_mode(config[CONF_POWER_SAVE_MODE]))
     cg.add(var.set_high_pwm_freq(config[CONF_HIGH_PWM_FREQ]))
     cg.add(var.set_ref_current(config[CONF_REF_CURRENT]))
-    cg.add(var.set_color_currents(
-        config[CONF_RED_CURRENT],
-        config[CONF_GREEN_CURRENT],
-        config[CONF_BLUE_CURRENT],
-        config[CONF_WHITE_CURRENT]
-    ))
+    cg.add(
+        var.set_color_currents(
+            config[CONF_RED_CURRENT],
+            config[CONF_GREEN_CURRENT],
+            config[CONF_BLUE_CURRENT],
+            config[CONF_WHITE_CURRENT],
+        )
+    )

@@ -26,10 +26,7 @@ class M5Unit8Servos2Light : public light::AddressableLight, public Parented<M5Un
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
 
  protected:
-  light::ESPColorView get_view_internal(int32_t index) const override;
-
-  uint8_t *buffer_{nullptr};
-  uint8_t *effect_data_{nullptr};
+  light::CorrectedBufferColorAccessor internal_accessor_;
   uint8_t channel_{0};
   uint8_t num_leds_{1};
   uint8_t offset_{0};

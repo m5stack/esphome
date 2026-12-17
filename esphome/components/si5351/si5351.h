@@ -8,7 +8,6 @@
 #include "esphome/core/hal.h"
 #include "esphome/components/i2c/i2c.h"
 
-
 namespace esphome::si5351 {
 
 inline constexpr uint8_t SI5351_CLOCK_COUNT = 8;
@@ -64,8 +63,7 @@ class Si5351Component : public Component, public i2c::I2CDevice {
 
  protected:
   bool write_plan_();
-  bool write_multisynth_(uint8_t index, uint8_t r_code, bool divby4, int32_t p1, int32_t p2,
-                         int32_t p3);
+  bool write_multisynth_(uint8_t index, uint8_t r_code, bool divby4, int32_t p1, int32_t p2, int32_t p3);
   uint8_t plan_value_(uint8_t reg, uint8_t fallback) const;
 
   struct ClockState {
@@ -86,8 +84,7 @@ class Si5351Component : public Component, public i2c::I2CDevice {
 /// ``si5351.set_frequency`` — changes the output frequency of one clock at
 /// runtime. The PLL VCO is left untouched, so the new frequency must be
 /// reachable from the current VCO.
-template<typename... Ts>
-class SetFrequencyAction : public Action<Ts...>, public Parented<Si5351Component> {
+template<typename... Ts> class SetFrequencyAction : public Action<Ts...>, public Parented<Si5351Component> {
  public:
   using Parented<Si5351Component>::Parented;
 
@@ -105,5 +102,4 @@ class SetFrequencyAction : public Action<Ts...>, public Parented<Si5351Component
   uint8_t channel_{0};
 };
 
-} // namespace esphome::si5351
-
+}  // namespace esphome::si5351

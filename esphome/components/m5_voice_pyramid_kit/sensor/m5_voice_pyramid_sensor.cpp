@@ -4,8 +4,7 @@
 
 namespace esphome::m5_voice_pyramid_kit {
 
-static const char *const TAG = "m5_voice_pyramid_kit.sensor";
-
+ESPHOME_LOG_TAG(TAG, "m5_voice_pyramid_kit.sensor");
 void M5VoicePyramidKitSensor::setup() {
   switch (this->type_) {
     case SWIPE_EVENT:

@@ -23,14 +23,14 @@ lp5562:
 ### Configuration variables
 
 - **id** (*Optional*, [ID](/guides/configuration-types#id)): Specify an ID for the LP5562 component.
-- **use_internal_clk** (*Optional*, boolean): Use the internal clock instead of external clock. Defaults to `false`.
+- **use_internal_clk** (*Optional*, boolean): Use the internal clock instead of the external clock. Defaults to `true`.
 - **power_save_mode** (*Optional*, boolean): Enable power save mode to reduce power consumption. Defaults to `false`.
 - **high_pwm_freq** (*Optional*, boolean): Enable high PWM frequency for better LED flickering control. Defaults to `false`.
 - **logarithmic_dimming** (*Optional*, boolean): Enable logarithmic dimming curve for more natural brightness adjustment. Defaults to `false`.
-- **red_current** (*Optional*, float): Set the maximum current for the red channel in mA. Range: 0.0 to 25.5 mA. Defaults to `0`.
-- **green_current** (*Optional*, float): Set the maximum current for the green channel in mA. Range: 0.0 to 25.5 mA. Defaults to `0`.
-- **blue_current** (*Optional*, float): Set the maximum current for the blue channel in mA. Range: 0.0 to 25.5 mA. Defaults to `0`.
-- **white_current** (*Optional*, float): Set the maximum current for the white channel in mA. Range: 0.0 to 25.5 mA. Defaults to `0`.
+- **red_current** (*Optional*, float): Set the maximum current for the red channel in mA. Range: 0.0 to 25.5 mA. Defaults to the chip's 17.5 mA reset value.
+- **green_current** (*Optional*, float): Set the maximum current for the green channel in mA. Range: 0.0 to 25.5 mA. Defaults to the chip's 17.5 mA reset value.
+- **blue_current** (*Optional*, float): Set the maximum current for the blue channel in mA. Range: 0.0 to 25.5 mA. Defaults to the chip's 17.5 mA reset value.
+- **white_current** (*Optional*, float): Set the maximum current for the white channel in mA. Range: 0.0 to 25.5 mA. Defaults to the chip's 17.5 mA reset value.
 - **address** (*Optional*, int): The I2C address of the device. Defaults to `0x30`.
 - All other options from [I2C Component](/components/i2c#config-i2c).
 
@@ -63,6 +63,7 @@ output:
 - **id** (*Required*, [ID](https://esphome.io/guides/configuration-types#id)): The ID to use for this output component.
 - **lp5562_id** (*Optional*, [ID](https://esphome.io/guides/configuration-types#id)): The ID of the LP5562 component. If you have only one LP5562 component, this can be omitted.
 - **channel** (*Required*, enum): The channel to control. Must be one of `red`, `green`, `blue`, or `white`.
+- **current** (*Optional*, current): Per-channel current limit, overriding the hub setting. Must be a multiple of `0.1mA` between `0mA` and `25.5mA`. Defaults to `17.5mA`.
 - All other options from [Float Output](https://esphome.io/components/output#float-output).
 
 ## Light

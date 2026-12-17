@@ -1,14 +1,14 @@
 #include "si5351.h"
 
+#include <cinttypes>
+
 #include <cmath>
 
 #include "esphome/core/log.h"
 
-
 namespace esphome::si5351 {
 
-static const char *const TAG = "si5351";
-
+ESPHOME_LOG_TAG(TAG, "si5351");
 // Register 3 uses inverted polarity: 1 means the output is disabled.
 static const uint8_t CLOCK_POWER_DOWN = 0x80;
 static const uint8_t CLOCK_INTEGER_MODE = 0x40;
@@ -42,8 +42,7 @@ void Si5351Component::setup() {
     this->oeb_pin_->digital_write(false);
   }
 
-  ESP_LOGI(TAG, "Si5351 initialised @0x%02X, %u register(s) written", this->address_,
-           this->plan_count_);
+  ESP_LOGI(TAG, "Si5351 initialised @0x%02X, %u register(s) written", this->address_, this->plan_count_);
 }
 
 uint8_t Si5351Component::plan_value_(uint8_t reg, uint8_t fallback) const {
@@ -89,8 +88,8 @@ bool Si5351Component::write_plan_() {
   return true;
 }
 
-bool Si5351Component::write_multisynth_(uint8_t index, uint8_t r_code, bool divby4, int32_t p1,
-                                        int32_t p2, int32_t p3) {
+bool Si5351Component::write_multisynth_(uint8_t index, uint8_t r_code, bool divby4, int32_t p1, int32_t p2,
+                                        int32_t p3) {
   uint8_t buffer[8];
   buffer[0] = (p3 >> 8) & 0xFF;
   buffer[1] = p3 & 0xFF;
@@ -126,12 +125,11 @@ bool Si5351Component::set_clock_frequency(uint8_t index, double frequency) {
     // Multisynth 6/7 only divide by even integers between 6 and 254.
     const auto divider = static_cast<int32_t>(std::lround(clock.vco / frequency));
     if (divider < 6 || divider > 254 || (divider % 2) != 0) {
-      ESP_LOGE(TAG, "CLK%u: %f Hz needs divider %d, CLK6/CLK7 only allow even integers 6..254",
-               index, frequency, divider);
+      ESP_LOGE(TAG, "CLK%u: %f Hz needs divider %" PRId32 ", CLK6/CLK7 only allow even integers 6..254", index,
+               frequency, divider);
       return false;
     }
-    if (!this->write_byte(index == 6 ? SI5351_REG_MS6_P1 : SI5351_REG_MS7_P1,
-                          static_cast<uint8_t>(divider))) {
+    if (!this->write_byte(index == 6 ? SI5351_REG_MS6_P1 : SI5351_REG_MS7_P1, static_cast<uint8_t>(divider))) {
       ESP_LOGE(TAG, "CLK%u: failed to write the divider", index);
       return false;
     }
@@ -146,8 +144,7 @@ bool Si5351Component::set_clock_frequency(uint8_t index, double frequency) {
     r_code++;
   }
   if (divider > 2048.0 || divider < 4.0) {
-    ESP_LOGE(TAG, "CLK%u: %f Hz is outside the reachable range (divider %f)", index, frequency,
-             divider);
+    ESP_LOGE(TAG, "CLK%u: %f Hz is outside the reachable range (divider %f)", index, frequency, divider);
     return false;
   }
 
@@ -157,8 +154,7 @@ bool Si5351Component::set_clock_frequency(uint8_t index, double frequency) {
   }
   const bool divby4 = divider == 4.0;
   if (divider < 8.0 && !divby4 && divider != 6.0) {
-    ESP_LOGE(TAG, "CLK%u: %f Hz needs divider %f, which is not a valid multisynth ratio", index,
-             frequency, divider);
+    ESP_LOGE(TAG, "CLK%u: %f Hz needs divider %f, which is not a valid multisynth ratio", index, frequency, divider);
     return false;
   }
 
@@ -232,9 +228,7 @@ void Si5351Component::set_spread_spectrum_enabled(bool enabled) {
   this->ssen_pin_->digital_write(enabled);
 }
 
-bool Si5351Component::read_status(uint8_t *value) {
-  return this->read_byte(SI5351_REG_STATUS, value);
-}
+bool Si5351Component::read_status(uint8_t *value) { return this->read_byte(SI5351_REG_STATUS, value); }
 
 void Si5351Component::dump_config() {
   ESP_LOGCONFIG(TAG, "Si5351 clock generator:");
@@ -250,11 +244,9 @@ void Si5351Component::dump_config() {
     if (!clock.configured) {
       continue;
     }
-    ESP_LOGCONFIG(TAG, "  CLK%u: %.6f MHz%s%s", index, clock.frequency / 1e6,
-                  clock.synthesised ? "" : " (bypass)",
+    ESP_LOGCONFIG(TAG, "  CLK%u: %.6f MHz%s%s", index, clock.frequency / 1e6, clock.synthesised ? "" : " (bypass)",
                   this->is_clock_enabled(index) ? "" : " [disabled]");
   }
 }
 
-} // namespace esphome::si5351
-
+}  // namespace esphome::si5351

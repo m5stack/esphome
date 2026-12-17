@@ -2,21 +2,20 @@ from esphome import automation
 from esphome.automation import maybe_simple_id
 import esphome.codegen as cg
 import esphome.config_validation as cv
-
 from esphome.const import (
-    CONF_ID, 
-    CONF_TRIGGER_ID,
+    CONF_ID,
+    CONF_INVERTED as CONF_INVERTED,
+    CONF_ON_ERROR,
     CONF_POSITION,
     CONF_SPEED,
     CONF_TIME,
-    CONF_ON_ERROR,
-    CONF_INVERTED
+    CONF_TRIGGER_ID,
 )
-
 from esphome.core import CORE
 from esphome.coroutine import CoroPriority, coroutine_with_priority
 
 IS_PLATFORM_COMPONENT = True
+DOMAIN = "ftservo"
 
 ftservo_ns = cg.esphome_ns.namespace("ftservo")
 FTServo = ftservo_ns.class_("FTServo")
@@ -24,7 +23,7 @@ FTServoSource = ftservo_ns.class_("FTServoSource")
 
 CONF_ON_MOVE = "on_move"
 CONF_FTSERVO = "ftservo"
-CONF_FTSERVO_ID = "ftservo_id" # ftservo component id
+CONF_FTSERVO_ID = "ftservo_id"  # ftservo component id
 CONF_MIN_POSITION = "min_position"
 CONF_MAX_POSITION = "max_position"
 
@@ -33,20 +32,13 @@ MoveAction = ftservo_ns.class_(
     "MoveAction", automation.Action, cg.Parented.template(FTServo)
 )
 
-MoveTrigger = ftservo_ns.class_(
-    "MoveTrigger",
-    automation.Trigger.template()
-)
+MoveTrigger = ftservo_ns.class_("MoveTrigger", automation.Trigger.template())
 
-IsMovingCondition = ftservo_ns.class_(
-    "IsMovingCondition", automation.Condition
-)
+IsMovingCondition = ftservo_ns.class_("IsMovingCondition", automation.Condition)
 
 
-ErrorTrigger = ftservo_ns.class_(
-    "ErrorTrigger",
-    automation.Trigger.template()
-)
+ErrorTrigger = ftservo_ns.class_("ErrorTrigger", automation.Trigger.template())
+
 
 async def setup_ftservo_core_(var, config):
     for conf in config.get(CONF_ON_MOVE, []):
@@ -65,14 +57,16 @@ async def setup_ftservo_core_(var, config):
             conf,
         )
 
+
 async def register_ftservo(var, config):
     if not CORE.has_id(config[CONF_ID]):
         var = cg.Pvariable(config[CONF_ID], var)
     await setup_ftservo_core_(var, config)
 
+
 FTSERVO_BASE_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_FTSERVO_ID) : cv.use_id(FTServo),
+        cv.GenerateID(CONF_FTSERVO_ID): cv.use_id(FTServo),
     }
 )
 
@@ -95,14 +89,17 @@ FTSERVO_ACTION_SCHEMA = maybe_simple_id(
     {
         cv.GenerateID(): cv.use_id(FTServo),
         cv.Required(CONF_POSITION): cv.templatable(cv.int_),
-        cv.Optional(CONF_TIME, default=0) : cv.templatable(cv.int_),
-        cv.Optional(CONF_SPEED, default=500): cv.templatable(cv.int_)
+        cv.Optional(CONF_TIME, default=0): cv.templatable(cv.int_),
+        cv.Optional(CONF_SPEED, default=500): cv.templatable(cv.int_),
     }
 )
 
-FTSERVO_CONDITION_SCHEMA = maybe_simple_id({
-    cv.GenerateID(): cv.use_id(FTServo),
-})
+FTSERVO_CONDITION_SCHEMA = maybe_simple_id(
+    {
+        cv.GenerateID(): cv.use_id(FTServo),
+    }
+)
+
 
 async def ftservo_action(config, action_id, template_arg, arg):
     var = cg.new_Pvariable(action_id, template_arg)
@@ -124,6 +121,7 @@ async def ftservo_condition(config, condition_id, template_arg, arg):
     await cg.register_parented(var, config[CONF_ID])
     return var
 
+
 # def servo_source_schema():
 #     return cv.All(
 #         automation.maybe_conf(
@@ -137,7 +135,6 @@ async def ftservo_condition(config, condition_id, template_arg, arg):
 #             },
 #         ),
 #     )
-
 
 
 # async def servo_source_to_code(config):
@@ -160,18 +157,14 @@ async def ftservo_condition(config, condition_id, template_arg, arg):
 #     return var
 
 automation.register_action(
-    "ftservo.move",
-    MoveAction,
-    FTSERVO_ACTION_SCHEMA,
-    synchronous=True
+    "ftservo.move", MoveAction, FTSERVO_ACTION_SCHEMA, synchronous=True
 )(ftservo_action)
 
 
 automation.register_condition(
-    "ftservo.is_moving",
-    IsMovingCondition, 
-    FTSERVO_CONDITION_SCHEMA
+    "ftservo.is_moving", IsMovingCondition, FTSERVO_CONDITION_SCHEMA
 )(ftservo_condition)
+
 
 @coroutine_with_priority(CoroPriority.CORE)
 async def to_code(config):

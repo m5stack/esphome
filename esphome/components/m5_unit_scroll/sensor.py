@@ -1,16 +1,15 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import sensor
-from esphome.const import (
-    CONF_ID,
-    ICON_ROTATE_RIGHT,
-    STATE_CLASS_MEASUREMENT,
+import esphome.config_validation as cv
+from esphome.const import ICON_ROTATE_RIGHT, STATE_CLASS_MEASUREMENT
+
+from . import CONF_UNIT_SCROLL_ID, UnitScrollComponent, unit_scroll_ns
+
+DEPENDENCIES = ["m5_unit_scroll"]
+
+UnitScrollSensor = unit_scroll_ns.class_(
+    "UnitScrollSensor", sensor.Sensor, cg.PollingComponent
 )
-from . import UnitScrollComponent, CONF_UNIT_SCROLL_ID, unit_scroll_ns
-
-DEPENDENCIES = ["unit_scroll"]
-
-UnitScrollSensor = unit_scroll_ns.class_("UnitScrollSensor", sensor.Sensor, cg.PollingComponent)
 
 CONFIG_SCHEMA = (
     sensor.sensor_schema(

@@ -1,16 +1,15 @@
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import binary_sensor
+import esphome.config_validation as cv
 
-from . import M5UnitEncoder, CONF_M5UNIT_ENCODER_ID
+from . import CONF_M5UNIT_ENCODER_ID, M5UnitEncoder
 
-CONFIG_SCHEMA = (
-    binary_sensor.binary_sensor_schema(icon="mdi:gesture-tap-button")
-    .extend(
-        {
-            cv.GenerateID(CONF_M5UNIT_ENCODER_ID): cv.use_id(M5UnitEncoder),
-        }
-    )
+CONFIG_SCHEMA = binary_sensor.binary_sensor_schema(
+    icon="mdi:gesture-tap-button"
+).extend(
+    {
+        cv.GenerateID(CONF_M5UNIT_ENCODER_ID): cv.use_id(M5UnitEncoder),
+    }
 )
 
 

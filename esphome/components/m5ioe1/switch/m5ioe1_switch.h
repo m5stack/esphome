@@ -5,34 +5,19 @@
 
 namespace esphome::m5ioe1 {
 
-static const char *TAG = "m5ioe1.switch";
-
-class AW8737Switch : public switch_::Switch,
-                      public Component,
-                      public Parented<M5IOE1Component>
-{
-
-public:
-  void setup() override { this->parent_->setup_aw8737a(this->pin_, this->pulse_num_); }
-
-  void dump_config() override {
-    ESP_LOGCONFIG(TAG, "M5IOE1 Switch: "
-                       "  Pin: IO%d"
-                       "  Pulse number: %d",
-                      this->pin_, this->pulse_num_);
-    LOG_SWITCH("  ", "AW8737A Switch", this);
-  }
+class AW8737ASwitch final : public switch_::Switch, public Component, public Parented<M5IOE1Component> {
+ public:
+  void setup() override;
+  void dump_config() override;
 
   void set_pin(uint8_t pin) { this->pin_ = pin; }
-
   void set_pulse_num(uint8_t pulse_num) { this->pulse_num_ = pulse_num; }
 
-protected:
-  void write_state(bool state) override { this->parent_->start_aw8737a(state); }
+ protected:
+  void write_state(bool state) override;
 
-  uint8_t pin_;
-  uint8_t pulse_num_;
-
+  uint8_t pin_{0};
+  uint8_t pulse_num_{0};
 };
 
-} // namespace esphome::m5ioe1
+}  // namespace esphome::m5ioe1

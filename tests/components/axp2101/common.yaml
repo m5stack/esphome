@@ -1,10 +1,10 @@
 axp2101:
-  id: pmu
+  id: axp2101_pmu
   i2c_id: i2c_bus
 
 sensor:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     battery_voltage:
       name: Battery Voltage
     battery_level:
@@ -14,22 +14,22 @@ sensor:
 
 binary_sensor:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     battery_charging:
       name: Charging
 
 switch:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     rail: ALDO3
     name: Peripherals
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     rail: DCDC1
     name: MCU Power
     restore_mode: ALWAYS_ON
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     charging:
       name: Charging
     gauge:
@@ -38,9 +38,9 @@ switch:
 
 output:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     rail: DCDC3
-    id: backlight_voltage
+    id: axp2101_backlight_voltage
     min_voltage: 2800
     max_voltage: 3300
     dvm: true
@@ -48,23 +48,23 @@ output:
 light:
   - platform: monochromatic
     name: Display
-    output: backlight_voltage
+    output: axp2101_backlight_voltage
     gamma_correct: 1.0
     default_transition_length: 0s
 
 event:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     name: PMU Event
   - platform: axp2101
-    axp_id: pmu
-    id: power_key_events
+    axp_id: axp2101_pmu
+    id: axp2101_power_key_events
     events: [power_key_short_press, power_key_long_press]
     device_class: button
 
 button:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     shutdown:
       name: Power Off
     restart:
@@ -74,7 +74,7 @@ button:
 
 select:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     charge_current:
       name: Charge Current
     charge_voltage:
@@ -87,7 +87,7 @@ select:
 
 number:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     battery_low_warning:
       name: Low Battery Warning
     battery_low_shutdown:
@@ -101,7 +101,7 @@ number:
 
 regulator:
   - platform: axp2101
-    axp_id: pmu
+    axp_id: axp2101_pmu
     voltage: 3300mV
     rails:
       - id: rail_aldo1

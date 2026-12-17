@@ -142,8 +142,7 @@ bool ES8311::configure_clock_() {
     pre_mult = this->sample_frequency_ == 8000 ? 2 : 3;
   }
   ES8311_ERROR_CHECK(
-      this->update_register(ES8311_REG02_CLK_MANAGER, 0xF8,
-                            ((coefficient->pre_div - 1) << 5) | (pre_mult << 3)));
+      this->update_register(ES8311_REG02_CLK_MANAGER, 0xF8, ((coefficient->pre_div - 1) << 5) | (pre_mult << 3)));
 
   // Register 0x03
   const uint8_t reg03 = (coefficient->fs_mode << 6) | coefficient->adc_osr;
