@@ -7,7 +7,7 @@
 
 namespace esphome::sths34pf80 {
 
-class STHS34PF80Component : public i2c::I2CDevice, public PollingComponent {
+class STHS34PF80Component final : public i2c::I2CDevice, public PollingComponent {
  public:
   void setup() override;
   void dump_config() override;

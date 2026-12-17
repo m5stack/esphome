@@ -133,11 +133,14 @@ void STHS34PF80Component::dump_config() {
   LOG_I2C_DEVICE(this);
   if (this->is_failed())
     return;
-  ESP_LOGCONFIG(TAG, "  ODR register value: %u", this->odr_);
-  ESP_LOGCONFIG(TAG, "  Presence threshold: %u", this->presence_threshold_);
-  ESP_LOGCONFIG(TAG, "  Motion threshold: %u", this->motion_threshold_);
-  ESP_LOGCONFIG(TAG, "  Presence hysteresis: %u", this->presence_hysteresis_);
-  ESP_LOGCONFIG(TAG, "  Motion hysteresis: %u", this->motion_hysteresis_);
+  ESP_LOGCONFIG(TAG,
+                "  ODR register value: %u\n"
+                "  Presence threshold: %u\n"
+                "  Motion threshold: %u\n"
+                "  Presence hysteresis: %u\n"
+                "  Motion hysteresis: %u",
+                this->odr_, this->presence_threshold_, this->motion_threshold_, this->presence_hysteresis_,
+                this->motion_hysteresis_);
   LOG_SENSOR("  ", "Presence", this->presence_sensor_);
   LOG_SENSOR("  ", "Motion", this->motion_sensor_);
   LOG_SENSOR("  ", "Object Temperature", this->temperature_sensor_);
@@ -161,10 +164,8 @@ void STHS34PF80Component::update() {
   bool ok = true;
   uint8_t func_status;
   if (this->read_bytes_(REG_FUNC_STATUS, &func_status, 1)) {
-    if (this->pres_flag_sensor_ != nullptr)
-      this->pres_flag_sensor_->publish_state((func_status & 0x04) != 0);
-    if (this->mot_flag_sensor_ != nullptr)
-      this->mot_flag_sensor_->publish_state((func_status & 0x02) != 0);
+    PUBLISH_STATE(this->pres_flag_sensor_, (func_status & 0x04) != 0);
+    PUBLISH_STATE(this->mot_flag_sensor_, (func_status & 0x02) != 0);
   } else {
     ESP_LOGW(TAG, "Reading FUNC_STATUS failed");
     ok = false;
