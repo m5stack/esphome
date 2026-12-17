@@ -196,7 +196,7 @@ class Md3SelectType(WidgetType):
         strip_theme(var)
         disable_default_theme(var)
         # The floating label sits on the outline, i.e. partly outside the field.
-        lv.obj_add_flag(var, literal("LV_OBJ_FLAG_OVERFLOW_VISIBLE"))
+        lv.obj_set_overflow_visible(var, True)
         add_ext_draw(var)
 
         field_style = await style(
@@ -244,7 +244,7 @@ class Md3SelectType(WidgetType):
   }} else if (code == LV_EVENT_CANCEL) {{
     if (lv_obj_get_user_data(list) != nullptr) {{
       lv_obj_set_user_data(list, nullptr);
-      lv_obj_remove_flag(list, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(list, false);
       material_design3::motion::menu_hide(list, {motion.MENU_OUT_DURATION}, {motion.curve(motion.EMPHASIZED_ACCELERATE)});
     }}
   }}

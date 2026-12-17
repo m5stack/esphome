@@ -175,11 +175,11 @@ inline void snackbar_hide_completed(lv_anim_t *anim) {
   // `lvgl.obj.update: {hidden: false}` still shows it in the right place.
   lv_obj_set_y(obj, snackbar_target_y(obj));
   lv_obj_set_style_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
-  lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(obj, true);
 }
 
 inline void snackbar_show(lv_obj_t *obj, int32_t offset, uint32_t duration, Curve curve) {
-  lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(obj, false);
   lv_obj_move_foreground(obj);
   lv_anim_delete(obj, snackbar_y_exec);
   lv_anim_delete(obj, snackbar_opa_exec);
@@ -245,11 +245,11 @@ inline void overlay_hide_completed(lv_anim_t *anim) {
   const auto target = reinterpret_cast<intptr_t>(lv_anim_get_user_data(anim));
   lv_obj_set_style_translate_y(obj, static_cast<int32_t>(target - 1), LV_PART_MAIN);
   lv_obj_set_style_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
-  lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(obj, true);
 }
 
 inline void overlay_show(lv_obj_t *obj, int32_t target_y, int32_t offset, uint32_t duration, Curve curve) {
-  lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(obj, false);
   lv_obj_move_foreground(obj);
   lv_anim_delete(obj, overlay_y_exec);
   lv_anim_delete(obj, overlay_opa_exec);
@@ -322,14 +322,14 @@ inline void dialog_hide_completed(lv_anim_t *anim) {
   lv_obj_set_style_opa(card, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_transform_scale_x(card, 256, LV_PART_MAIN);
   lv_obj_set_style_transform_scale_y(card, 256, LV_PART_MAIN);
-  lv_obj_add_flag(root, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(root, true);
 }
 
 inline void dialog_show(lv_obj_t *root, uint32_t duration, Curve curve) {
   auto *card = lv_obj_get_child(root, 0);
   lv_obj_set_style_transform_pivot_x(card, lv_obj_get_width(card) / 2, LV_PART_MAIN);
   lv_obj_set_style_transform_pivot_y(card, lv_obj_get_height(card) / 2, LV_PART_MAIN);
-  lv_obj_remove_flag(root, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(root, false);
   lv_obj_move_foreground(root);
   lv_anim_delete(root, dialog_scrim_exec);
   lv_anim_delete(card, dialog_scale_exec);
@@ -499,7 +499,7 @@ inline void menu_opa_exec(void *var, int32_t value) {
 }
 
 inline void menu_show(lv_obj_t *list, uint32_t duration, Curve curve) {
-  lv_obj_remove_flag(list, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(list, false);
   lv_obj_set_style_transform_pivot_x(list, lv_obj_get_width(list) / 2, LV_PART_MAIN);
   lv_obj_set_style_transform_pivot_y(list, lv_obj_get_height(list) / 2, LV_PART_MAIN);
   lv_anim_delete(list, menu_scale_exec);
@@ -525,9 +525,7 @@ inline void menu_show(lv_obj_t *list, uint32_t duration, Curve curve) {
   lv_anim_start(&opa);
 }
 
-inline void menu_hide_completed(lv_anim_t *anim) {
-  lv_obj_add_flag(static_cast<lv_obj_t *>(anim->var), LV_OBJ_FLAG_HIDDEN);
-}
+inline void menu_hide_completed(lv_anim_t *anim) { lv_obj_set_hidden(static_cast<lv_obj_t *>(anim->var), true); }
 
 inline void menu_hide(lv_obj_t *list, uint32_t duration, Curve curve) {
   lv_anim_delete(list, menu_scale_exec);
@@ -585,7 +583,7 @@ inline void nav_x_exec(void *var, int32_t value) { lv_obj_set_x(static_cast<lv_o
 inline void nav_y_exec(void *var, int32_t value) { lv_obj_set_y(static_cast<lv_obj_t *>(var), value); }
 
 inline void nav_indicator_to(lv_obj_t *indicator, lv_obj_t *button, uint32_t duration, Curve curve) {
-  lv_obj_remove_flag(indicator, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(indicator, false);
   const int32_t target_x = lv_obj_get_x(button);
   const int32_t target_y = lv_obj_get_y(button) + 2;
   lv_anim_delete(indicator, nav_x_exec);

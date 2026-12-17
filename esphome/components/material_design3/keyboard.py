@@ -167,7 +167,7 @@ class Md3KeyboardType(WidgetType):
         if CONF_VISIBLE not in config:
             return
         if not config[CONF_VISIBLE]:
-            cg.add(RawStatement(f"lv_obj_add_flag({w.obj}, LV_OBJ_FLAG_HIDDEN);"))
+            cg.add(RawStatement(f"lv_obj_set_hidden({w.obj}, true);"))
 
 
 md3_keyboard_spec = Md3KeyboardType()

@@ -116,7 +116,7 @@ class Md3LoadingIndicatorType(WidgetType):
         # `visible:` is a creation-only option; update actions carry the common
         # `hidden` flag instead (and run to_code on ESPHome 2026.10).
         if config.get(CONF_VISIBLE, True) is False:
-            cg.add(RawStatement(f"lv_obj_add_flag({w.obj}, LV_OBJ_FLAG_HIDDEN);"))
+            cg.add(RawStatement(f"lv_obj_set_hidden({w.obj}, true);"))
 
 
 md3_loading_indicator_spec = Md3LoadingIndicatorType()

@@ -52,7 +52,6 @@ from ..lvgl.defines import (
     CONF_PAD_ROW,
     TYPE_FLEX,
     add_lv_use,
-    literal,
 )
 from ..lvgl.lvcode import LambdaContext, lv, lv_add
 from ..lvgl.schemas import container_schema
@@ -221,7 +220,7 @@ class Md3ScaffoldType(WidgetType):
                 body, f"{widget_id}_fab", md3_button_spec, fab_conf
             )
             fab_obj = fab_widget.obj
-            lv.obj_add_flag(fab_obj, literal("LV_OBJ_FLAG_FLOATING"))
+            lv.obj_set_floating(fab_obj, True)
 
         if app_bar_obj is not None:
             cg.add(

@@ -27,7 +27,7 @@ import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_TEXT, CONF_VARIANT
 from esphome.cpp_generator import RawStatement
 
-from ..lvgl.defines import CONF_ONE_LINE, add_lv_use, literal
+from ..lvgl.defines import CONF_ONE_LINE, add_lv_use
 from ..lvgl.lv_validation import lv_bool
 from ..lvgl.lvcode import lv
 from ..lvgl.widgets import WidgetType
@@ -190,7 +190,7 @@ class Md3TextFieldType(WidgetType):
 
         if label := config.get(CONF_LABEL):
             motion.ensure_motion()
-            lv.obj_add_flag(var, literal("LV_OBJ_FLAG_OVERFLOW_VISIBLE"))
+            lv.obj_set_overflow_visible(var, True)
             add_ext_draw(var)
             widget_id = config[CONF_ID].id
             error_extra = error_label_props(tokens) if is_error else {}

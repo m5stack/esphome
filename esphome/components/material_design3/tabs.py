@@ -213,17 +213,15 @@ class Md3TabsType(WidgetType):
 
         if not config.get(CONF_SWIPE, True):
             content = lv_expr.tabview_get_content(w.obj)
-            cg.add(
-                RawStatement(f"lv_obj_clear_flag({content}, LV_OBJ_FLAG_SCROLLABLE);")
-            )
+            cg.add(RawStatement(f"lv_obj_set_scrollable({content}, false);"))
 
         indicator_name = f"md3_tab_indicator_{w.obj}"
         cg.add(
             RawStatement(
                 f"""lv_obj_t * {indicator_name} = lv_obj_create({lv_expr.tabview_get_tab_bar(w.obj)});
 lv_obj_remove_style_all({indicator_name});
-lv_obj_add_flag({indicator_name}, LV_OBJ_FLAG_FLOATING);
-lv_obj_add_flag({indicator_name}, LV_OBJ_FLAG_IGNORE_LAYOUT);
+lv_obj_set_floating({indicator_name}, true);
+lv_obj_set_ignore_layout({indicator_name}, true);
 lv_obj_set_size({indicator_name}, 0, {motion.dp(INDICATOR)});
 lv_obj_set_style_bg_color({indicator_name}, lv_color_hex({tokens[CONF_PRIMARY]}), 0);
 lv_obj_set_style_bg_opa({indicator_name}, LV_OPA_COVER, 0);

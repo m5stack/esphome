@@ -564,7 +564,7 @@ class Md3NavRailType(WidgetType):
     }}
   }}
   if (button == nullptr) {{
-    lv_obj_add_flag(indicator, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(indicator, true);
   }} else {{
     material_design3::motion::nav_indicator_to(indicator, button, 0, {motion.curve(motion.EMPHASIZED_DECELERATE)});
   }}
@@ -573,7 +573,7 @@ class Md3NavRailType(WidgetType):
         )
         cg.add(RawStatement(f"lv_obj_update_layout({var});"))
         if active_button is None:
-            cg.add(RawStatement(f"lv_obj_add_flag({indicator}, LV_OBJ_FLAG_HIDDEN);"))
+            cg.add(RawStatement(f"lv_obj_set_hidden({indicator}, true);"))
         else:
             cg.add(
                 RawStatement(

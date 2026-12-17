@@ -299,7 +299,7 @@ class Md3SnackbarType(WidgetType):
         if config[CONF_VISIBLE]:
             cg.add(motion.snackbar_show(f"{w.obj}"))
         else:
-            cg.add(RawStatement(f"lv_obj_add_flag({w.obj}, LV_OBJ_FLAG_HIDDEN);"))
+            cg.add(RawStatement(f"lv_obj_set_hidden({w.obj}, true);"))
 
 
 md3_snackbar_spec = Md3SnackbarType()

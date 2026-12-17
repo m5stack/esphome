@@ -231,7 +231,7 @@ class Md3DialogType(WidgetType):
             cg.add(motion.dialog_show(f"{w.obj}"))
         else:
             cg.add(RawStatement(f"lv_obj_move_foreground({w.obj});"))
-            cg.add(RawStatement(f"lv_obj_add_flag({w.obj}, LV_OBJ_FLAG_HIDDEN);"))
+            cg.add(RawStatement(f"lv_obj_set_hidden({w.obj}, true);"))
 
 
 md3_dialog_spec = Md3DialogType()

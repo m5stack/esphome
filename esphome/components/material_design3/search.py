@@ -39,7 +39,7 @@ import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_ON_VALUE, CONF_TEXT
 from esphome.cpp_generator import RawStatement
 
-from ..lvgl.defines import CONF_MAIN, TYPE_FLEX, add_lv_use, literal
+from ..lvgl.defines import CONF_MAIN, TYPE_FLEX, add_lv_use
 from ..lvgl.lvcode import LambdaContext, lv, lv_add, lv_expr
 from ..lvgl.schemas import automation_schema, container_schema
 from ..lvgl.types import lv_obj_t
@@ -240,7 +240,7 @@ class Md3SearchType(WidgetType):
         )
         view = view_widget.obj
         get_state().search_views[widget_id] = view
-        lv.obj_add_flag(view, literal("LV_OBJ_FLAG_HIDDEN"))
+        lv.obj_set_hidden(view, True)
         apply_layout(view, dict(VIEW_COLUMN))
 
         header = await make_child(
@@ -358,7 +358,7 @@ class Md3SearchType(WidgetType):
             # A tap on any suggestion closes the search view. `EVENT_BUBBLE`
             # lets the list-level callback see its children's CLICKED events;
             # the item's own on_click still runs normally.
-            lv.obj_add_flag(list_widget.obj, literal("LV_OBJ_FLAG_EVENT_BUBBLE"))
+            lv.obj_set_event_bubble(list_widget.obj, True)
             cg.add(
                 RawStatement(
                     f"""lv_obj_add_event_cb({list_widget.obj}, [](lv_event_t * e) {{
