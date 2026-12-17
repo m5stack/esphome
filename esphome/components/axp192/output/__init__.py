@@ -2,7 +2,6 @@ import esphome.codegen as cg
 from esphome.components import output
 from esphome.components.axp_base import CONF_AXP_ID, AxpComponent
 from esphome.components.axp_base.rails import CONF_RAIL, rail_schema
-from esphome.components.const import CONF_MIN_VOLTAGE
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ID,
@@ -14,6 +13,12 @@ from esphome.const import (
 )
 
 from .. import RAIL_CHANNELS, axp192_ns
+
+# External components use the installed core, which lacks this key in 2026.12.1.
+try:
+    from esphome.components.const import CONF_MIN_VOLTAGE
+except ImportError:
+    CONF_MIN_VOLTAGE = "min_voltage"
 
 DEPENDENCIES = ["axp192"]
 

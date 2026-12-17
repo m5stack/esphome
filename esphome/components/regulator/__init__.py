@@ -18,7 +18,6 @@ The providers this component ships with live in the platform files:
 from typing import Any
 
 import esphome.codegen as cg
-from esphome.components.const import CONF_MIN_VOLTAGE
 import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_MAX_VOLTAGE, CONF_STARTUP_DELAY, CONF_VOLTAGE
 from esphome.cpp_generator import MockObj, MockObjClass
@@ -27,6 +26,12 @@ from esphome.types import ConfigType
 CODEOWNERS = ["@m5stack"]
 DOMAIN = "regulator"
 IS_PLATFORM_COMPONENT = True
+
+# External components use the installed core, which lacks this key in 2026.12.1.
+try:
+    from esphome.components.const import CONF_MIN_VOLTAGE
+except ImportError:
+    CONF_MIN_VOLTAGE = "min_voltage"
 
 CONF_ALWAYS_ON = "always_on"
 CONF_BOOT_ON = "boot_on"

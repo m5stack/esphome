@@ -40,7 +40,7 @@ def event_poll_interval(value) -> cv.TimePeriod:
     """Time between reads of the interrupt status registers without an IRQ pin."""
     if value == "never":
         # Zero tells the base class to leave the status registers alone.
-        return cv.TimePeriod(milliseconds=0)
+        return cv.TimePeriodMilliseconds(milliseconds=0)
     value = cv.positive_time_period_milliseconds(value)
     if value < MIN_EVENT_POLL_INTERVAL:
         raise cv.Invalid(
