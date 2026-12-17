@@ -25,13 +25,12 @@ void M5StackUnitScroll::dump_config() {
   ESP_LOGCONFIG(TAG, "M5Stack Unit Scroll:");
   LOG_I2C_DEVICE(this);
   if (!this->is_failed()) {
-    ESP_LOGCONFIG(TAG, "  Bootloader Version: 0x%02X", this->bootloader_version_);
-    ESP_LOGCONFIG(TAG, "  Firmware Version: 0x%02X", this->firmware_version_);
+    ESP_LOGCONFIG(TAG, "  Bootloader Version: 0x%02X\n  Firmware Version: 0x%02X", this->bootloader_version_,
+                  this->firmware_version_);
   }
-  ESP_LOGCONFIG(TAG, "  Initial Direction: %s",
-                this->initial_direction_ ? LOG_STR_LITERAL("BA") : LOG_STR_LITERAL("AB"));
-  ESP_LOGCONFIG(TAG, "  Initial RGB: (%u, %u, %u)", this->initial_rgb_[0], this->initial_rgb_[1],
-                this->initial_rgb_[2]);
+  ESP_LOGCONFIG(TAG, "  Initial Direction: %s\n  Initial RGB: (%u, %u, %u)",
+                this->initial_direction_ ? LOG_STR_LITERAL("BA") : LOG_STR_LITERAL("AB"), this->initial_rgb_[0],
+                this->initial_rgb_[1], this->initial_rgb_[2]);
 }
 
 bool M5StackUnitScroll::read_value(uint16_t *value) {

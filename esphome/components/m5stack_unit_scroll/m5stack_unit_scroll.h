@@ -15,7 +15,7 @@ static constexpr uint8_t SCROLL_DIRECTION_REG = 0xFB;
 static constexpr uint8_t SCROLL_BOOTLOADER_VERSION_REG = 0xFC;
 static constexpr uint8_t SCROLL_FIRMWARE_VERSION_REG = 0xFE;
 
-class M5StackUnitScroll : public i2c::I2CDevice, public Component {
+class M5StackUnitScroll final : public i2c::I2CDevice, public Component {
  public:
   void setup() override;
   void dump_config() override;
@@ -46,7 +46,9 @@ class M5StackUnitScroll : public i2c::I2CDevice, public Component {
   uint8_t firmware_version_{0};
 };
 
-class M5StackUnitScrollSensor : public sensor::Sensor, public PollingComponent, public Parented<M5StackUnitScroll> {
+class M5StackUnitScrollSensor final : public sensor::Sensor,
+                                      public PollingComponent,
+                                      public Parented<M5StackUnitScroll> {
  public:
   void update() override;
   void dump_config() override;

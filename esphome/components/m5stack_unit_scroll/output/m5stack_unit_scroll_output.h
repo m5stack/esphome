@@ -13,7 +13,7 @@ enum OutputChannel : uint8_t {
   RGB_BLUE = 2,
 };
 
-class M5StackUnitScrollOutput : public output::FloatOutput, public Parented<M5StackUnitScroll> {
+class M5StackUnitScrollOutput final : public output::FloatOutput, public Parented<M5StackUnitScroll> {
  public:
   void set_channel(OutputChannel channel) { this->channel_ = channel; }
 
