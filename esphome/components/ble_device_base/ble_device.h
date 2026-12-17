@@ -14,6 +14,7 @@
 
 #include "esphome/core/defines.h"
 #include "esphome/core/helpers.h"
+#include "esphome/core/log.h"
 #include "esphome/core/string_ref.h"
 
 #include <cstdint>
@@ -272,6 +273,10 @@ class ESPBTDevice {
 
  protected:
   void parse_adv_(const uint8_t *payload, uint16_t len);
+#ifdef ESPHOME_LOG_HAS_VERY_VERBOSE
+  // Kept out of line so its log buffers are not on the stack of every from_scan_result() call
+  void __attribute__((noinline)) dump_parse_result_(const uint8_t *data, uint16_t data_len) const;
+#endif
 
   // Max name bytes in a legacy advertisement AD element (31-byte PDU minus
   // the 2-byte element header); every in-tree tracker scans legacy PDUs only.
@@ -319,12 +324,14 @@ class DiscoveredDeviceLog {
 
 class ESPBTDeviceListener {
  public:
-  virtual ~ESPBTDeviceListener() = default;
   /// Called at the end of each scan duration period.
   virtual void on_scan_end() {}
   virtual bool parse_device(const ESPBTDevice &device) = 0;
   /// Called from the tracker's dump_config(); not dump_config() so Component listeners don't print twice.
   virtual void dump_child_config() {}
+
+ protected:
+  ~ESPBTDeviceListener() = default;
 };
 
 }  // namespace esphome::ble_device_base
