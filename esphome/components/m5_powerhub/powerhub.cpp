@@ -8,12 +8,16 @@ void PowerHub::setup() {
     this->mark_failed(LOG_STR("PowerHub address check failed"));
     return;
   }
-#ifdef USE_BINARY_SENSOR
-  if (this->button_ != nullptr) {
+#ifdef USE_M5_POWERHUB_SWITCHES
+  if (this->restore_switches_publisher_ != nullptr)
+    this->restore_switches_publisher_();
+#endif
+#ifdef USE_M5_POWERHUB_BUTTON_PUBLISHER
+  if (this->button_publisher_ != nullptr) {
     this->set_interval(20, [this]() {
       uint8_t value;
       if (this->status_comm_check(this->read_byte(0xA0, &value)))
-        this->button_->publish_state((value & 1) == 0);
+        this->button_publisher_((value & 1) == 0);
     });
   }
 #endif
@@ -24,51 +28,46 @@ void PowerHub::dump_config() {
   LOG_UPDATE_INTERVAL(this);
 }
 void PowerHub::update() {
-#ifdef USE_SENSOR
-  if (std::any_of(std::begin(this->meters_), std::end(this->meters_), [](auto *s) { return s != nullptr; })) {
-    uint8_t data[24];
-    if (!this->status_comm_check(this->read_bytes(0x30, data, sizeof(data))))
+#ifdef USE_M5_POWERHUB_METER_PUBLISHER
+  if (this->meter_publisher_ != nullptr) {
+    MeterRegisters meters;
+    if (!this->status_comm_check(this->read_bytes(0x30, meters.data.data(), meters.data.size())))
       return;
-    for (size_t i = 0; i < 12; i++) {
-      if (this->meters_[i] != nullptr)
-        this->meters_[i]->publish_state(decode_meter(data + 2 * i, i % 2 != 0));
-    }
+    this->meter_publisher_(meters);
   }
 #endif
-#ifdef USE_TEXT_SENSOR
-  if (this->charge_ != nullptr || this->vin_ != nullptr) {
-    uint8_t data[2];
-    if (!this->status_comm_check(this->read_bytes(0x50, data, 2)))
+#ifdef USE_M5_POWERHUB_STATUS_PUBLISHER
+  if (this->status_publisher_ != nullptr) {
+    StatusRegisters status;
+    if (!this->status_comm_check(this->read_bytes(0x50, status.data(), status.size())))
       return;
-    if (this->charge_ != nullptr)
-      this->charge_->publish_state(data[0] == 1 ? "Charging" : data[0] == 0 ? "Not charging" : "Unknown");
-    if (this->vin_ != nullptr)
-      this->vin_->publish_state(data[1] == 1 ? "Input present" : data[1] == 0 ? "No Input" : "Unknown");
+    // Map reserved byte values to each field's Unknown entry before the table lookup.
+    for (auto &field : status)
+      field = std::min<uint8_t>(field, 2);
+    this->status_publisher_(status);
   }
 #endif
-#ifdef USE_SELECT
-  if (this->usb_ != nullptr) {
+#ifdef USE_M5_POWERHUB_USB_PUBLISHER
+  if (this->usb_publisher_ != nullptr) {
     uint8_t mode;
     if (!this->status_comm_check(this->read_byte(0x10, &mode) && mode <= 2))
       return;
-    this->usb_->publish_state(static_cast<size_t>(mode));
+    this->usb_publisher_(mode);
   }
 #endif
-#ifdef USE_NUMBER
-  if ((this->voltage_ != nullptr || this->limit_ != nullptr) && !this->read_output_())
+#ifdef USE_M5_POWERHUB_OUTPUT_PUBLISHER
+  if (this->output_publisher_ != nullptr && !this->read_output_())
     return;
 #endif
   this->status_clear_warning();
 }
-#ifdef USE_NUMBER
+#ifdef USE_M5_POWERHUB_OUTPUT_PUBLISHER
 bool PowerHub::read_output_() {
   uint8_t data[3];
   if (!this->status_comm_check(this->read_bytes(0x20, data, 3)))
     return false;
-  if (this->voltage_ != nullptr)
-    this->voltage_->publish_state(decode_word(data));
-  if (this->limit_ != nullptr)
-    this->limit_->publish_state(roundf((data[2] + 1) * 400.0f / 31));
+  if (this->output_publisher_ != nullptr)
+    this->output_publisher_(decode_word(data), ((data[2] + 1) * 400 + 15) / 31);
   return true;
 }
 void PowerHub::configure_output(bool voltage, float value) {

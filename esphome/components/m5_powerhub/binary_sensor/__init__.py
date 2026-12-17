@@ -1,9 +1,10 @@
+from esphome.automation import parent_ref
 import esphome.codegen as cg
 from esphome.components import binary_sensor
 import esphome.config_validation as cv
 from esphome.const import CONF_BUTTON
 
-from .. import BASE_SCHEMA, CONF_M5_POWERHUB_ID
+from .. import BASE_SCHEMA, BUTTON_PUBLISHER, CONF_M5_POWERHUB_ID
 
 DEPENDENCIES = ["m5_powerhub"]
 
@@ -20,4 +21,8 @@ CONFIG_SCHEMA = cv.Schema(
 
 async def to_code(config):
     hub = await cg.get_variable(config[CONF_M5_POWERHUB_ID])
-    await binary_sensor.sub_binary_sensors(config)(CONF_BUTTON, hub.set_button)
+    sensors = binary_sensor.sub_binary_sensors(config)
+    if (var := await sensors(CONF_BUTTON, None)) is not None:
+        BUTTON_PUBLISHER.add(
+            hub, parent_ref(var).publish_state(BUTTON_PUBLISHER.param("pressed"))
+        )

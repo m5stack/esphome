@@ -26,3 +26,37 @@ CONFIG_SCHEMA = (
 
 async def to_code(config):
     await i2c.new_i2c_component(config)
+
+
+MeterRegisters = m5_powerhub_ns.class_("MeterRegisters")
+StatusRegisters = m5_powerhub_ns.class_("StatusRegisters")
+METER_PUBLISHER = cg.HubFunction(
+    "meter",
+    cg.void,
+    [(MeterRegisters.const_ref(), "meters")],
+    define="USE_M5_POWERHUB_METER_PUBLISHER",
+)
+STATUS_PUBLISHER = cg.HubFunction(
+    "status",
+    cg.void,
+    [(StatusRegisters.const_ref(), "status")],
+    define="USE_M5_POWERHUB_STATUS_PUBLISHER",
+)
+BUTTON_PUBLISHER = cg.HubFunction(
+    "button",
+    cg.void,
+    [(cg.bool_, "pressed")],
+    define="USE_M5_POWERHUB_BUTTON_PUBLISHER",
+)
+OUTPUT_PUBLISHER = cg.HubFunction(
+    "output",
+    cg.void,
+    [(cg.uint16, "voltage"), (cg.uint16, "limit")],
+    define="USE_M5_POWERHUB_OUTPUT_PUBLISHER",
+)
+USB_PUBLISHER = cg.HubFunction(
+    "usb", cg.void, [(cg.size_t, "mode")], define="USE_M5_POWERHUB_USB_PUBLISHER"
+)
+RESTORE_SWITCHES = cg.HubFunction(
+    "restore_switches", cg.void, [], define="USE_M5_POWERHUB_SWITCHES"
+)

@@ -1,3 +1,4 @@
+from esphome.automation import parent_ref
 import esphome.codegen as cg
 from esphome.components import sensor
 import esphome.config_validation as cv
@@ -10,7 +11,7 @@ from esphome.const import (
     UNIT_MILLIVOLT,
 )
 
-from .. import BASE_SCHEMA, CONF_M5_POWERHUB_ID, m5_powerhub_ns as m5_powerhub_ns
+from .. import BASE_SCHEMA, CONF_M5_POWERHUB_ID, METER_PUBLISHER
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_powerhub"]
@@ -102,15 +103,22 @@ CONFIG_SCHEMA = cv.Schema(
 async def to_code(config):
     hub = await cg.get_variable(config[CONF_M5_POWERHUB_ID])
     sensors = sensor.sub_sensors(config)
-    await sensors(CONF_BATTERY_VOLTAGE, lambda sens: hub.set_meter(0, sens))
-    await sensors(CONF_BATTERY_CURRENT, lambda sens: hub.set_meter(1, sens))
-    await sensors(CONF_CAN_VOLTAGE, lambda sens: hub.set_meter(2, sens))
-    await sensors(CONF_CAN_CURRENT, lambda sens: hub.set_meter(3, sens))
-    await sensors(CONF_RS485_VOLTAGE, lambda sens: hub.set_meter(4, sens))
-    await sensors(CONF_RS485_CURRENT, lambda sens: hub.set_meter(5, sens))
-    await sensors(CONF_USB_VOLTAGE, lambda sens: hub.set_meter(6, sens))
-    await sensors(CONF_USB_CURRENT, lambda sens: hub.set_meter(7, sens))
-    await sensors(CONF_GROVE_RED_VOLTAGE, lambda sens: hub.set_meter(8, sens))
-    await sensors(CONF_GROVE_RED_CURRENT, lambda sens: hub.set_meter(9, sens))
-    await sensors(CONF_GROVE_BLUE_VOLTAGE, lambda sens: hub.set_meter(10, sens))
-    await sensors(CONF_GROVE_BLUE_CURRENT, lambda sens: hub.set_meter(11, sens))
+    meters = METER_PUBLISHER.param("meters")
+    for index, key in enumerate(
+        (
+            CONF_BATTERY_VOLTAGE,
+            CONF_BATTERY_CURRENT,
+            CONF_CAN_VOLTAGE,
+            CONF_CAN_CURRENT,
+            CONF_RS485_VOLTAGE,
+            CONF_RS485_CURRENT,
+            CONF_USB_VOLTAGE,
+            CONF_USB_CURRENT,
+            CONF_GROVE_RED_VOLTAGE,
+            CONF_GROVE_RED_CURRENT,
+            CONF_GROVE_BLUE_VOLTAGE,
+            CONF_GROVE_BLUE_CURRENT,
+        )
+    ):
+        if (var := await sensors(key, None)) is not None:
+            METER_PUBLISHER.add(hub, parent_ref(var).publish_state(meters.value(index)))

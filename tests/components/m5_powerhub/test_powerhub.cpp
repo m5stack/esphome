@@ -9,6 +9,16 @@ TEST(PowerHub, MeterSignedness) {
   EXPECT_EQ(decode_meter(current, true), -8000);
 }
 
+TEST(PowerHub, MeterRegisterOffsets) {
+  MeterRegisters meters{};
+  for (size_t i = 0; i < 12; ++i) {
+    meters.data[2 * i] = i;
+    meters.data[2 * i + 1] = 0xFF;
+  }
+  for (int i = 0; i < 12; ++i)
+    EXPECT_EQ(meters.value(i), (i % 2 == 0 ? 65280 : -256) + i);
+}
+
 TEST(PowerHub, LimitEncoding) {
   EXPECT_EQ(current_code(3000, 13), 0);
   EXPECT_EQ(current_code(3000, 1000), 76);
