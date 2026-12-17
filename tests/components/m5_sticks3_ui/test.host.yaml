@@ -8,14 +8,14 @@ logger:
 
 display:
   - platform: sdl
-    id: sdl_display
+    id: m5_sticks3_ui_display
     headless: true
     dimensions:
       width: 135
       height: 240
 
 lvgl:
-  displays: sdl_display
+  displays: m5_sticks3_ui_display
   rotation: 0
   widgets: []
 

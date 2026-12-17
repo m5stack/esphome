@@ -28,7 +28,6 @@ class M5Atoms3VoiceUI final : public Component {
       : display_(display), phase_source_(phase), voice_assistant_(assistant) {}
 
   void setup() override;
-  void loop() override;
   void dump_config() override;
   void on_shutdown() override;
   float get_setup_priority() const override { return setup_priority::PROCESSOR - 10; }

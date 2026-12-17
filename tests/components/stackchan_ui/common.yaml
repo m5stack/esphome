@@ -1,5 +1,5 @@
 font:
-  - file: ../lvgl/helvetica.ttf
+  - file: $component_dir/../lvgl/helvetica.ttf
     id: stackchan_font
     size: 16
 

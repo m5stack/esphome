@@ -8,14 +8,14 @@ logger:
 
 display:
   - platform: sdl
-    id: sdl_display
+    id: stackchan_ui_display
     headless: true
     dimensions:
       width: 320
       height: 240
 
 lvgl:
-  displays: sdl_display
+  displays: stackchan_ui_display
   rotation: 0
   widgets: []
 

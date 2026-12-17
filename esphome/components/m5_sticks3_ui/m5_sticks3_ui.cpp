@@ -8,7 +8,7 @@ void M5Sticks3UI::setup() {
 #ifdef USE_LVGL
   auto *screen = lv_screen_active();
   if (screen == nullptr) {
-    this->mark_failed();
+    this->mark_failed(LOG_STR("No active LVGL screen"));
     return;
   }
 
@@ -16,15 +16,10 @@ void M5Sticks3UI::setup() {
   lv_label_set_text(label, "Hello");
   lv_obj_center(label);
 #else
-  this->mark_failed();
+  this->mark_failed(LOG_STR("LVGL is not enabled"));
 #endif
 }
 
-void M5Sticks3UI::dump_config() {
-  ESP_LOGCONFIG(TAG, "StickS3 LVGL UI:");
-  if (this->is_failed()) {
-    ESP_LOGE(TAG, ESP_LOG_MSG_COMM_FAIL);
-  }
-}
+void M5Sticks3UI::dump_config() { ESP_LOGCONFIG(TAG, "StickS3 LVGL UI:"); }
 
 }  // namespace esphome::m5_sticks3_ui

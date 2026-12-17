@@ -102,8 +102,6 @@ void M5Atoms3VoiceUI::setup() {
   }
 }
 
-void M5Atoms3VoiceUI::loop() {}
-
 void M5Atoms3VoiceUI::phase_task_(void *arg) {
   auto *self = static_cast<M5Atoms3VoiceUI *>(arg);
   while (self->phase_task_running_) {
@@ -175,8 +173,8 @@ void M5Atoms3VoiceUI::flush_(int x1, int y1, int x2, int y2, const void *data) {
   const int height = y2 - y1;
   if (width <= 0 || height <= 0)
     return;
-  this->display_->draw_pixels_at(x1, y1, width, height, static_cast<const uint8_t *>(data), display::COLOR_ORDER_RGB,
-                                 display::COLOR_BITNESS_565, this->big_endian_);
+  this->display_->draw_pixels_at(x1, y1, width, height, static_cast<const uint8_t *>(data), display::COLOR_BITNESS_565,
+                                 this->big_endian_);
 }
 
 void M5Atoms3VoiceUI::on_shutdown() {

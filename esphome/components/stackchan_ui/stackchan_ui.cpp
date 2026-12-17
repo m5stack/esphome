@@ -5,6 +5,7 @@
 #include <cinttypes>
 #include <cmath>
 
+#include "esphome/core/application.h"
 #include "esphome/core/helpers.h"
 
 namespace esphome::stackchan_ui {
@@ -17,13 +18,11 @@ constexpr float PI = 3.14159265358979323846f;
 
 void StackChanUI::setup() {
   if (this->font_ == nullptr) {
-    ESP_LOGE(TAG, "A font is required for the speech bubble");
-    this->mark_failed();
+    this->mark_failed(LOG_STR("A font is required for the speech bubble"));
     return;
   }
   if (lv_screen_active() == nullptr) {
-    ESP_LOGE(TAG, "No active LVGL screen");
-    this->mark_failed();
+    this->mark_failed(LOG_STR("No active LVGL screen"));
     return;
   }
 
@@ -563,7 +562,7 @@ void StackChanUI::update_speech_(uint32_t now) {
 }
 
 void StackChanUI::loop() {
-  const uint32_t now = millis();
+  const uint32_t now = App.get_loop_component_start_time();
   this->update_blink_(now);
   this->update_breath_(now);
   this->update_idle_expression_(now);
@@ -626,9 +625,6 @@ void StackChanUI::dump_config() {
                 this->blink_close_interval_ms_);
   ESP_LOGCONFIG(TAG, "  Breath cycle: %" PRIu32 " ms, amplitude: %d", this->breath_cycle_ms_, this->breath_amplitude_);
   ESP_LOGCONFIG(TAG, "  Speaking interval: %" PRIu32 " ms", this->speaking_interval_ms_);
-  if (this->is_failed()) {
-    ESP_LOGE(TAG, ESP_LOG_MSG_COMM_FAIL);
-  }
 }
 
 }  // namespace esphome::stackchan_ui
