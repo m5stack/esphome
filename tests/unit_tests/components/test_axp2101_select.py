@@ -81,6 +81,42 @@ def test_a_setting_is_optional():
     assert "charge_current" not in axp_select.CONFIG_SCHEMA({"axp_id": "pmu"})
 
 
+def test_initial_option_accepts_a_label_from_the_setting():
+    config = axp_select.CONFIG_SCHEMA(
+        {
+            "axp_id": "pmu",
+            "charge_voltage": {
+                "name": "Charge Voltage",
+                "initial_option": "4.2V",
+            },
+        }
+    )
+
+    assert config["charge_voltage"]["initial_option"] == "4.2V"
+
+
+def test_initial_option_rejects_a_label_of_another_setting():
+    """A label must belong to its own setting, not just to any table."""
+    with pytest.raises(cv.Invalid, match="is not one of"):
+        axp_select.CONFIG_SCHEMA(
+            {
+                "axp_id": "pmu",
+                "charge_voltage": {
+                    "name": "Charge Voltage",
+                    "initial_option": "900mA",
+                },
+            }
+        )
+
+
+def test_initial_option_is_absent_by_default():
+    config = axp_select.CONFIG_SCHEMA(
+        {"axp_id": "pmu", "charge_voltage": {"name": "Charge Voltage"}}
+    )
+
+    assert "initial_option" not in config["charge_voltage"]
+
+
 def _validate(tmp_path):
     yaml_text = """
 esphome:

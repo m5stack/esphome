@@ -48,9 +48,40 @@ def _output(**kwargs) -> dict:
     return {"platform": "axp2101", "axp_id": "pmu", "id": "rail_output", **kwargs}
 
 
+def _regulator(**kwargs) -> dict:
+    rail = {"id": "rail_regulator", "rail": "DCDC3", **kwargs}
+    return {"platform": "axp2101", "axp_id": "pmu", "rails": [rail]}
+
+
 def test_one_rail_may_not_be_driven_by_two_entities():
     with pytest.raises(cv.Invalid, match="already driven by switch.axp2101"):
         _claim({"switch": [_switch(rail="DCDC3")], "output": [_output(rail="DCDC3")]})
+
+
+def test_a_regulator_and_a_switch_may_not_share_a_rail():
+    with pytest.raises(cv.Invalid, match="already driven by switch.axp2101"):
+        _claim(
+            {
+                "switch": [_switch(rail="DCDC3")],
+                "regulator": [_regulator(rail="DCDC3")],
+            }
+        )
+
+
+def test_two_regulators_may_not_share_a_rail():
+    with pytest.raises(cv.Invalid, match="already driven by regulator.axp2101"):
+        _claim(
+            {
+                "regulator": [
+                    _regulator(rail="DCDC3"),
+                    {
+                        "platform": "axp2101",
+                        "axp_id": "pmu",
+                        "rails": [{"id": "rail_second", "rail": "DCDC3"}],
+                    },
+                ]
+            }
+        )
 
 
 def test_two_switches_may_not_share_a_rail():

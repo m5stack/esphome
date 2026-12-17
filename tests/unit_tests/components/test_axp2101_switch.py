@@ -31,7 +31,9 @@ def test_a_rail_entry_keeps_its_shape():
     assert config["name"] == "Peripherals"
 
 
-@pytest.mark.parametrize("key", ["charging", "gauge"])
+@pytest.mark.parametrize(
+    "key", ["charging", "gauge", "dcdc_uvp_shutdown", "ts_external_input"]
+)
 def test_each_flag_can_be_a_switch(key):
     config = axp_switch.CONFIG_SCHEMA(
         {"axp_id": "pmu", key: {"name": "Setting", "id": "setting_switch"}}
@@ -57,7 +59,8 @@ def test_a_rail_and_a_flag_in_one_entry_are_rejected():
 
 def test_an_entry_needs_either_a_rail_or_a_flag():
     with pytest.raises(
-        cv.Invalid, match="'rail' or one of charging, gauge is required"
+        cv.Invalid,
+        match="'rail' or one of charging, gauge, dcdc_uvp_shutdown, ts_external_input is required",
     ):
         axp_switch.CONFIG_SCHEMA({"axp_id": "pmu"})
 

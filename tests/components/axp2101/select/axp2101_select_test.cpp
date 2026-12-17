@@ -120,4 +120,63 @@ TEST_F(Axp2101Test, SelectKeepsItsStateWhenTheWriteFails) {
   EXPECT_EQ(entity.active_index(), 6u);
 }
 
+TEST_F(Axp2101Test, SelectAppliesTheInitialOptionDuringSetup) {
+  this->bus_.poke(0x62, 10);  // 400 mA
+
+  AXP2101Select entity;
+  entity.set_parent(&this->axp_);
+  entity.set_select_name("charge_current");
+  entity.traits.set_options_static(CHARGE_CURRENT_OPTIONS, 13);
+  entity.set_initial_option_index(11);  // 900 mA
+  entity.setup();
+  ASSERT_FALSE(entity.is_failed());
+
+  EXPECT_EQ(this->bus_.read(0x62), 15);
+  EXPECT_EQ(entity.active_index(), 11u);
+  EXPECT_EQ(entity.current_option(), "900mA");
+}
+
+TEST_F(Axp2101Test, SelectDoesNotRewriteAMatchingInitialOption) {
+  this->bus_.poke(0x62, 15);  // already 900 mA
+  const size_t writes_before = this->bus_.writes;
+
+  AXP2101Select entity;
+  entity.set_parent(&this->axp_);
+  entity.set_select_name("charge_current");
+  entity.traits.set_options_static(CHARGE_CURRENT_OPTIONS, 13);
+  entity.set_initial_option_index(11);
+  entity.setup();
+  ASSERT_FALSE(entity.is_failed());
+
+  EXPECT_EQ(this->bus_.writes, writes_before);
+  EXPECT_EQ(entity.current_option(), "900mA");
+}
+
+TEST_F(Axp2101Test, SelectAppliesTheInitialOptionOverAReservedCode) {
+  // A code with no entry in the table cannot be shown, but the initial option
+  // still has to replace it.
+  this->bus_.poke(0x62, 0);
+
+  AXP2101Select entity;
+  entity.set_parent(&this->axp_);
+  entity.set_select_name("charge_current");
+  entity.traits.set_options_static(CHARGE_CURRENT_OPTIONS, 13);
+  entity.set_initial_option_index(1);  // 125 mA
+  entity.setup();
+  ASSERT_FALSE(entity.is_failed());
+
+  EXPECT_EQ(this->bus_.read(0x62), 5u);  // 125 mA is code 5
+  EXPECT_EQ(entity.current_option(), "125mA");
+}
+
+TEST_F(Axp2101Test, SelectSetsUpBetweenTheHubAndTheDataComponents) {
+  // A setting another boot step depends on has to be written after the hub is up
+  // but before anything at DATA (including `on_boot` triggers at that priority).
+  AXP2101Select entity;
+
+  EXPECT_EQ(entity.get_setup_priority(), setup_priority::HARDWARE);
+  EXPECT_LT(entity.get_setup_priority(), setup_priority::IO);
+  EXPECT_GT(entity.get_setup_priority(), setup_priority::DATA);
+}
+
 }  // namespace esphome::axp2101::testing

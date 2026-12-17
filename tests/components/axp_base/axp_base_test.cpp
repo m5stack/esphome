@@ -95,7 +95,8 @@ constexpr AxpAdcChannel ADC_CHANNELS[] = {
      .mid_reg = AXP_REG_NONE,
      .lo_reg = 0x79,
      .lo_mask = 0xF0,
-     .lo_bits = 4},
+     .lo_bits = 4,
+     .lo_shift = 4},
     {.name = "die_temperature",
      .lsb = 0.1f,
      .offset = -144.7f,
@@ -316,6 +317,36 @@ TEST_F(AxpBaseTest, SetupFailsWhenTheBusIsSilent) {
   EXPECT_TRUE(this->axp_.status_has_warning());
 }
 
+TEST_F(AxpBaseTest, SetupWithoutAChipIdRegisterOnlyProbesTheBus) {
+  // The AXP192 has no ID register; the base class then has nothing to compare
+  // and must not read register AXP_REG_NONE as if it were one.
+  axp_base::AxpModel model = MODEL;
+  model.chip_id_reg = axp_base::AXP_REG_NONE;
+  TestAxp axp(model);
+  axp.set_i2c_bus(&this->bus_);
+  axp.set_i2c_address(ADDRESS);
+
+  axp.setup();
+
+  EXPECT_TRUE(axp.is_chip_ready());
+  EXPECT_FALSE(axp.is_failed());
+  EXPECT_EQ(axp.init_calls, 1);
+}
+
+TEST_F(AxpBaseTest, SetupWithoutAChipIdRegisterStillFailsOnASilentBus) {
+  axp_base::AxpModel model = MODEL;
+  model.chip_id_reg = axp_base::AXP_REG_NONE;
+  TestAxp axp(model);
+  axp.set_i2c_bus(&this->bus_);
+  axp.set_i2c_address(ADDRESS);
+  this->bus_.failure = i2c::ERROR_TIMEOUT;
+
+  axp.setup();
+
+  EXPECT_FALSE(axp.is_chip_ready());
+  EXPECT_TRUE(axp.is_failed());
+}
+
 TEST_F(AxpBaseTest, SetupFailsWhenInitHookFails) {
   this->bus_.poke(MODEL.chip_id_reg, MODEL.chip_id);
   this->axp_.init_result = false;
@@ -450,6 +481,39 @@ TEST_F(AxpBaseTest, UpdateRegisterSkipsRedundantWrites) {
   ASSERT_TRUE(this->axp_.set_rail_enabled(rail, true));
 
   EXPECT_TRUE(this->bus_.writes.empty());
+}
+
+TEST_F(AxpBaseTest, RailDisableUsesTheRailsOwnOffValue) {
+  // A rail switched by a pin function field needs a different value for "off"
+  // than zero; everything else leaves it at the default of zero.
+  axp_base::AxpModel model = MODEL;
+  axp_base::AxpRail rail = RAILS[0];
+  rail.flags = 0;  // RAILS[0] is the always-on one; this test needs it switchable
+  rail.enable_reg = 0x12;
+  rail.enable_mask = 0x07;
+  rail.enable_value = 0x02;
+  rail.disable_value = 0x06;
+  model.rails = &rail;
+  model.rail_count = 1;
+  TestAxp axp(model);
+  axp.set_i2c_bus(&this->bus_);
+  axp.set_i2c_address(ADDRESS);
+
+  ASSERT_TRUE(axp.set_rail_enabled(&rail, true));
+  EXPECT_EQ(this->bus_.read(0x12) & 0x07, 0x02);
+  ASSERT_TRUE(axp.set_rail_enabled(&rail, false));
+  EXPECT_EQ(this->bus_.read(0x12) & 0x07, 0x06);
+}
+
+TEST_F(AxpBaseTest, StatusIsOnlyValidAfterASuccessfulRead) {
+  EXPECT_FALSE(this->axp_.has_status());
+
+  ASSERT_TRUE(this->axp_.update_status());
+  EXPECT_TRUE(this->axp_.has_status());
+
+  this->bus_.failure = i2c::ERROR_TIMEOUT;
+  EXPECT_FALSE(this->axp_.update_status());
+  EXPECT_FALSE(this->axp_.has_status()) << "a failed read must not leave a stale status behind";
 }
 
 TEST_F(AxpBaseTest, AdcDecodesHigh8Low4) {

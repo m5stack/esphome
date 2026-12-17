@@ -166,6 +166,9 @@ switch:
     gauge:
       name: Fuel Gauge
       restore_mode: RESTORE_DEFAULT_ON
+    dcdc_uvp_shutdown:   # REG 23H b4:0，5 位一组
+      name: DCDC Under-voltage Shutdown
+      restore_mode: ALWAYS_OFF
 ```
 
 行为约定：
@@ -176,6 +179,40 @@ switch:
 - 与电源轨相同，同一个设定只能被一个实体驱动（重复出现会在最终校验阶段报错）。
 - 对应的 hub API 仍然可用：`set_charging_enabled()` / `is_charging_enabled()` /
   `set_gauge_enabled()` / `is_gauge_enabled()`。
+- `dcdc_uvp_shutdown` 是唯一一个**跨多位的设定**（`REG 23H` b4:0 = DCDC1–5）。
+  按手册 6.13.2.19–22，每一位让对应转换器在输出跌破 UVP 门限时**把整颗芯片关掉**，
+  重新上电前只能按电源键；上电默认全开。`AxpFlag::on_code` 就是为这种多比特组准备的：
+  单比特设定写 1，这一组必须一次写 `0x1F`。bit5（OVP）有意不在掩码里。
+  典型用法：带大容性负载的 5 V 输出（如 M5 CoreS3 的 BUS），开输出瞬间的浪涌会把
+  DCDC 拉到门限以下，PMIC 随即锁死。`find_flag("dcdc_uvp_shutdown")` + `write_flag(*, false)`
+  可以关掉它，M5 自己的固件也在启动时这么做。
+- `ts_external_input`（`REG 50H` b4）把 TS 引脚从“电池温度输入”切为“普通外部输入”。
+  两种用法：①板子用 TS 量自己的电源轨（CoreS3 用它量 BUS 5 V），此时必须切开，
+  否则充电器会把那条轨当成一个永远冷着的电芯而永不充电；②要给充电器 JEITA
+  用，就得保持为温度输入。上电默认来自 EFUSE，逐芯片不同，所以总是显式写一次。
+  配套：`ts_voltage` 通道（`REG 36H/37H`，0.5 mV/LSB）必须先 `set_adc_enabled()`
+  才能读，`read_adc(*find_adc_channel("ts_voltage"))` 返回伏特、失败返回 NaN。
+
+### 2.10 稳压器 provider（`regulator` 平台）
+
+`regulator` 平台把每条电源轨暴露为独立的电源资源，与 `switch` / `output` 并列，
+同一条轨只能被其中一个驱动：
+
+```yaml
+regulator:
+  - platform: axp2101
+    axp_id: pmu
+    voltage: 3300mV
+    rails:
+      - id: rail_dcdc1
+        rail: DCDC1
+        voltage: 3300mV
+        boot_on: true
+```
+
+- 启动电压在使能前写入；`boot_on` 在 `setup()` 中打开；`always_on` 额外禁止后续关闭。
+- 电压先按芯片电源轨窗口检查，再按可选的 `min_voltage` / `max_voltage` 收窄。
+- 详细设计与 phase 2（consumer 层）计划见 `components/regulator/todo.md`。
 
 ## 3. 未实现功能
 
@@ -195,10 +232,10 @@ switch:
 | 最小系统电压（Vsys DPM） | 6.13.2.10 `REG 14H` b6:4 | 4.1–4.8 V，8 档 | 中（`select`） |
 | 热调节阈值 | 6.13.2.63 `REG 65H` b1:0 | 60/80/100/120 °C | 中（`select`） |
 | PWRON 长按关机时间 / 开机时间 | 6.13.2.24 `REG 27H` b3:2（OFFLEVEL，4/6/8/10 s）、b1:0（ONLEVEL，128/512 ms、1/2 s） | 目前只做了 b5:4（IRQLEVEL） | 低-中 |
-| 关机行为配置 | 6.13.2.19–22 `REG 22H`–`REG 25H` | 按键关机是关机还是重启、DCDC OVP/UVP 关机、Vsys 关机阈值、PWROK 时序 | 低（风险高，配错会变砖或无法唤醒） |
+| 关机行为配置 | 6.13.2.19–22 `REG 22H`–`REG 25H` | 按键关机是关机还是重启、DCDC OVP/UVP 关机、Vsys 关机阈值、PWROK 时序。**UVP 关机（`REG 23H` b4:0）已建模**为 `dcdc_uvp_shutdown`；OVP（b5）与 `REG 22H`/`24H`/`25H` 仍未做 | 低（风险高，配错会变砖或无法唤醒） |
 | 睡眠 / 唤醒控制 | 6.13.2.23 `REG 26H` | IRQ 低电平唤醒、唤醒时电压选择 | 低（与 ESPHome `deep_sleep` 职责重叠） |
 | 快速开机时序 | 6.13.2.25–28 `REG 28H`–`REG 2BH` | 每路电源的上电顺序 | 不建议暴露（属于硬件设计参数） |
-| TS 引脚控制 / TS 窗口 / JEITA | 6.13.2.46–56 `REG 50H`–`REG 5BH` | JEITA 会改写充电电流/电压；目前只读 `ts_voltage` | 中（作为充电配置项，而非实体） |
+| TS 引脚控制 / TS 窗口 / JEITA | 6.13.2.46–56 `REG 50H`–`REG 5BH` | **引脚模式（`REG 50H` b4）已建模**为 `ts_external_input`设定，ADC 通道 `ts_voltage` 可读；TS 电流档位、温度窗口与 JEITA 曲线仍未做（JEITA 会改写充电电流/电压） | 中（作为充电配置项，而非实体） |
 | DCDC 强制 PWM（CCM） | 6.13.2.68 `REG 80H` b6 | 全转换器强制 CCM，影响轻载纹波与效率 | 中（可作为 `output` 的可选项） |
 | 单路 PWM/PFM、扩频、UVP 消抖 | 6.13.2.69 `REG 81H` b5:2、b7:6、b1:0 | 每路 DCDC 是否常开 PWM、开关频率扩频范围、欠压消抖时间 | 低 |
 | DVM 斜坡速率 | 6.13.2.68 `REG 80H` b5 | 15.625 / 31.25 µs 每档；目前只开关 DVM，不改斜率 | 低-中（可作为 `output` 的 `dvm` 子选项） |
@@ -243,12 +280,16 @@ switch:
 
 ## 6. 后续
 
-1. **AXP192**：仿照本芯片补型号表（电源轨、ADC 含 GPIO0–3 通道、状态位、中断事件
-   ——它有 4 个 IRQ 状态寄存器 `REG 44H`–`47H`、选项/线性表），再复用同一套平台。
-2. **AXP192 GPIO 扩展**：GPIO0–GPIO4 有真正的控制寄存器（`REG 90H`–`97H`）：
-   GPIO0–2 可作 LDO 输出 / NMOS 开漏输出 / 输入（GPIO0 还有独立电压寄存器 `REG 91H`），
-   GPIO0–3 可作 ADC 输入，GPIO3/4 可作开漏输出或输入（`REG 95H`/`96H`）。
-3. **旧 `components/axp192`**（`axp192.cpp` 2279 行，由旧 AXP2101 代码查找替换而来，
-   留有 30 余处 `//was 0xXX` 补丁标记和若干功能性错误，例如 `enableALDO1()` 写的是
-   `REG 12H` b0，在 AXP192 上这是 **DC-DC1（MCU 供电）** 的开关，不是 ALDO1）待整体替换。
+1. ~~**AXP192**：仿照本芯片补型号表~~ —— **已完成**。`components/axp192/` 已按同一套
+   `axp_base` 架构重写：7 条电源轨、15 个 ADC 通道（含 GPIO0–3）、14 个状态位、
+   29 个中断源（`REG 44H`–`47H`，`REG 4DH` 的 IRQ5 未建模）、13 张选项表、
+   4 个线性设定、11 个开关位，以及 shutdown / reset gauge 两个一次性控制。
+   AXP192 没有芯片 ID 寄存器，也没有重启 SoC 的寄存器，因此 `chip_id_reg` 为
+   `AXP_REG_NONE`，且没有 `restart` 按钮。
+2. ~~**AXP192 GPIO 扩展**~~ —— **已完成**。GPIO0–GPIO4 通过 `pin:` 平台暴露
+   （`REG 90H`–`97H`）：开漏输出与输入由功能字段选择，GPIO0–2 另有下拉位；
+   GPIO0 与 LDOIO0 共用引脚，GPIO5 因与 N_RSTO 复位脚共用而未暴露。
+3. ~~**旧 `components/axp192`** 待整体替换~~ —— **已完成**，旧的
+   `axp192.cpp`/`axp192.h`/`axp192_const.h` 与 `sensor`/`output`/`switch` 平台
+   已删除，迁移说明见 `components/axp192/README.md`。
 4. 视需要补第 3 节的充电器/看门狗配置项。
