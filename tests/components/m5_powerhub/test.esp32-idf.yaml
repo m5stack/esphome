@@ -1,0 +1,59 @@
+packages:
+  i2c: !include ../../test_build_components/common/i2c/esp32-idf.yaml
+
+m5_powerhub:
+  i2c_id: i2c_bus
+
+sensor:
+  - platform: m5_powerhub
+    battery_voltage:
+      name: Battery Voltage
+    usb_current:
+      name: USB Current
+
+binary_sensor:
+  - platform: m5_powerhub
+    button:
+      name: PMU Button
+
+text_sensor:
+  - platform: m5_powerhub
+    charge_status:
+      name: Charge Status
+    vin_status:
+      name: Input Status
+
+switch:
+  - platform: m5_powerhub
+    channel: LED
+    name: LED Power
+  - platform: m5_powerhub
+    channel: RS485_CAN_DIRECTION
+    name: Power Direction
+
+select:
+  - platform: m5_powerhub
+    usb_mode:
+      name: USB Mode
+
+number:
+  - platform: m5_powerhub
+    rs485_can_output_voltage:
+      name: Output Voltage
+    rs485_can_current_limit:
+      name: Current Limit
+
+light:
+  - platform: m5_powerhub
+    channel: POWER_RIGHT
+    name: Right LED
+
+time:
+  - platform: m5_powerhub
+    id: powerhub_clock
+    timezone: UTC
+
+esphome:
+  on_boot:
+    - m5_powerhub.read_time: powerhub_clock
+    - m5_powerhub.write_time: powerhub_clock

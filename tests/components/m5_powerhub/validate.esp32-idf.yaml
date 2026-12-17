@@ -1,0 +1,6 @@
+packages:
+  i2c: !include ../../test_build_components/common/i2c/esp32-idf.yaml
+
+m5_powerhub:
+  i2c_id: i2c_bus
+  update_interval: 5s

@@ -1,0 +1,50 @@
+# M5Stack PowerHub
+
+The STM32 uses I²C address 0x50. The hub checks the address register at startup.
+Configure the board's I²C bus separately. The default polling interval is 10 seconds.
+
+```yaml
+m5_powerhub:
+  id: hub
+
+sensor:
+  - platform: m5_powerhub
+    m5_powerhub_id: hub
+    battery_voltage:
+      name: Battery Voltage
+    battery_current:
+      name: Battery Current
+
+switch:
+  - platform: m5_powerhub
+    channel: VAMETER
+    name: Meter Power
+    restore_mode: ALWAYS_ON
+```
+
+## Migration from powerhub
+
+Use m5_powerhub for the hub, platforms and RTC action prefix. Replace powerhub_id
+with m5_powerhub_id. Set update_interval on the hub. A direction switch now
+requires an explicit RS485_CAN_DIRECTION channel. Turning it on selects output
+and can immediately energize the ports. Configure the voltage and limit first.
+
+- Meter channels are battery, can, rs485, usb, grove_red and grove_blue with
+  suffixes _voltage (mV) and _current (signed mA). Enable VAMETER for measurements.
+  The protocol does not define a battery_level conversion.
+- The button binary sensor samples bit 0 every 20 ms. The charge_status text
+  sensor reports Charging or Not charging. vin_status reports input presence.
+- Power switches use LED, USB, GROVE_RED, GROVE_BLUE, RS485_CAN, VAMETER and CHARGE.
+  The usb_mode select offers Default, Host for USB-A and Host for USB-C in register order.
+- The rs485_can_output_voltage number uses 3000–20000 mV in 20 mV steps.
+  rs485_can_current_limit requests 13–3304 mA. The driver rounds down to a
+  hardware step, caps output at 20 W and reads back both settings.
+- RGB channels are USB_C, USB_A, GROVE_BLUE, RS485_CAN, GROVE_RED, CHARGE,
+  POWER_LEFT and POWER_RIGHT. Enable LED power before driving them.
+- The time platform stores UTC. Use m5_powerhub.read_time on boot and
+  m5_powerhub.write_time after network synchronization.
+
+Register references are PowerHub Register Table V2 and STM32 Protocol V1.0.
+The color and brightness illustrations are swapped in the protocol. The
+register table assigns BGR to 0x60–0x7F and brightness to 0x80–0x87.
+The RTC accepts both Sunday masks and uses the table's two-digit year.
