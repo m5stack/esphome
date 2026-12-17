@@ -1,7 +1,7 @@
 import esphome.codegen as cg
 from esphome.components import i2c
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_RESET
+from esphome.const import CONF_AUTO_MODE, CONF_ID, CONF_RESET
 
 DOMAIN = "si12t"
 
@@ -10,8 +10,7 @@ si12t_ns = cg.esphome_ns.namespace("si12t")
 SI12TComponent = si12t_ns.class_("SI12TComponent", cg.Component, i2c.I2CDevice)
 
 CONF_SI12T = "si12t"
-CONF_AUTO_MODE = "auto_mode"
-CONF_FIRST_TOUCH_TIME = "first_touch"
+CONF_FIRST_TOUCH = "first_touch"
 CONF_INTR_LEVEL = "intr_level"
 CONF_RES_TIME = "res_time"
 CONF_SLEEP_MODE = "sleep_mode"
@@ -55,7 +54,7 @@ CONFIG_SCHEMA = (
         {
             cv.GenerateID(): cv.declare_id(SI12TComponent),
             cv.Optional(CONF_AUTO_MODE, default=True): cv.boolean,
-            cv.Optional(CONF_FIRST_TOUCH_TIME, default="FTT_10S"): cv.enum(
+            cv.Optional(CONF_FIRST_TOUCH, default="FTT_10S"): cv.enum(
                 FTT, upper=True, space="_"
             ),
             cv.Optional(CONF_INTR_LEVEL, default="OUTPUT_MEDIUM_HIGH"): cv.enum(
@@ -79,7 +78,7 @@ async def to_code(config):
     await i2c.register_i2c_device(var, config)
 
     cg.add(var.set_auto_mode(config[CONF_AUTO_MODE]))
-    cg.add(var.set_first_touch_time(config[CONF_FIRST_TOUCH_TIME]))
+    cg.add(var.set_first_touch_time(config[CONF_FIRST_TOUCH]))
     cg.add(var.set_intr_level(config[CONF_INTR_LEVEL]))
     cg.add(var.set_res_time(config[CONF_RES_TIME]))
     cg.add(var.set_reset(config[CONF_RESET]))

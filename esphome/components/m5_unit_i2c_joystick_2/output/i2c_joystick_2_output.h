@@ -5,7 +5,7 @@
 #include "esphome/core/helpers.h"
 
 namespace esphome {
-namespace i2c_joystick_2 {
+namespace m5_unit_i2c_joystick_2 {
 
 class JoyStick2FloatOutput : public output::FloatOutput, public Parented<I2CJoystick2Component> {
  public:
@@ -20,5 +20,5 @@ class JoyStick2FloatOutput : public output::FloatOutput, public Parented<I2CJoys
   RGBChannel channel_;
 };
 
-}  // namespace i2c_joystick_2
+}  // namespace m5_unit_i2c_joystick_2
 }  // namespace esphome

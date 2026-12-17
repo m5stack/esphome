@@ -12,7 +12,7 @@ DOMAIN = "m5_unit_i2c_joystick_2"
 CONF_I2C_JOYSTICK_2_ID = "i2c_joystick_2_id"
 
 
-i2c_joystick_2_ns = cg.esphome_ns.namespace("i2c_joystick_2")
+i2c_joystick_2_ns = cg.esphome_ns.namespace("m5_unit_i2c_joystick_2")
 I2CJoystick2Component = i2c_joystick_2_ns.class_(
     "I2CJoystick2Component",
     cg.Component,

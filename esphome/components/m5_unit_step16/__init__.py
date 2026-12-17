@@ -1,5 +1,6 @@
 import esphome.codegen as cg
 from esphome.components import i2c
+from esphome.components.const import CONF_RGB_BLUE, CONF_RGB_GREEN, CONF_RGB_RED
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
@@ -7,7 +8,7 @@ DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@m5stack"]
 DOMAIN = "m5_unit_step16"
 
-unit_step16_ns = cg.esphome_ns.namespace("unit_step16")
+unit_step16_ns = cg.esphome_ns.namespace("m5_unit_step16")
 UnitStep16Component = unit_step16_ns.class_(
     "UnitStep16Component", cg.Component, i2c.I2CDevice
 )
@@ -18,9 +19,6 @@ CONF_LED_BRIGHTNESS = "led_brightness"
 CONF_LED_ENABLED = "led_enabled"
 CONF_RGB_BRIGHTNESS = "rgb_brightness"
 CONF_RGB_ENABLED = "rgb_enabled"
-CONF_RGB_RED = "rgb_red"
-CONF_RGB_GREEN = "rgb_green"
-CONF_RGB_BLUE = "rgb_blue"
 
 CONFIG_SCHEMA = (
     cv.Schema(

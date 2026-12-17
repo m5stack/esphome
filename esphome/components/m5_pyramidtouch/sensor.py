@@ -1,21 +1,21 @@
 import esphome.codegen as cg
 from esphome.components import i2c, sensor
+from esphome.components.const import CONF_SWIPE_EVENT
 import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_UPDATE_INTERVAL
 
 DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@Jasionf"]
 
-CONF_PUBLISH_SWIPE = "publish_swipe_event"
+CONF_PUBLISH_SWIPE_EVENT = "publish_swipe_event"
 CONF_SWIPE_TIMEOUT_MS = "swipe_timeout_ms"
 
 CONF_TOUCH1 = "touch1"
 CONF_TOUCH2 = "touch2"
 CONF_TOUCH3 = "touch3"
 CONF_TOUCH4 = "touch4"
-CONF_SWIPE_EVENT = "swipe_event"
 
-pyramidtouch_ns = cg.esphome_ns.namespace("pyramidtouch")
+pyramidtouch_ns = cg.esphome_ns.namespace("m5_pyramidtouch")
 PyramidTouchComponent = pyramidtouch_ns.class_(
     "PyramidTouchComponent", cg.PollingComponent, i2c.I2CDevice
 )
@@ -25,7 +25,7 @@ CONFIG_SCHEMA = (
         {
             cv.GenerateID(): cv.declare_id(PyramidTouchComponent),
             cv.Optional(CONF_UPDATE_INTERVAL, default="50ms"): cv.update_interval,
-            cv.Optional(CONF_PUBLISH_SWIPE, default=True): cv.boolean,
+            cv.Optional(CONF_PUBLISH_SWIPE_EVENT, default=True): cv.boolean,
             cv.Optional(CONF_SWIPE_TIMEOUT_MS, default=500): cv.int_range(
                 min=50, max=2000
             ),
@@ -61,7 +61,7 @@ async def to_code(config):
     await i2c.register_i2c_device(var, config)
     await cg.register_component(var, config)
 
-    cg.add(var.set_publish_swipe_event(config[CONF_PUBLISH_SWIPE]))
+    cg.add(var.set_publish_swipe_event(config[CONF_PUBLISH_SWIPE_EVENT]))
     cg.add(var.set_swipe_timeout_ms(config[CONF_SWIPE_TIMEOUT_MS]))
     cg.add(var.set_update_interval(config[CONF_UPDATE_INTERVAL]))
 

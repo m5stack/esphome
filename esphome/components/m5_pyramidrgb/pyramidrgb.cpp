@@ -1,7 +1,7 @@
 #include "pyramidrgb.h"
 
 namespace esphome {
-namespace pyramidrgb {
+namespace m5_pyramidrgb {
 
 ESPHOME_LOG_TAG(TAG, "pyramidrgb");
 void PyramidRGBComponent::setup() {
@@ -31,8 +31,10 @@ void PyramidRGBComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "strip=%u brightness=%u initial_white=%u", initial_strip_, initial_brightness_,
                 initial_white_level_);
   ESP_LOGCONFIG(TAG, "log_dimming=%s gamma=%.2f high_pwm_freq=%s power_save=%s internal_clk=%s",
-                logarithmic_dimming_ ? "true" : "false", gamma_, high_pwm_freq_ ? "true" : "false",
-                power_save_mode_ ? "true" : "false", use_internal_clk_ ? "true" : "false");
+                logarithmic_dimming_ ? LOG_STR_LITERAL("true") : LOG_STR_LITERAL("false"), gamma_,
+                high_pwm_freq_ ? LOG_STR_LITERAL("true") : LOG_STR_LITERAL("false"),
+                power_save_mode_ ? LOG_STR_LITERAL("true") : LOG_STR_LITERAL("false"),
+                use_internal_clk_ ? LOG_STR_LITERAL("true") : LOG_STR_LITERAL("false"));
   ESP_LOGCONFIG(TAG, "ref_current=%.2f R=%.2f G=%.2f B=%.2f scales R=%.2f G=%.2f B=%.2f", ref_current_, red_current_,
                 green_current_, blue_current_, red_scale_, green_scale_, blue_scale_);
 }
@@ -46,7 +48,7 @@ bool PyramidRGBComponent::set_strip_brightness(uint8_t strip, uint8_t brightness
   uint8_t b = (uint8_t) ((brightness * 255) / 100);
   bool ok = this->write_byte(reg, b);
   ESP_LOGD(TAG, "Set brightness: strip=%u reg=0x%02X b=%u (%%=%u) -> %s", strip, reg, b, brightness,
-           ok ? "OK" : "FAIL");
+           ok ? LOG_STR_LITERAL("OK") : LOG_STR_LITERAL("FAIL"));
   return ok;
 }
 
@@ -95,7 +97,7 @@ bool PyramidRGBComponent::set_channel_color(uint8_t channel, uint8_t r, uint8_t 
     uint8_t led_bytes[4] = {b, g, r, 0x00};
     bool ok = write_color_block_(reg, led_bytes, sizeof(led_bytes));
     ESP_LOGD(TAG, "Set color LED: ch=%u led=%u reg=0x%02X RGB=(%u,%u,%u) -> %s", channel, i, reg, r, g, b,
-             ok ? "OK" : "FAIL");
+             ok ? LOG_STR_LITERAL("OK") : LOG_STR_LITERAL("FAIL"));
     all_ok = all_ok && ok;
   }
   return all_ok;
@@ -157,5 +159,5 @@ uint8_t PyramidRGBComponent::map_level(RGBColorChannel color, float level) const
   return (uint8_t) (x * 255.0f + 0.5f);
 }
 
-}  // namespace pyramidrgb
+}  // namespace m5_pyramidrgb
 }  // namespace esphome

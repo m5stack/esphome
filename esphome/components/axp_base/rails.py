@@ -15,9 +15,10 @@ from esphome.const import CONF_ID, CONF_NAME, CONF_PLATFORM
 import esphome.final_validate as fv
 from esphome.types import ConfigType
 
+from . import CONF_AXP_ID
+
 CONF_RAIL = "rail"
 CONF_RAILS = "rails"
-CONF_AXP_ID = "axp_id"
 
 #: Domain whose platform entries declare several rails under one `rails:` key.
 REGULATOR_DOMAIN = "regulator"

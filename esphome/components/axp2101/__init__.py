@@ -1,7 +1,13 @@
 from esphome import automation
 from esphome.automation import maybe_simple_id
 import esphome.codegen as cg
-from esphome.components.axp_base import AxpComponent, axp_component_schema, register_axp
+from esphome.components.axp_base import (
+    CONF_RESET_GAUGE,
+    CONF_SHUTDOWN,
+    AxpComponent,
+    axp_component_schema,
+    register_axp,
+)
 from esphome.components.axp_base.rails import final_validate_rail_claims
 import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_RESTART
@@ -13,9 +19,6 @@ DOMAIN = "axp2101"
 
 axp2101_ns = cg.esphome_ns.namespace("axp2101")
 AXP2101 = axp2101_ns.class_("AXP2101", AxpComponent)
-
-CONF_SHUTDOWN = "shutdown"
-CONF_RESET_GAUGE = "reset_gauge"
 
 #: One-shot operations the chip performs on command, mapped to the hub method
 #: each one calls. The keys are also the button keys and the action names, so

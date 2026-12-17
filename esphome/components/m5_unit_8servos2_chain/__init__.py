@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from esphome import automation
 import esphome.codegen as cg
 from esphome.components import m5_chain_base, uart
+from esphome.components.const import CONF_DUTY, CONF_PULL
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ANGLE,
@@ -26,10 +27,8 @@ DOMAIN = "m5_unit_8servos2_chain"
 MULTI_CONF = True
 
 CONF_ANGLES = "angles"
-CONF_DUTY = "duty"
 CONF_DUTIES = "duties"
 CONF_LEVELS = "levels"
-CONF_PULL = "pull"
 CONF_M5_UNIT_8SERVOS2_CHAIN_ID = "m5_unit_8servos2_chain_id"
 
 SERVOS2_CHANNEL_COUNT = 8

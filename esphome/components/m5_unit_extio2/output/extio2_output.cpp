@@ -2,7 +2,7 @@
 #include "esphome/core/hal.h"
 #include <cstdint>
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 ESPHOME_LOG_TAG(TAG, "extio2.output");
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
@@ -41,4 +41,4 @@ void EXTIO2FloatOutput::dump_config() {
   LOG_FLOAT_OUTPUT(this);
 }
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

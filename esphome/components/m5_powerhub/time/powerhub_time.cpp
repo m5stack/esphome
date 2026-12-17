@@ -1,7 +1,7 @@
 #include "powerhub_time.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 ESPHOME_LOG_TAG(TAG, "powerhub.time");
 
@@ -122,5 +122,5 @@ void PowerHubTime::write_time() {
   this->parent_->set_rtc_time(time);
 }
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

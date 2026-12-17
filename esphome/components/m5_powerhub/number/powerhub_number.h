@@ -4,7 +4,7 @@
 #include "../powerhub.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 class RS485CANOutputVoltageNumber : public number::Number, public Component, public Parented<PowerHub> {
  public:
@@ -30,5 +30,5 @@ class RS485CANOutputCurrentNumber : public number::Number, public Component, pub
   }
 };
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

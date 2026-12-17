@@ -2,7 +2,7 @@
 
 #include "esphome/core/log.h"
 
-namespace esphome::unit_step16 {
+namespace esphome::m5_unit_step16 {
 
 ESPHOME_LOG_TAG(TAG, "unit_step16.output");
 
@@ -64,4 +64,4 @@ void UnitStep16Output::write_state(float state) {
   }
 }
 
-}  // namespace esphome::unit_step16
+}  // namespace esphome::m5_unit_step16

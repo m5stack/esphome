@@ -10,7 +10,7 @@
 #include <vector>
 
 namespace esphome {
-namespace espnow {
+namespace m5_switchc6 {
 
 class ESPNowTransport : public packet_transport::PacketTransport,
                         public Parented<ESPNowComponent>,
@@ -37,7 +37,7 @@ class ESPNowTransport : public packet_transport::PacketTransport,
   std::vector<uint8_t> packet_buffer_;
 };
 
-}  // namespace espnow
+}  // namespace m5_switchc6
 }  // namespace esphome
 
 #endif  // USE_ESP32

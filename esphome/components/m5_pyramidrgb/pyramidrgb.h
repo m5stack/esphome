@@ -5,7 +5,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace pyramidrgb {
+namespace m5_pyramidrgb {
 
 enum RGBColorChannel {
   COLOR_R = 0,
@@ -83,5 +83,5 @@ class PyramidRGBComponent : public i2c::I2CDevice, public Component {
   float red_scale_{1.0f}, green_scale_{1.0f}, blue_scale_{1.0f}, white_scale_{1.0f};
 };
 
-}  // namespace pyramidrgb
+}  // namespace m5_pyramidrgb
 }  // namespace esphome

@@ -1,22 +1,19 @@
 import esphome.codegen as cg
 from esphome.components import i2c
+from esphome.components.const import CONF_RGB_BLUE, CONF_RGB_GREEN, CONF_RGB_RED
 import esphome.config_validation as cv
-from esphome.const import CONF_ID
+from esphome.const import CONF_DIRECTION, CONF_ID
 
 DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@m5stack"]
 DOMAIN = "m5_unit_scroll"
 
-unit_scroll_ns = cg.esphome_ns.namespace("unit_scroll")
+unit_scroll_ns = cg.esphome_ns.namespace("m5_unit_scroll")
 UnitScrollComponent = unit_scroll_ns.class_(
     "UnitScrollComponent", cg.Component, i2c.I2CDevice
 )
 
 CONF_UNIT_SCROLL_ID = "unit_scroll_id"
-CONF_DIRECTION = "direction"
-CONF_RGB_RED = "rgb_red"
-CONF_RGB_GREEN = "rgb_green"
-CONF_RGB_BLUE = "rgb_blue"
 
 CONFIG_SCHEMA = (
     cv.Schema(

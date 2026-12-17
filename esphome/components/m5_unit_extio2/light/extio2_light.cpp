@@ -4,7 +4,7 @@
 #include "esphome/core/progmem.h"
 #include "../extio2.h"
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 ESPHOME_LOG_TAG(TAG, "extio2.light");
 
@@ -131,4 +131,4 @@ void EXTIO2AddressableLight::write_state(light::LightState *state) {
 
 void EXTIO2AddressableLight::clear_effect_data() { this->internal_accessor_.clear_effect_data(this->num_leds_); }
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

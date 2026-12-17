@@ -3,7 +3,7 @@
 > ⚠️ **Work In Progress**
 >
 > This component is under active development. Only basic functionality is currently implemented. Configuration options, APIs, and behaviors are subject to change without notice.
-> Any better implementation designs of UART components are welcome! 
+> Any better implementation designs of UART components are welcome!
 
 The `scs9009` component implements the [FTServo](../ftservo/README.md) platform for Feetech SCS9009 serial bus servos. It communicates over a half-duplex UART bus using the SCS protocol and exposes each physical servo as an individually addressable `FTServo` instance.
 

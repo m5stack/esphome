@@ -5,7 +5,7 @@
 #include "esphome/components/i2c/i2c.h"
 
 namespace esphome {
-namespace unit_step16 {
+namespace m5_unit_step16 {
 
 // Register addresses
 static const uint8_t STEP16_VALUE_REG = 0x00;
@@ -90,5 +90,5 @@ class UnitStep16Sensor : public sensor::Sensor, public PollingComponent {
   UnitStep16Component *parent_;
 };
 
-}  // namespace unit_step16
+}  // namespace m5_unit_step16
 }  // namespace esphome

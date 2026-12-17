@@ -1,5 +1,13 @@
 import esphome.codegen as cg
 from esphome.components import i2c
+from esphome.components.const import (
+    CONF_BLUE_CURRENT,
+    CONF_GREEN_CURRENT,
+    CONF_HIGH_PWM_FREQ,
+    CONF_RED_CURRENT,
+    CONF_USE_INTERNAL_CLK,
+    CONF_WHITE_CURRENT,
+)
 import esphome.config_validation as cv
 from esphome.const import CONF_POWER_SAVE_MODE
 from esphome.types import ConfigType
@@ -10,12 +18,6 @@ DOMAIN = "lp5562"
 MULTI_CONF = True
 
 CONF_LOGARITHMIC_DIMMING = "logarithmic_dimming"
-CONF_USE_INTERNAL_CLK = "use_internal_clk"
-CONF_HIGH_PWM_FREQ = "high_pwm_freq"
-CONF_RED_CURRENT = "red_current"
-CONF_GREEN_CURRENT = "green_current"
-CONF_BLUE_CURRENT = "blue_current"
-CONF_WHITE_CURRENT = "white_current"
 
 lp5562_ns = cg.esphome_ns.namespace("lp5562")
 LP5562Output = lp5562_ns.class_("LP5562Output", cg.Component, i2c.I2CDevice)

@@ -1,5 +1,6 @@
 import esphome.codegen as cg
 from esphome.components import sensor
+from esphome.components.const import CONF_AXIS
 import esphome.config_validation as cv
 from esphome.const import CONF_TYPE
 from esphome.types import ConfigType
@@ -8,7 +9,6 @@ from .. import CONF_M5_CHAIN_JOYSTICK_ID, M5ChainJoystick, m5_chain_joystick_ns
 
 DEPENDENCIES = ["m5_chain_joystick"]
 
-CONF_AXIS = "axis"
 CONF_RANGE_INDEX = "range_index"
 
 M5ChainJoystickSensor = m5_chain_joystick_ns.class_(

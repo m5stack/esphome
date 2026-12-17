@@ -4,7 +4,7 @@
 #include "../module4relay.h"
 
 namespace esphome {
-namespace module4relay {
+namespace m5_module_4relay {
 
 template<uint8_t RelayIndex>
 class Module4RelaySwitch : public switch_::Switch, public Component, public Parented<Module4Relay> {
@@ -24,5 +24,5 @@ using Module4RelaySwitch2 = Module4RelaySwitch<1>;
 using Module4RelaySwitch3 = Module4RelaySwitch<2>;
 using Module4RelaySwitch4 = Module4RelaySwitch<3>;
 
-}  // namespace module4relay
+}  // namespace m5_module_4relay
 }  // namespace esphome

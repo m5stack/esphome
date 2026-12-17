@@ -6,7 +6,7 @@
 #include "esphome/core/component.h"
 
 namespace esphome {
-namespace m5unit_encoder {
+namespace m5_unit_encoder {
 
 static const uint8_t ENCODER_ADDR = 0x40;
 static const uint8_t MODE_REG = 0x00;
@@ -42,5 +42,5 @@ class M5UnitEncoder : public sensor::Sensor, public PollingComponent, public i2c
   uint8_t led_color_[2][3] = {{0}};
 };
 
-}  // namespace m5unit_encoder
+}  // namespace m5_unit_encoder
 }  // namespace esphome

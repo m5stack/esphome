@@ -1,7 +1,15 @@
 import esphome.codegen as cg
 from esphome.components import i2c
+from esphome.components.const import (
+    CONF_BLUE_CURRENT,
+    CONF_GREEN_CURRENT,
+    CONF_HIGH_PWM_FREQ,
+    CONF_RED_CURRENT,
+    CONF_USE_INTERNAL_CLK,
+    CONF_WHITE_CURRENT,
+)
 import esphome.config_validation as cv
-from esphome.const import CONF_ID
+from esphome.const import CONF_BRIGHTNESS, CONF_ID, CONF_POWER_SAVE_MODE
 
 DEPENDENCIES = ["i2c"]
 MULTI_CONF = True
@@ -10,20 +18,12 @@ DOMAIN = "m5_pyramidrgb"
 
 CONF_PYRAMIDRGB_ID = "pyramidrgb_id"
 CONF_STRIP = "strip"
-CONF_BRIGHTNESS = "brightness"
 CONF_INITIAL_WHITE = "initial_white"
 CONF_LOGARITHMIC_DIMMING = "logarithmic_dimming"
 CONF_GAMMA = "gamma"
-CONF_USE_INTERNAL_CLK = "use_internal_clk"
-CONF_POWER_SAVE_MODE = "power_save_mode"
-CONF_HIGH_PWM_FREQ = "high_pwm_freq"
-CONF_RED_CURRENT = "red_current"
-CONF_GREEN_CURRENT = "green_current"
-CONF_BLUE_CURRENT = "blue_current"
-CONF_WHITE_CURRENT = "white_current"
 CONF_REF_CURRENT = "ref_current"
 
-pyramidrgb_ns = cg.esphome_ns.namespace("pyramidrgb")
+pyramidrgb_ns = cg.esphome_ns.namespace("m5_pyramidrgb")
 PyramidRGBComponent = pyramidrgb_ns.class_(
     "PyramidRGBComponent", cg.Component, i2c.I2CDevice
 )

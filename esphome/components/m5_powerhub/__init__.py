@@ -7,15 +7,15 @@ DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@m5stack"]
 DOMAIN = "m5_powerhub"
 
-CONF_POWER_HUB_ID = "powerhub_id"
+CONF_POWERHUB_ID = "powerhub_id"
 
-powerhub_ns = cg.esphome_ns.namespace("powerhub")
+powerhub_ns = cg.esphome_ns.namespace("m5_powerhub")
 PowerHub = powerhub_ns.class_("PowerHub", cg.PollingComponent, i2c.I2CDevice)
 
 
 BASE_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_POWER_HUB_ID): cv.use_id(PowerHub),
+        cv.GenerateID(CONF_POWERHUB_ID): cv.use_id(PowerHub),
     }
 )
 

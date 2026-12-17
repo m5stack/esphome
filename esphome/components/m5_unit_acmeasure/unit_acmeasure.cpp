@@ -3,7 +3,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace unit_acmeasure {
+namespace m5_unit_acmeasure {
 
 ESPHOME_LOG_TAG(TAG, "unit_acmeasure");
 void UnitACMeasureComponent::setup() {
@@ -127,5 +127,5 @@ bool UnitACMeasureComponent::read_u32_(uint8_t reg, uint32_t *value) {
   return true;
 }
 
-}  // namespace unit_acmeasure
+}  // namespace m5_unit_acmeasure
 }  // namespace esphome

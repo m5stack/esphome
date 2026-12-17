@@ -3,7 +3,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace i2c_joystick_2 {
+namespace m5_unit_i2c_joystick_2 {
 
 ESPHOME_LOG_TAG(TAG, "i2c_joystick_2");
 static const uint8_t JOYSTICK2_ADC_VALUE_12BITS_REG = 0x00;
@@ -176,7 +176,7 @@ void I2CJoystick2Sensor::dump_config() {
   ESP_LOGCONFIG(TAG,
                 "  Axis: %s\n"
                 "  Mode: %u",
-                this->axis_ == AXIS_X ? "X" : "Y", this->mode_);
+                this->axis_ == AXIS_X ? LOG_STR_LITERAL("X") : LOG_STR_LITERAL("Y"), this->mode_);
 }
 
 void I2CJoystick2BinarySensor::update() {
@@ -196,5 +196,5 @@ void I2CJoystick2BinarySensor::update() {
 
 void I2CJoystick2BinarySensor::dump_config() { LOG_BINARY_SENSOR("", "Joystick2 Button", this); }
 
-}  // namespace i2c_joystick_2
+}  // namespace m5_unit_i2c_joystick_2
 }  // namespace esphome

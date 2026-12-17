@@ -68,7 +68,8 @@ void AW87559Component::on_shutdown() {
 
 bool AW87559Component::set_pa_enabled(bool enabled) {
   if (this->is_failed()) {
-    ESP_LOGE(TAG, "Cannot %s the PA, the amplifier failed to set up", enabled ? "enable" : "disable");
+    ESP_LOGE(TAG, "Cannot %s the PA, the amplifier failed to set up",
+             enabled ? LOG_STR_LITERAL("enable") : LOG_STR_LITERAL("disable"));
     return false;
   }
 
@@ -81,14 +82,14 @@ bool AW87559Component::set_pa_enabled(bool enabled) {
   }
 
   if (!this->write_byte(AW87559_REG_SYSCTRL, value)) {
-    ESP_LOGE(TAG, "Unable to %s the PA", enabled ? "enable" : "disable");
+    ESP_LOGE(TAG, "Unable to %s the PA", enabled ? LOG_STR_LITERAL("enable") : LOG_STR_LITERAL("disable"));
     return false;
   }
   this->sysctrl_ = value;
 
   if (this->pa_enabled_ != enabled) {
     this->pa_enabled_ = enabled;
-    ESP_LOGD(TAG, "PA %s", enabled ? "enabled" : "disabled");
+    ESP_LOGD(TAG, "PA %s", enabled ? LOG_STR_LITERAL("enabled") : LOG_STR_LITERAL("disabled"));
     this->pa_state_callback_.call(this->pa_enabled_);
   }
   return true;

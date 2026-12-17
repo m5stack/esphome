@@ -3,6 +3,8 @@ from esphome.components import binary_sensor, i2c, sensor
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ID,
+    CONF_MOTION,
+    CONF_TEMPERATURE,
     DEVICE_CLASS_TEMPERATURE,
     STATE_CLASS_MEASUREMENT,
     UNIT_CELSIUS,
@@ -14,8 +16,6 @@ DEPENDENCIES = ["i2c"]
 AUTO_LOAD = ["binary_sensor"]
 
 CONF_PRESENCE = "presence"
-CONF_MOTION = "motion"
-CONF_TEMPERATURE = "temperature"
 CONF_PRES_FLAG = "pres_flag"
 CONF_MOT_FLAG = "mot_flag"
 CONF_PRESENCE_THRESHOLD = "presence_threshold"

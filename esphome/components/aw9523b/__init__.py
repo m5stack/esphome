@@ -12,7 +12,6 @@ from esphome.const import (
     CONF_OUTPUT,
     CONF_RESET,
 )
-from esphome.core import TimePeriodMilliseconds as TimePeriodMilliseconds
 
 AUTO_LOAD = ["gpio_expander"]
 CODEOWNERS = ["@m5stack"]

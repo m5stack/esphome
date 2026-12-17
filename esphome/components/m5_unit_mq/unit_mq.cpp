@@ -2,7 +2,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace unit_mq {
+namespace m5_unit_mq {
 
 ESPHOME_LOG_TAG(TAG, "unit_mq.sensor");
 
@@ -227,6 +227,6 @@ void UnitMQSensor::dump_config() {
                 this->low_level_time_);
 }
 
-}  // namespace unit_mq
+}  // namespace m5_unit_mq
 
 }  // namespace esphome

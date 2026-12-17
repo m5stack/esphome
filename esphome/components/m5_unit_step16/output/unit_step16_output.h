@@ -4,7 +4,7 @@
 #include "../unit_step16_sensor.h"
 
 namespace esphome {
-namespace unit_step16 {
+namespace m5_unit_step16 {
 
 // Output channel enumeration
 enum OutputChannel {
@@ -27,5 +27,5 @@ class UnitStep16Output final : public output::FloatOutput, public Component {
   OutputChannel channel_{LED_BRIGHTNESS};
 };
 
-}  // namespace unit_step16
+}  // namespace m5_unit_step16
 }  // namespace esphome

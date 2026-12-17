@@ -4,7 +4,7 @@
 #include "../powerhub.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 class USBModeSelect : public select::Select, public Parented<PowerHub> {
  public:
@@ -16,5 +16,5 @@ class USBModeSelect : public select::Select, public Parented<PowerHub> {
     }
   }
 };
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

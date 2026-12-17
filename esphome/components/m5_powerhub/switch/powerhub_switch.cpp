@@ -4,7 +4,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 ESPHOME_LOG_TAG(TAG, "powerhub.switch");
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
@@ -28,7 +28,7 @@ void PowerSwitch::setup() {
 void PowerSwitch::dump_config() {
   ESP_LOGCONFIG(TAG,
                 "Channel %s\n"
-                "State %s",
+                " State %s",
                 LOG_STR_ARG(power_channel_to_str(this->channel_)), ONOFF(this->state));
   LOG_SWITCH("  ", "Power Switch", this);
 }
@@ -81,5 +81,5 @@ void RS485CANDirSwitch::write_state(bool state) {
   this->publish_state(state);
 }
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

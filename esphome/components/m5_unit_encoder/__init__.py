@@ -9,7 +9,7 @@ DOMAIN = "m5_unit_encoder"
 
 CONF_M5UNIT_ENCODER_ID = "m5unit_encoder_id"
 
-m5unit_encoder_ns = cg.esphome_ns.namespace("m5unit_encoder")
+m5unit_encoder_ns = cg.esphome_ns.namespace("m5_unit_encoder")
 M5UnitEncoder = m5unit_encoder_ns.class_(
     "M5UnitEncoder", sensor.Sensor, cg.PollingComponent, i2c.I2CDevice
 )

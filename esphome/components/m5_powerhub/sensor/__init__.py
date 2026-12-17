@@ -1,8 +1,10 @@
 import esphome.codegen as cg
 from esphome.components import sensor
+from esphome.components.const import CONF_USB_VOLTAGE
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_BATTERY_LEVEL,
+    CONF_BATTERY_VOLTAGE,
     CONF_ID as CONF_ID,
     DEVICE_CLASS_BATTERY,
     DEVICE_CLASS_POWER,
@@ -14,12 +16,11 @@ from esphome.const import (
     UNIT_PERCENT,
 )
 
-from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns as powerhub_ns
+from .. import BASE_SCHEMA, CONF_POWERHUB_ID, powerhub_ns as powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_powerhub"]
 
-CONF_BATTERY_VOLTAGE = "battery_voltage"
 CONF_BATTERY_CURRENT = "battery_current"
 
 CONF_GROVE_RED_VOLTAGE = "grove_red_voltage"
@@ -34,7 +35,6 @@ CONF_CAN_CURRENT = "can_current"
 CONF_RS485_VOLTAGE = "rs485_voltage"
 CONF_RS485_CURRENT = "rs485_current"
 
-CONF_USB_VOLTAGE = "usb_voltage"
 CONF_USB_CURRENT = "usb_current"
 
 ICON_CURRENT_DC = "mdi:current-dc"
@@ -128,7 +128,7 @@ CONFIG_SCHEMA = (
 
 
 async def to_code(config):
-    powerhub = await cg.get_variable(config[CONF_POWER_HUB_ID])
+    powerhub = await cg.get_variable(config[CONF_POWERHUB_ID])
 
     if CONF_BATTERY_LEVEL in config:
         sens = await sensor.new_sensor(config[CONF_BATTERY_LEVEL])

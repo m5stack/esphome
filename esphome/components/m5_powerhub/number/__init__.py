@@ -9,7 +9,7 @@ from esphome.const import (
     UNIT_MILLIVOLT,
 )
 
-from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns
+from .. import BASE_SCHEMA, CONF_POWERHUB_ID, powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_powerhub"]
@@ -50,7 +50,7 @@ CONFIG_SCHEMA = cv.Schema(
 
 async def to_code(config):
 
-    powerhub = await cg.get_variable(config[CONF_POWER_HUB_ID])
+    powerhub = await cg.get_variable(config[CONF_POWERHUB_ID])
 
     if rs485_can_output_voltage_conf := config.get(CONF_RS485_CAN_OUTPUT_VOLTAGE):
         var = await number.new_number(

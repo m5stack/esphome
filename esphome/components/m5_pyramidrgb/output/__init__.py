@@ -1,7 +1,7 @@
 import esphome.codegen as cg
 from esphome.components import output
 import esphome.config_validation as cv
-from esphome.const import CONF_CHANNEL, CONF_ID
+from esphome.const import CONF_CHANNEL, CONF_COLOR, CONF_ID
 
 from .. import BASE_SCHEMA, CONF_PYRAMIDRGB_ID, pyramidrgb_ns
 
@@ -16,8 +16,6 @@ COLOR_MAP = {
     "green": RGBColorChannel.COLOR_G,
     "blue": RGBColorChannel.COLOR_B,
 }
-
-CONF_COLOR = "color"
 
 CONFIG_SCHEMA = output.FLOAT_OUTPUT_SCHEMA.extend(
     {

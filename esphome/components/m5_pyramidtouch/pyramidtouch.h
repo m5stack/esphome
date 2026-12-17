@@ -7,7 +7,7 @@
 #include "esphome/core/hal.h"
 
 namespace esphome {
-namespace pyramidtouch {
+namespace m5_pyramidtouch {
 
 // STM32 Touch status registers (same as BSP header)
 static const uint8_t TOUCH1_STATUS_REG_ADDR = 0x00;
@@ -55,5 +55,5 @@ class PyramidTouchComponent : public i2c::I2CDevice, public PollingComponent {
   uint32_t swipe_timeout_ms_{500};
 };
 
-}  // namespace pyramidtouch
+}  // namespace m5_pyramidtouch
 }  // namespace esphome

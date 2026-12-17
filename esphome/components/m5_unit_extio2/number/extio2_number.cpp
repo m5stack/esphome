@@ -2,7 +2,7 @@
 #include "esphome/components/number/number.h"
 #include "esphome/core/progmem.h"
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 ESPHOME_LOG_TAG(TAG, "extio2.number");
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
@@ -60,4 +60,4 @@ void EXTIO2PulseNumber::control(float value) {
   this->parent_->set_servo_pulse(static_cast<uint8_t>(this->channel_), us);
 }
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

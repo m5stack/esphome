@@ -66,7 +66,7 @@ void SCS9009Servo::move(int position, uint16_t time, uint16_t speed) {
   }
 
   this->parent_->write_pos(this->addr_, position, time, speed);
-  delay(200);
+  delay(200);  // NOLINT: servo needs time to process the move command
 }
 
 }  // namespace esphome::scs9009

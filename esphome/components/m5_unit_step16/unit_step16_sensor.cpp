@@ -5,7 +5,7 @@
 #include "esphome/core/hal.h"
 
 namespace esphome {
-namespace unit_step16 {
+namespace m5_unit_step16 {
 
 ESPHOME_LOG_TAG(TAG, "unit_step16");
 
@@ -171,7 +171,7 @@ bool UnitStep16Component::get_rgb(uint8_t *r, uint8_t *g, uint8_t *b) {
 
 bool UnitStep16Component::save_to_flash(uint8_t save) {
   bool result = this->write_register_(STEP16_SAVE_FLASH_REG, &save, 1);
-  delay(50);  // Wait for the save operation to complete
+  delay(50);  // NOLINT: wait for the flash save to complete
   return result;
 }
 
@@ -198,5 +198,5 @@ void UnitStep16Sensor::dump_config() {
   ESP_LOGCONFIG(TAG, "  Update Interval: %" PRIu32 " ms", this->get_update_interval());
 }
 
-}  // namespace unit_step16
+}  // namespace m5_unit_step16
 }  // namespace esphome

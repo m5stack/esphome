@@ -1,6 +1,7 @@
 from esphome import automation
 import esphome.codegen as cg
 from esphome.components import m5_chain_base, uart
+from esphome.components.const import CONF_DUTY
 import esphome.config_validation as cv
 from esphome.const import CONF_FREQUENCY, CONF_ID, CONF_MODE, CONF_STATUS, CONF_TIME
 from esphome.types import ConfigType
@@ -13,7 +14,6 @@ MULTI_CONF = True
 
 CONF_M5_CHAIN_BUZZER_ID = "m5_chain_buzzer_id"
 
-CONF_DUTY = "duty"
 CONF_NOTE = "note"
 
 m5_chain_buzzer_ns = cg.esphome_ns.namespace("m5_chain_buzzer")

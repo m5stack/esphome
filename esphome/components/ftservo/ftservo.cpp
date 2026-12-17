@@ -8,7 +8,7 @@ namespace esphome::ftservo {
 ESPHOME_LOG_TAG(TAG, "ftservo");
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
 
-PROGMEM_STRING_TABLE(FTServoErrString, "FT_OK", "FT_ERR_NO_REPLY", "FT_ERR_CRC_CMP", "FT_ERR_SLAVE_ID",
+PROGMEM_STRING_TABLE(FTServoErrString, "FT_OK", "FT_ERR_NO_REPLY", "FT_ERR_CRC_CMP", "FT_ERR_TARGET_ID",
                      "FT_ERR_BUFF_LEN");
 
 static const LogString *get_err_string(FTServoErr err) {

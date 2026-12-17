@@ -7,7 +7,7 @@
 #include "esphome/core/automation.h"
 #include "esphome/core/base_automation.h"
 
-namespace esphome::espnow {
+namespace esphome::m5_switchc6 {
 
 template<typename... Ts> class SendAction : public Action<Ts...>, public Parented<ESPNowComponent> {
   TEMPLATABLE_VALUE(peer_address_t, address);
@@ -169,6 +169,6 @@ class OnBroadcastedTrigger : public Trigger<const ESPNowRecvInfo &, const uint8_
   const uint8_t *address_[ESP_NOW_ETH_ALEN];
 };
 
-}  // namespace esphome::espnow
+}  // namespace esphome::m5_switchc6
 
 #endif  // USE_ESP32

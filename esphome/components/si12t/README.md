@@ -34,7 +34,7 @@ si12t:
   - `OUTPUT_ALL`: Output all touch levels (low, medium, high)
   - `OUTPUT_MEDIUM_HIGH_ALT`: Alternative medium and high output mode
   - `OUTPUT_HIGH`: Output only high touch level
-- **res_time** (*Optional*, enum): Response time in cycles. Defaults to `RES_CYCLE_5`. 
+- **res_time** (*Optional*, enum): Response time in cycles. Defaults to `RES_CYCLE_5`.
   - `RES_CYCLE_2` to `RES_CYCLE_9`: Response cycles from 2 to 9
 - **reset** (*Optional*, boolean): Perform software reset on initialization. Defaults to `true`.
 - **sleep_mode** (*Optional*, boolean): Enable sleep mode for power saving. Defaults to `true`.
@@ -108,7 +108,7 @@ text_sensor:
     extend_threshold: true
     update_interval: 50ms
     name: "Touch Channel 1"
-  
+
   - platform: si12t
     id: touch_channel_2
     si12t: si12t_hub
@@ -117,7 +117,7 @@ text_sensor:
     extend_threshold: true
     update_interval: 50ms
     name: "Touch Channel 2"
-  
+
   - platform: si12t
     id: touch_channel_3
     si12t: si12t_hub

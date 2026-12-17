@@ -14,7 +14,7 @@
 #include <esp_idf_version.h>
 #include <esp_now.h>
 
-namespace esphome::espnow {
+namespace esphome::m5_switchc6 {
 
 static const uint8_t ESPNOW_BROADCAST_ADDR[ESP_NOW_ETH_ALEN] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 static const uint8_t ESPNOW_MULTICAST_ADDR[ESP_NOW_ETH_ALEN] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFE};
@@ -161,6 +161,6 @@ class ESPNowSendPacket {
   }
 };
 
-}  // namespace esphome::espnow
+}  // namespace esphome::m5_switchc6
 
 #endif  // USE_ESP32

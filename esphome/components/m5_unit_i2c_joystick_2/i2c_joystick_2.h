@@ -6,7 +6,7 @@
 #include "esphome/core/component.h"
 
 namespace esphome {
-namespace i2c_joystick_2 {
+namespace m5_unit_i2c_joystick_2 {
 
 enum Axis : uint8_t {
   AXIS_X = 0,
@@ -68,5 +68,5 @@ class I2CJoystick2BinarySensor : public binary_sensor::BinarySensor, public Poll
   I2CJoystick2Component *parent_{nullptr};
 };
 
-}  // namespace i2c_joystick_2
+}  // namespace m5_unit_i2c_joystick_2
 }  // namespace esphome

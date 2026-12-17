@@ -214,7 +214,8 @@ void Si5351Component::set_clock_enabled(uint8_t index, bool enabled) {
     return;
   }
   if (!this->write_byte(SI5351_REG_OUTPUT_ENABLE, value)) {
-    ESP_LOGE(TAG, "CLK%u: failed to %s the output", index, enabled ? "enable" : "disable");
+    ESP_LOGE(TAG, "CLK%u: failed to %s the output", index,
+             enabled ? LOG_STR_LITERAL("enable") : LOG_STR_LITERAL("disable"));
     return;
   }
   this->output_mask_ = value;
@@ -237,15 +238,18 @@ void Si5351Component::dump_config() {
     ESP_LOGE(TAG, "  Communication failed");
     return;
   }
-  ESP_LOGCONFIG(TAG, "  OEB pin: %s", this->oeb_pin_ != nullptr ? "configured" : "not used");
-  ESP_LOGCONFIG(TAG, "  SSEN pin: %s", this->ssen_pin_ != nullptr ? "configured" : "not used");
+  ESP_LOGCONFIG(TAG, "  OEB pin: %s",
+                this->oeb_pin_ != nullptr ? LOG_STR_LITERAL("configured") : LOG_STR_LITERAL("not used"));
+  ESP_LOGCONFIG(TAG, "  SSEN pin: %s",
+                this->ssen_pin_ != nullptr ? LOG_STR_LITERAL("configured") : LOG_STR_LITERAL("not used"));
   for (uint8_t index = 0; index < SI5351_CLOCK_COUNT; index++) {
     const auto &clock = this->clocks_[index];
     if (!clock.configured) {
       continue;
     }
-    ESP_LOGCONFIG(TAG, "  CLK%u: %.6f MHz%s%s", index, clock.frequency / 1e6, clock.synthesised ? "" : " (bypass)",
-                  this->is_clock_enabled(index) ? "" : " [disabled]");
+    ESP_LOGCONFIG(TAG, "  CLK%u: %.6f MHz%s%s", index, clock.frequency / 1e6,
+                  clock.synthesised ? "" : LOG_STR_LITERAL(" (bypass)"),
+                  this->is_clock_enabled(index) ? "" : LOG_STR_LITERAL(" [disabled]"));
   }
 }
 

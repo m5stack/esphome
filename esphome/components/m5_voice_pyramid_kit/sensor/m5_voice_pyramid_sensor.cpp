@@ -17,7 +17,8 @@ void M5VoicePyramidKitSensor::setup() {
 }
 
 void M5VoicePyramidKitSensor::dump_config() {
-  ESP_LOGCONFIG(TAG, "M5Stack Voice Pyramid Kit %s", this->type_ == SWIPE_EVENT ? "Swipe Event" : "USB Voltage");
+  ESP_LOGCONFIG(TAG, "M5Stack Voice Pyramid Kit %s",
+                this->type_ == SWIPE_EVENT ? LOG_STR_LITERAL("Swipe Event") : LOG_STR_LITERAL("USB Voltage"));
   LOG_SENSOR("  ", "Sensor", this);
 }
 

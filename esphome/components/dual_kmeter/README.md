@@ -82,9 +82,9 @@ sensor:
     address: 0x12        # non-default address
 ```
 
-> Note: To ensure a successful firmware upload to the M5Stack Core series, 
-> please detach the host from the module before starting. 
-> There is a known issue with uploading when they are stacked. 
+> Note: To ensure a successful firmware upload to the M5Stack Core series,
+> please detach the host from the module before starting.
+> There is a known issue with uploading when they are stacked.
 > Once the upload is complete, reset the host before reassembling the module for use.
 
 ## Full Configuration Example
@@ -112,7 +112,7 @@ sensor:
     channel: KMETER_2
     unit: FAHRENHEIT
     # for unit consistency, default 'unit_of_measurement' is celsius
-    unit_of_measurement: "°F"  
+    unit_of_measurement: "°F"
     update_interval: 30s
 
   # --- On-board internal temperature ---

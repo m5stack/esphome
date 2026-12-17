@@ -1,15 +1,19 @@
 import esphome.codegen as cg
 from esphome.components import light
 import esphome.config_validation as cv
-from esphome.const import CONF_CHANNEL, CONF_ID as CONF_ID, CONF_OUTPUT_ID
+from esphome.const import (
+    CONF_CHANNEL,
+    CONF_LIGHT,
+    CONF_NUM_LEDS,
+    CONF_OUTPUT_ID,
+    CONF_TYPE,
+)
 
 from .. import BASE_SCHEMA, CONF_EXTIO2_ID, extio2_ns
 
 DEPENDENCIES = ["m5_unit_extio2"]
 
-CONF_LIGHT = "light"
 CONF_ADDRESSABLE_LIGHT = "addressable_light"
-CONF_TYPE = "type"
 
 EXTIO2AddressableLight = extio2_ns.class_(
     "EXTIO2AddressableLight", light.AddressableLight
@@ -29,8 +33,6 @@ LIGHT_CHANNELS = {
     "LIGHT_6": EXTIO2LightChannel.LIGHT_6,
     "LIGHT_7": EXTIO2LightChannel.LIGHT_7,
 }
-
-CONF_NUM_LEDS = "num_leds"
 
 ADDRESSABLE_LIGHT_SCHEMA = light.ADDRESSABLE_LIGHT_SCHEMA.extend(
     {

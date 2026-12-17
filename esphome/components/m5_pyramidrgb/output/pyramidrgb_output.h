@@ -4,7 +4,7 @@
 #include "../pyramidrgb.h"
 
 namespace esphome {
-namespace pyramidrgb {
+namespace m5_pyramidrgb {
 
 class PyramidRGBOutput : public output::FloatOutput, public Parented<PyramidRGBComponent> {
  public:
@@ -21,5 +21,5 @@ class PyramidRGBOutput : public output::FloatOutput, public Parented<PyramidRGBC
   RGBColorChannel color_{COLOR_R};
 };
 
-}  // namespace pyramidrgb
+}  // namespace m5_pyramidrgb
 }  // namespace esphome

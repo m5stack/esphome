@@ -2,7 +2,7 @@
 
 #include "esphome/core/log.h"
 
-namespace esphome::unit_scroll {
+namespace esphome::m5_unit_scroll {
 
 ESPHOME_LOG_TAG(TAG, "unit_scroll.output");
 
@@ -33,4 +33,4 @@ void UnitScrollOutput::write_state(float state) {
   }
 }
 
-}  // namespace esphome::unit_scroll
+}  // namespace esphome::m5_unit_scroll

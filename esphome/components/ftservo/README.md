@@ -244,5 +244,5 @@ on_boot:
 | `FT_OK` | No error |
 | `FT_ERR_NO_REPLY` | Servo did not respond |
 | `FT_ERR_CRC_CMP` | CRC checksum mismatch |
-| `FT_ERR_SLAVE_ID` | Slave ID mismatch |
+| `FT_ERR_TARGET_ID` | Target ID mismatch |
 | `FT_ERR_BUFF_LEN` | Buffer length error |

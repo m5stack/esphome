@@ -1,7 +1,6 @@
 import esphome.codegen as cg
 from esphome.components import switch
 import esphome.config_validation as cv
-from esphome.const import CONF_ID as CONF_ID
 
 from .. import CONF_FTSERVO_ID, FTSERVO_BASE_SCHEMA, ftservo_ns
 

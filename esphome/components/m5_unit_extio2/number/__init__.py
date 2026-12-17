@@ -2,6 +2,7 @@ import esphome.codegen as cg
 from esphome.components import number
 import esphome.config_validation as cv
 from esphome.const import (
+    CONF_ANGLE,
     CONF_CHANNEL,
     CONF_ID as CONF_ID,
     CONF_MAX_VALUE,
@@ -27,7 +28,6 @@ ICON_AXIS = "mdi:axis"
 
 UNIT_MICROSECONDS = "us"
 
-CONF_ANGLE = "angle"
 CONF_PULSE = "pulse"
 
 SERVO_CHANNELS = {

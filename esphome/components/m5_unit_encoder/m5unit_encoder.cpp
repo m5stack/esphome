@@ -3,7 +3,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace m5unit_encoder {
+namespace m5_unit_encoder {
 
 ESPHOME_LOG_TAG(TAG, "m5unit_encoder");
 void M5UnitEncoder::setup() { ESP_LOGCONFIG(TAG, "Setting up M5Unit Encoder..."); }
@@ -86,5 +86,5 @@ void M5UnitEncoder::set_work_mode(uint8_t mode) {
   }
 }
 
-}  // namespace m5unit_encoder
+}  // namespace m5_unit_encoder
 }  // namespace esphome

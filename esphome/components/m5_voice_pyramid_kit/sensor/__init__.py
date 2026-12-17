@@ -1,5 +1,6 @@
 import esphome.codegen as cg
 from esphome.components import sensor
+from esphome.components.const import CONF_SWIPE_EVENT, CONF_USB_VOLTAGE
 import esphome.config_validation as cv
 from esphome.const import CONF_TYPE
 
@@ -13,9 +14,6 @@ M5VoicePyramidKitSensor = m5_voice_pyramid_kit_ns.class_(
 M5VoicePyramidKitSensorType = m5_voice_pyramid_kit_ns.enum(
     "M5VoicePyramidKitSensorType"
 )
-
-CONF_SWIPE_EVENT = "swipe_event"
-CONF_USB_VOLTAGE = "usb_voltage"
 
 SENSOR_TYPES = {
     CONF_SWIPE_EVENT: M5VoicePyramidKitSensorType.SWIPE_EVENT,

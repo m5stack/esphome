@@ -7,7 +7,7 @@
 #include "esphome/core/helpers.h"
 #include <cstdint>
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 enum EXTIO2LightChannel {
   LIGHT_0 = 0,
@@ -50,4 +50,4 @@ class EXTIO2AddressableLight : public light::AddressableLight, public Parented<E
   int32_t num_leds_{1};
 };
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

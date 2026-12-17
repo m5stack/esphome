@@ -1,21 +1,20 @@
 import esphome.codegen as cg
 from esphome.components import espnow, switch
 import esphome.config_validation as cv
-from esphome.const import CONF_ID
+from esphome.const import CONF_ID, CONF_MAC_ADDRESS
 
 from . import (
     CONF_ESPNOW_ID,
-    CONF_MAC_ADDRESS,
     CONF_RESPONSE_TOKEN,
     CONF_RETRY_COUNT,
     CONF_RETRY_INTERVAL,
-    m5stack_switchc6_ns,
+    m5_switchc6_ns,
 )
 
 DEPENDENCIES = ["espnow"]
 CODEOWNERS = ["@jason"]
 
-ESPNowSwitch = m5stack_switchc6_ns.class_("ESPNowSwitch", switch.Switch, cg.Component)
+ESPNowSwitch = m5_switchc6_ns.class_("ESPNowSwitch", switch.Switch, cg.Component)
 
 
 CONFIG_SCHEMA = (

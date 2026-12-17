@@ -2,9 +2,16 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 ESPHOME_LOG_TAG(TAG, "powerhub");
+
+void PowerHub::warn_if_error_(i2c::ErrorCode error) {
+  if (error != i2c::ERROR_OK) {
+    ESP_LOGW(TAG, "Error when read/write register.");
+  }
+}
+
 // Register map for M5 PowerHub
 enum Register : uint8_t {
   // power enable regs
@@ -181,7 +188,7 @@ void PowerHub::setup() {
   this->vameter_power_enabled_ = true;
 #endif
 
-  // USB Slave mode
+  // USB device mode
   uint8_t mode = 0x00;
   RETURN_IF_ERROR(this->write_register(Register::REG_USB_MODE, &mode, 1));
 
@@ -221,13 +228,14 @@ void PowerHub::setup() {
   /*
    *   read and store the RTC time (required by powerhub.read_time), RTC Alarm
    */
-  WARN_IF(this->read_register(Register::REG_RTC_SEC, reinterpret_cast<uint8_t *>(&this->clock_), sizeof(this->clock_)));
+  this->warn_if_error_(
+      this->read_register(Register::REG_RTC_SEC, reinterpret_cast<uint8_t *>(&this->clock_), sizeof(this->clock_)));
 
-  WARN_IF(this->read_register(Register::REG_ALARM_MIN, reinterpret_cast<uint8_t *>(&this->rtc_alarm_),
-                              sizeof(this->rtc_alarm_)));
+  this->warn_if_error_(this->read_register(Register::REG_ALARM_MIN, reinterpret_cast<uint8_t *>(&this->rtc_alarm_),
+                                           sizeof(this->rtc_alarm_)));
   // Disable the rtc alarm
   uint8_t alarm_en = 0;
-  WARN_IF(this->write_register(Register::REG_ALARM_EN, &alarm_en, 1));
+  this->warn_if_error_(this->write_register(Register::REG_ALARM_EN, &alarm_en, 1));
 
 #ifdef USE_BINARY_SENSOR
   // Inteval used to read PMU button status
@@ -289,48 +297,48 @@ void PowerHub::dump_config() {
 
 void PowerHub::set_led_pwr_en(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_LED_PWR_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_PWR_EN, &val, 1));
   this->led_power_enabled_ = en;
 }
 
 void PowerHub::set_usb_pwr_en(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_USB_PWR_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_USB_PWR_EN, &val, 1));
   this->usb_power_enabled_ = en;
 }
 
 void PowerHub::set_grove_red_pwr_en(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_GROVE_RED_PWR_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_GROVE_RED_PWR_EN, &val, 1));
   this->grove_red_power_enabled_ = en;
 }
 
 void PowerHub::set_grove_blue_pwr_en(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_GROVE_BLUE_PWR_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_GROVE_BLUE_PWR_EN, &val, 1));
   this->grove_blue_power_enabled_ = en;
 }
 
 void PowerHub::set_rs485_can_pwr_en(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_RS485_CAN_PWR_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_RS485_CAN_PWR_EN, &val, 1));
   this->rs485_can_power_enabled_ = en;
 }
 
 void PowerHub::set_vameter_pwr_en(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_VAMETER_PWR_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_VAMETER_PWR_EN, &val, 1));
   this->vameter_power_enabled_ = en;
 }
 
 void PowerHub::set_charge_pwr_en(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_CHARGE_PWR_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_CHARGE_PWR_EN, &val, 1));
   this->charge_power_enabled_ = en;
 }
 
 void PowerHub::set_usb_mode(uint8_t mode) {
-  WARN_IF(this->write_register(Register::REG_USB_MODE, &mode, 1));
+  this->warn_if_error_(this->write_register(Register::REG_USB_MODE, &mode, 1));
   this->usb_mode_ = mode;
 }
 
@@ -356,7 +364,7 @@ void PowerHub::set_rs485_can_voltage(uint16_t mv) {
     ESP_LOGW(TAG, "Invalid voltage, support range is 3000 - 20000, clamping to %d", mv);
   }
 
-  WARN_IF(this->write_register(Register::REG_VOLT_LSB, reinterpret_cast<uint8_t *>(&mv), 2));
+  this->warn_if_error_(this->write_register(Register::REG_VOLT_LSB, reinterpret_cast<uint8_t *>(&mv), 2));
   this->rs485_can_voltage_mv_ = mv;
 }
 
@@ -369,7 +377,7 @@ void PowerHub::set_rs485_can_current(uint16_t limit) {
     val = 232;
   }
 
-  WARN_IF(this->write_register(Register::REG_CURRENT_LIMIT, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_CURRENT_LIMIT, &val, 1));
   this->rs485_can_current_limit_ = limit;
 }
 
@@ -379,7 +387,7 @@ void PowerHub::set_rs485_can_current(uint16_t limit) {
 // if output direction was set, it will enable power output automatically.
 void PowerHub::set_rs485_can_pwr_direction(bool direction) {
   uint8_t val = direction ? 0x01 : 0x00;
-  WARN_IF(this->write_register(Register::REG_PWR_DIR, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_PWR_DIR, &val, 1));
   this->rs485_can_power_direction_ = direction;
 }
 
@@ -388,7 +396,7 @@ void PowerHub::set_rs485_can_pwr_direction(bool direction) {
 // 0x00 disable output
 void PowerHub::set_rs485_can_pwr_output(bool output) {
   uint8_t val = output ? 0x01 : 0x00;
-  WARN_IF(this->write_register(Register::REG_PWR_OUTPUT_CTRL, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_PWR_OUTPUT_CTRL, &val, 1));
   this->rs485_can_power_output_ctrl_ = output;
 }
 
@@ -435,7 +443,8 @@ void PowerHub::read_power_channel() {
   Raw_Power_t power;
 
   // Read once
-  WARN_IF(this->read_register(Register::REG_V_BAT_LSB, reinterpret_cast<uint8_t *>(&power), sizeof(Raw_Power_t)));
+  this->warn_if_error_(
+      this->read_register(Register::REG_V_BAT_LSB, reinterpret_cast<uint8_t *>(&power), sizeof(Raw_Power_t)));
 
   if (!this->vameter_power_enabled_) {
     ESP_LOGW(TAG, "VAMeter power switch is not enabled, measurements are invalid!");
@@ -542,7 +551,7 @@ void PowerHub::update_vameter_sensor() {
 uint8_t PowerHub::read_charge_status() {
   // not accurate
   // uint8_t val = 0;
-  // WARN_IF(this->read_register(Register::REG_CHARGE_STATUS, &val, 1));
+  // this->warn_if_error_(this->read_register(Register::REG_CHARGE_STATUS, &val, 1));
   // return val;
 
   // temporary solution is to read the current direction to determine the charging
@@ -566,7 +575,7 @@ uint8_t PowerHub::read_charge_status() {
 
 uint8_t PowerHub::read_vin_status() {
   uint8_t val = 0;
-  WARN_IF(this->read_register(Register::REG_VIN_STATUS, &val, 1));
+  this->warn_if_error_(this->read_register(Register::REG_VIN_STATUS, &val, 1));
   return val;
 }
 
@@ -594,89 +603,89 @@ void PowerHub::update_charge_vin_sensor() {
 
 void PowerHub::set_led_usb_a_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_USB_A_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_USB_A_B, color, 3));
   this->led_usb_a_color_ = c;
 }
 
 void PowerHub::set_led_usb_c_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_USB_C_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_USB_C_B, color, 3));
   this->led_usb_c_color_ = c;
 }
 
 void PowerHub::set_led_grove_blue_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_GROVE_BLUE_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_GROVE_BLUE_B, color, 3));
   this->led_grove_blue_color_ = c;
 }
 
 void PowerHub::set_led_grove_red_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_GROVE_RED_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_GROVE_RED_B, color, 3));
   this->led_grove_red_color_ = c;
 }
 
 void PowerHub::set_led_rs485_can_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_485_CAN_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_485_CAN_B, color, 3));
   this->led_rs485_can_color_ = c;
 }
 
 void PowerHub::set_led_bat_charge_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_BAT_CHARGE_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_BAT_CHARGE_B, color, 3));
   this->led_bat_charge_color_ = c;
 }
 
 void PowerHub::set_led_pwr_l_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_PWR_L_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_PWR_L_B, color, 3));
   this->led_pwr_l_color_ = c;
 }
 
 void PowerHub::set_led_pwr_r_color(const BGR_t &c) {
   const uint8_t *color = reinterpret_cast<const uint8_t *>(&c);
-  WARN_IF(this->write_register(Register::REG_PWR_R_B, color, 3));
+  this->warn_if_error_(this->write_register(Register::REG_PWR_R_B, color, 3));
   this->led_pwr_r_color_ = c;
 }
 
 void PowerHub::set_brightness_usb_c(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_USB_C_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_USB_C_BRIGHTNESS, &b, 1));
   this->brightness_usb_c_ = b;
 }
 
 void PowerHub::set_brightness_usb_a(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_USB_A_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_USB_A_BRIGHTNESS, &b, 1));
   this->brightness_usb_a_ = b;
 }
 
 void PowerHub::set_brightness_grove_blue(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_GROVE_BLUE_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_GROVE_BLUE_BRIGHTNESS, &b, 1));
   this->brightness_grove_blue_ = b;
 }
 
 void PowerHub::set_brightness_rs485_can(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_485_CAN_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_485_CAN_BRIGHTNESS, &b, 1));
   this->brightness_rs485_can_ = b;
 }
 
 void PowerHub::set_brightness_grove_red(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_GROVE_RED_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_GROVE_RED_BRIGHTNESS, &b, 1));
   this->brightness_grove_red_ = b;
 }
 
 void PowerHub::set_brightness_bat_charge(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_BAT_CHARGE_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_BAT_CHARGE_BRIGHTNESS, &b, 1));
   this->brightness_bat_charge_ = b;
 }
 
 void PowerHub::set_brightness_pwr_l(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_PWR_L_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_PWR_L_BRIGHTNESS, &b, 1));
   this->brightness_pwr_l_ = b;
 }
 
 void PowerHub::set_brightness_pwr_r(uint8_t b) {
-  WARN_IF(this->write_register(Register::REG_LED_PWR_R_BRIGHTNESS, &b, 1));
+  this->warn_if_error_(this->write_register(Register::REG_LED_PWR_R_BRIGHTNESS, &b, 1));
   this->brightness_pwr_r_ = b;
 }
 
@@ -685,7 +694,7 @@ void PowerHub::set_brightness_pwr_r(uint8_t b) {
 // 1: no press
 bool PowerHub::read_pmu_btn_status() {
   uint8_t val = 0;
-  WARN_IF(this->read_register(Register::REG_BTN, &val, 1));
+  this->warn_if_error_(this->read_register(Register::REG_BTN, &val, 1));
   return !static_cast<bool>(val);
 }
 
@@ -704,56 +713,56 @@ void PowerHub::update_pmu_button_sensor() {
 
 void PowerHub::set_wake_nstby(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_NSTBY_WKUP, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_NSTBY_WKUP, &val, 1));
   this->wake_nstby_ = static_cast<bool>(val);
 }
 
 void PowerHub::set_wake_vin_detect(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_VIN_DET, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_VIN_DET, &val, 1));
   this->wake_vin_detect_ = static_cast<bool>(val);
 }
 
 void PowerHub::set_wake_vusb_detect(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_VUSB_DET, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_VUSB_DET, &val, 1));
   this->wake_vusb_detect_ = static_cast<bool>(val);
 }
 
 void PowerHub::set_rtc_time(const RTC_t &t) {
   const uint8_t *data = reinterpret_cast<const uint8_t *>(&t);
   size_t len = sizeof(RTC_t);
-  WARN_IF(this->write_register(Register::REG_RTC_SEC, data, len));
+  this->warn_if_error_(this->write_register(Register::REG_RTC_SEC, data, len));
   this->clock_ = t;
 }
 
 void PowerHub::set_rtc_alarm(const RTC_Alarm_t &t) {
   const uint8_t *data = reinterpret_cast<const uint8_t *>(&t);
   size_t len = sizeof(RTC_Alarm_t);
-  WARN_IF(this->write_register(Register::REG_ALARM_MIN, data, len));
+  this->warn_if_error_(this->write_register(Register::REG_ALARM_MIN, data, len));
   this->rtc_alarm_ = t;
 }
 
 void PowerHub::set_alarm_enabled(bool en) {
   uint8_t val = en ? 1 : 0;
-  WARN_IF(this->write_register(Register::REG_ALARM_EN, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_ALARM_EN, &val, 1));
   this->alarm_enabled_ = en;
 }
 
 void PowerHub::sys_poweroff() {
   uint8_t val = 1;
-  WARN_IF(this->write_register(Register::REG_SYS_PWR_OFF, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_SYS_PWR_OFF, &val, 1));
 }
 
 void PowerHub::sys_reset() {
   uint8_t val = 1;
-  WARN_IF(this->write_register(Register::REG_SYS_RESET, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_SYS_RESET, &val, 1));
 }
 
 void PowerHub::sys_download_mode() {
   uint8_t val = 1;
-  WARN_IF(this->write_register(Register::REG_SYS_DOWNLOAD_MODE, &val, 1));
+  this->warn_if_error_(this->write_register(Register::REG_SYS_DOWNLOAD_MODE, &val, 1));
 }
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

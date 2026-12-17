@@ -3,7 +3,7 @@ from esphome.components import select
 import esphome.config_validation as cv
 from esphome.const import ENTITY_CATEGORY_CONFIG
 
-from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns
+from .. import BASE_SCHEMA, CONF_POWERHUB_ID, powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_powerhub"]
@@ -27,7 +27,7 @@ CONFIG_SCHEMA = cv.Schema(
 
 
 async def to_code(config):
-    powerhub = await cg.get_variable(config[CONF_POWER_HUB_ID])
+    powerhub = await cg.get_variable(config[CONF_POWERHUB_ID])
 
     if usb_mode_conf := config.get(CONF_USB_MODE):
         var = await select.new_select(usb_mode_conf, options=OPTIONS)

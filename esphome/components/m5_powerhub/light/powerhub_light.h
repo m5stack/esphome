@@ -6,7 +6,7 @@
 #include "../powerhub.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 enum class LightChannel {
   LED_USB_A,
@@ -31,5 +31,5 @@ class PowerHubLight : public light::LightOutput, public Parented<PowerHub> {
   LightChannel channel_;
 };
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

@@ -6,7 +6,7 @@
 #include <string>
 
 namespace esphome {
-namespace m5stack_switchc6 {
+namespace m5_switchc6 {
 
 class ESPNowSwitch final : public switch_::Switch, public Component {
  public:
@@ -59,5 +59,5 @@ class ESPNowSwitch final : public switch_::Switch, public Component {
   bool send_in_flight_{false};
 };
 
-}  // namespace m5stack_switchc6
+}  // namespace m5_switchc6
 }  // namespace esphome

@@ -5,7 +5,7 @@
 #include "esphome/components/sensor/sensor.h"
 
 namespace esphome {
-namespace unit_acmeasure {
+namespace m5_unit_acmeasure {
 
 static const uint8_t UNIT_ACMEASURE_ADDR = 0x42;
 static const uint8_t UNIT_ACMEASURE_VOLTAGE_REG = 0x60;
@@ -44,5 +44,5 @@ class UnitACMeasureComponent : public PollingComponent, public i2c::I2CDevice {
   sensor::Sensor *energy_sensor_{nullptr};
 };
 
-}  // namespace unit_acmeasure
+}  // namespace m5_unit_acmeasure
 }  // namespace esphome

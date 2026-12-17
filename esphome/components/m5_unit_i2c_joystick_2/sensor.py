@@ -1,6 +1,8 @@
 import esphome.codegen as cg
 from esphome.components import sensor
+from esphome.components.const import CONF_AXIS
 import esphome.config_validation as cv
+from esphome.const import CONF_MODE
 
 from . import (
     CONF_I2C_JOYSTICK_2_ID,
@@ -10,9 +12,6 @@ from . import (
 )
 
 DEPENDENCIES = ["m5_unit_i2c_joystick_2"]
-
-CONF_AXIS = "axis"
-CONF_MODE = "mode"
 
 JoyStick2Axis = i2c_joystick_2_ns.enum("Axis")
 JoyStick2Modes = i2c_joystick_2_ns.enum("OutputMode")

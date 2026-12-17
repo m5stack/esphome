@@ -21,7 +21,7 @@ DEPENDENCIES = ["i2c"]
 MULTI_CONF = True
 DOMAIN = "m5_unit_extio2"
 
-extio2_ns = cg.esphome_ns.namespace("extio2")
+extio2_ns = cg.esphome_ns.namespace("m5_unit_extio2")
 EXTIO2Component = extio2_ns.class_("EXTIO2Component", cg.Component, i2c.I2CDevice)
 EXTIO2Pin = extio2_ns.class_("EXTIO2Pin", cg.GPIOPin)
 

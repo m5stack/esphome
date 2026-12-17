@@ -27,6 +27,10 @@ AxpComponent = axp_base_ns.class_("AxpComponent", cg.PollingComponent, i2c.I2CDe
 #: optional when the configuration only has a single AXP hub.
 CONF_AXP_ID = "axp_id"
 CONF_EVENT_POLL_INTERVAL = "event_poll_interval"
+CONF_EVENTS = "events"
+CONF_GAUGE = "gauge"
+CONF_RESET_GAUGE = "reset_gauge"
+CONF_SHUTDOWN = "shutdown"
 
 #: Below this the poll would run on every pass of the 16 ms main loop anyway.
 MIN_EVENT_POLL_INTERVAL = cv.TimePeriod(milliseconds=20)

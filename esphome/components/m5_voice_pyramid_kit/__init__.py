@@ -1,8 +1,10 @@
 from esphome import automation, pins
 import esphome.codegen as cg
 from esphome.components import i2c
+from esphome.components.const import CONF_ENABLED
 import esphome.config_validation as cv
 from esphome.const import (
+    CONF_BRIGHTNESS,
     CONF_CHANNEL,
     CONF_ID,
     CONF_INVERTED,
@@ -23,8 +25,6 @@ CONF_SWIPE_TIMEOUT = "swipe_timeout"
 CONF_VOLTAGE_UPDATE_INTERVAL = "voltage_update_interval"
 CONF_CHANNEL1_BRIGHTNESS = "channel1_brightness"
 CONF_CHANNEL2_BRIGHTNESS = "channel2_brightness"
-CONF_BRIGHTNESS = "brightness"
-CONF_ENABLED = "enabled"
 
 m5_voice_pyramid_kit_ns = cg.esphome_ns.namespace("m5_voice_pyramid_kit")
 M5VoicePyramidKit = m5_voice_pyramid_kit_ns.class_(

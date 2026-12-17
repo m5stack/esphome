@@ -5,6 +5,7 @@ from esphome.const import (
     CONF_HEAT_MODE,
     CONF_ID,
     CONF_LED,
+    CONF_REFERENCE_VOLTAGE,
     CONF_TEMPERATURE,
     DEVICE_CLASS_EMPTY,
     DEVICE_CLASS_LIGHT,
@@ -26,7 +27,7 @@ AUTO_LOAD = ["binary_sensor"]
 CODEOWNERS = ["@m5stack"]
 
 
-unit_mq_ns = cg.esphome_ns.namespace("unit_mq")
+unit_mq_ns = cg.esphome_ns.namespace("m5_unit_mq")
 UnitMQSensor = unit_mq_ns.class_("UnitMQSensor", cg.PollingComponent, i2c.I2CDevice)
 
 
@@ -41,7 +42,6 @@ HEAT_MODES = {
 
 CONF_HIGH_LEVEL_TIME = "high_level_time"
 CONF_LOW_LEVEL_TIME = "low_level_time"
-CONF_REFERENCE_VOLTAGE = "reference_voltage"
 CONF_MQ_VOLTAGE = "mq_voltage"
 CONF_NTC_VOLTAGE = "ntc_voltage"
 CONF_MQ_ADC = "mq_adc"

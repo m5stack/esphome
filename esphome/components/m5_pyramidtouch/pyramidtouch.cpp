@@ -1,13 +1,14 @@
 #include "pyramidtouch.h"
 
 namespace esphome {
-namespace pyramidtouch {
+namespace m5_pyramidtouch {
 
 ESPHOME_LOG_TAG(TAG, "pyramidtouch");
 void PyramidTouchComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "PyramidTouch Component (STM32 touch @ 0x%02X)", this->address_);
   LOG_I2C_DEVICE(this);
-  ESP_LOGCONFIG(TAG, "publish_swipe_event: %s, swipe_timeout_ms: %u", publish_swipe_event_ ? "true" : "false",
+  ESP_LOGCONFIG(TAG, "publish_swipe_event: %s, swipe_timeout_ms: %u",
+                publish_swipe_event_ ? LOG_STR_LITERAL("true") : LOG_STR_LITERAL("false"),
                 (unsigned) swipe_timeout_ms_);
 }
 
@@ -128,5 +129,5 @@ void PyramidTouchComponent::update() {
     last_state_[i] = t_state[i];
 }
 
-}  // namespace pyramidtouch
+}  // namespace m5_pyramidtouch
 }  // namespace esphome

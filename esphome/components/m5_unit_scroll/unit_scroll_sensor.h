@@ -5,7 +5,7 @@
 #include "esphome/components/i2c/i2c.h"
 
 namespace esphome {
-namespace unit_scroll {
+namespace m5_unit_scroll {
 
 // Register addresses
 static const uint8_t SCROLL_ENCODER_REG = 0x10;
@@ -74,5 +74,5 @@ class UnitScrollSensor : public sensor::Sensor, public PollingComponent {
   UnitScrollComponent *parent_{nullptr};
 };
 
-}  // namespace unit_scroll
+}  // namespace m5_unit_scroll
 }  // namespace esphome

@@ -4,7 +4,7 @@ from esphome.components import time
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
-from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns
+from .. import BASE_SCHEMA, CONF_POWERHUB_ID, powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_powerhub"]
@@ -59,4 +59,4 @@ async def powerhub_read_time_to_code(config, action_id, template_arg, args):
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
-    await cg.register_parented(var, config[CONF_POWER_HUB_ID])
+    await cg.register_parented(var, config[CONF_POWERHUB_ID])

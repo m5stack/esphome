@@ -5,7 +5,7 @@
 #include "esphome/core/progmem.h"
 
 namespace esphome {
-namespace extio2 {
+namespace m5_unit_extio2 {
 
 ESPHOME_LOG_TAG(TAG, "extio2.sensor");
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
@@ -56,5 +56,5 @@ void EXTIO2Sensor::dump_config() {
   LOG_SENSOR(" ", "ADC Sensor: ", this);
 }
 
-}  // namespace extio2
+}  // namespace m5_unit_extio2
 }  // namespace esphome

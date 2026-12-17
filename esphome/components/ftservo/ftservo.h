@@ -15,7 +15,7 @@ typedef enum FTServoErr : uint8_t {
   FT_OK = 0,
   FT_ERR_NO_REPLY = 1,
   FT_ERR_CRC_CMP = 2,
-  FT_ERR_SLAVE_ID = 3,
+  FT_ERR_TARGET_ID = 3,
   FT_ERR_BUFF_LEN = 4,
 } ft_err_t;
 

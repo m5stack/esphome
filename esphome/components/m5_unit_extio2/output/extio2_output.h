@@ -4,7 +4,7 @@
 #include "esphome/core/helpers.h"
 #include "esphome/core/progmem.h"
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 enum EXTIO2PWMChannel { PWM_0 = 0, PWM_1 = 1, PWM_2 = 2, PWM_3 = 3, PWM_4 = 4, PWM_5 = 5, PWM_6 = 6, PWM_7 = 7 };
 
@@ -20,4 +20,4 @@ class EXTIO2FloatOutput : public output::FloatOutput, public Component, public P
   EXTIO2PWMChannel channel_;
 };
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

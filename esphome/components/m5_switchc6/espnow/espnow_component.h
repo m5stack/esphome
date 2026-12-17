@@ -20,7 +20,7 @@
 #include <string>
 #include <vector>
 
-namespace esphome::espnow {
+namespace esphome::m5_switchc6 {
 
 // Maximum size of the ESPNow event queue - must be power of 2 for lock-free queue
 static constexpr size_t MAX_ESP_NOW_SEND_QUEUE_SIZE = 16;
@@ -178,6 +178,6 @@ class ESPNowComponent : public Component {
 
 extern ESPNowComponent *global_esp_now;  // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
 
-}  // namespace esphome::espnow
+}  // namespace esphome::m5_switchc6
 
 #endif  // USE_ESP32

@@ -10,7 +10,7 @@ Unit 4Relay is a Unit integrated with 4 relays, controlled via I2C. The relay co
 
 ## Component/Hub
 
-The [I2C](https://esphome.io/components/i2c/) is required to configure the device. 
+The [I2C](https://esphome.io/components/i2c/) is required to configure the device.
 
 ```yaml
 # Example configuration entry
@@ -68,6 +68,3 @@ The LED light is automatically controlled, it lights up when corresponding relay
 
 - **relay_4** (*Optional*): Relay switch for channel 4. Defaults to `false`.
   All options from [Switch](https://esphome.io/components/switch#config-switch)
-
-
-

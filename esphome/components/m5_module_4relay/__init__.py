@@ -7,15 +7,15 @@ DEPENDENCIES = ["i2c"]
 CODEOWNERS = ["@m5stack"]
 DOMAIN = "m5_module_4relay"
 
-CONF_MODULE_4_RELAY_ID = "module4relay_id"
+CONF_MODULE4RELAY_ID = "module4relay_id"
 
-module4relay_ns = cg.esphome_ns.namespace("module4relay")
+module4relay_ns = cg.esphome_ns.namespace("m5_module_4relay")
 Module4Relay = module4relay_ns.class_("Module4Relay", cg.Component, i2c.I2CDevice)
 
 
 BASE_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_MODULE_4_RELAY_ID): cv.use_id(Module4Relay),
+        cv.GenerateID(CONF_MODULE4RELAY_ID): cv.use_id(Module4Relay),
     }
 )
 

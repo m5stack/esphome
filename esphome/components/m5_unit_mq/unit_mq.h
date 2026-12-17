@@ -18,7 +18,7 @@
 #include "esphome/components/binary_sensor/binary_sensor.h"
 
 namespace esphome {
-namespace unit_mq {
+namespace m5_unit_mq {
 
 enum HeatMode { OFF, CONTINUOUS, SWITCH };
 
@@ -105,6 +105,6 @@ class UnitMQSensor : public i2c::I2CDevice, public sensor::Sensor, public Pollin
   HeatMode mode_;
 };
 
-}  // namespace unit_mq
+}  // namespace m5_unit_mq
 
 }  // namespace esphome

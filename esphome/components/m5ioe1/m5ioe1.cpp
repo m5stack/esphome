@@ -71,7 +71,7 @@ void M5IOE1Component::setup() {
     // software reset
     if (!this->setup_check(this->write_byte(REG_RESET, 0x3A)))
       return;
-    delay(1000);
+    delay(1000);  // NOLINT: software reset needs 1 s before register access
   } else {
     delay(20);
   }
@@ -200,9 +200,9 @@ bool M5IOE1Component::write_gpio_modes_() {
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_VERBOSE
   ESP_LOGV(TAG,
            "Wrote GPIO modes: 0b" BYTE_TO_BINARY_PATTERN " " BYTE_TO_BINARY_PATTERN "\n"
-           "Wrote GPIO pullup: 0b" BYTE_TO_BINARY_PATTERN " " BYTE_TO_BINARY_PATTERN "\n"
-           "Wrote GPIO pulldown: 0b" BYTE_TO_BINARY_PATTERN " " BYTE_TO_BINARY_PATTERN "\n"
-           "Wrote GPIO drive mode: 0b" BYTE_TO_BINARY_PATTERN " " BYTE_TO_BINARY_PATTERN,
+           " Wrote GPIO pullup: 0b" BYTE_TO_BINARY_PATTERN " " BYTE_TO_BINARY_PATTERN "\n"
+           " Wrote GPIO pulldown: 0b" BYTE_TO_BINARY_PATTERN " " BYTE_TO_BINARY_PATTERN "\n"
+           " Wrote GPIO drive mode: 0b" BYTE_TO_BINARY_PATTERN " " BYTE_TO_BINARY_PATTERN,
            BYTE_TO_BINARY(this->mode_mask_ >> 8), BYTE_TO_BINARY(this->mode_mask_ & 0xFF),
            BYTE_TO_BINARY(this->pull_up_mask_ >> 8), BYTE_TO_BINARY(this->pull_up_mask_ & 0xFF),
            BYTE_TO_BINARY(this->pull_down_mask_ >> 8), BYTE_TO_BINARY(this->pull_down_mask_ & 0xFF),

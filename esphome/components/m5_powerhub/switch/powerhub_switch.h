@@ -4,7 +4,7 @@
 #include "../powerhub.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 enum class PowerChannel {
   POWER_LED,
@@ -36,5 +36,5 @@ class RS485CANDirSwitch : public switch_::Switch, public Component, public Paren
   void write_state(bool state) override;
 };
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

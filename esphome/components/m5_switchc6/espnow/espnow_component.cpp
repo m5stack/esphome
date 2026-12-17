@@ -22,7 +22,7 @@
 #include "esphome/components/wifi/wifi_component.h"
 #endif
 
-namespace esphome::espnow {
+namespace esphome::m5_switchc6 {
 
 ESPHOME_LOG_TAG(TAG, "espnow");
 
@@ -480,6 +480,6 @@ esp_err_t ESPNowComponent::del_peer(const uint8_t *peer) {
   return ESP_OK;
 }
 
-}  // namespace esphome::espnow
+}  // namespace esphome::m5_switchc6
 
 #endif  // USE_ESP32

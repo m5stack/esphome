@@ -7,7 +7,7 @@ from . import CONF_UNIT_STEP16_ID, UnitStep16Component
 
 DEPENDENCIES = ["m5_unit_step16"]
 
-unit_step16_ns = cg.esphome_ns.namespace("unit_step16")
+unit_step16_ns = cg.esphome_ns.namespace("m5_unit_step16")
 UnitStep16Sensor = unit_step16_ns.class_(
     "UnitStep16Sensor", sensor.Sensor, cg.PollingComponent
 )

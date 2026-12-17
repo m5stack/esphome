@@ -34,20 +34,13 @@
 #endif
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 #define RETURN_IF_ERROR(expr) \
   do { \
     if ((expr) != i2c::ERROR_OK) { \
       this->mark_failed(); \
       return; \
-    } \
-  } while (0)
-
-#define WARN_IF(expr) \
-  do { \
-    if ((expr) != i2c::ERROR_OK) { \
-      ESP_LOGW(TAG, "Error when read/write register."); \
     } \
   } while (0)
 
@@ -276,6 +269,8 @@ class PowerHub : public PollingComponent, public i2c::I2CDevice {
   uint8_t get_i2c_addr() const { return this->i2c_address_; }
 
  protected:
+  void warn_if_error_(i2c::ErrorCode error);
+
   // Power enable
   bool led_power_enabled_;
   bool usb_power_enabled_;
@@ -359,5 +354,5 @@ class PowerHub : public PollingComponent, public i2c::I2CDevice {
   uint8_t i2c_address_;
 };
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

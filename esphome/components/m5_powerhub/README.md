@@ -10,7 +10,7 @@ PowerHub is a programmable controller integrating multi-channel power management
 
 ## Component/Hub
 
-The [I2C](https://esphome.io/components/i2c/) is required to configure the device. 
+The [I2C](https://esphome.io/components/i2c/) is required to configure the device.
 
 - The device offered a RS485 and CAN interface, if you wish to use RS485 and CAN interface, additional configurations for components like [Modbus Controller](https://esphome.io/components/modbus_controller/) and [CAN Bus](https://esphome.io/components/canbus/#sidebar) are required.
 - You can set the USB mode for USB Type A or USB Type C on the device, if you wish to operate the USB interfaces for communications, [USB Host Interface](https://esphome.io/components/usb_host/) and [TinyUSB](https://esphome.io/components/tinyusb/) may required.
@@ -41,7 +41,7 @@ binary_sensor:
 ### Configuration variables
 
 - **powerhub_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID to PowerHub.
-- **button** (*Optional*): Detect if the top PMU button (rectangular shape) is pressed. 
+- **button** (*Optional*): Detect if the top PMU button (rectangular shape) is pressed.
   All options from [Binary Sensor](/components/binary_sensor#config-binary_sensor).
 
 ## Sensor
@@ -94,31 +94,31 @@ sensor:
 
 ### Configuration variables
 
-- **battery_voltage** (*Optional*): The voltage of the battery. 
+- **battery_voltage** (*Optional*): The voltage of the battery.
   All options from [Sensor](/components/sensor)
-- **battery_current** (*Optional*): The current of the battery. 
+- **battery_current** (*Optional*): The current of the battery.
   All options from [Sensor](/components/sensor)
-- **battery_level** (*Optional*): Report battery level in percentage. 
+- **battery_level** (*Optional*): Report battery level in percentage.
   All options from [Sensor](/components/sensor)
-- **grove_red_voltage** (*Optional*): The voltage of grove red ( Port.A ) channel. 
+- **grove_red_voltage** (*Optional*): The voltage of grove red ( Port.A ) channel.
   All options from [Sensor](/components/sensor)
-- **grove_red_current** (*Optional*): The current of grove red ( Port.A ) channel. 
+- **grove_red_current** (*Optional*): The current of grove red ( Port.A ) channel.
   All options from [Sensor](/components/sensor)
-- **grove_blue_voltage** (*Optional*): The voltage of grove blue ( Port.C ) channel. 
+- **grove_blue_voltage** (*Optional*): The voltage of grove blue ( Port.C ) channel.
   All options from [Sensor](/components/sensor)
-- **grove_blue_current** (*Optional*): The current of grove blue ( Port.C ) channel. 
+- **grove_blue_current** (*Optional*): The current of grove blue ( Port.C ) channel.
   All options from [Sensor](/components/sensor)
-- **can_voltage** (*Optional*): The voltage of CAN interface. 
+- **can_voltage** (*Optional*): The voltage of CAN interface.
   All options from [Sensor](/components/sensor)
-- **can_current** (*Optional*): The current of CAN interface. 
+- **can_current** (*Optional*): The current of CAN interface.
   All options from [Sensor](/components/sensor)
-- **rs485_voltage** (*Optional*): The voltage of RS485 interface. 
+- **rs485_voltage** (*Optional*): The voltage of RS485 interface.
   All options from [Sensor](/components/sensor)
-- **rs485_current** (*Optional*): The current of RS485 interface. 
+- **rs485_current** (*Optional*): The current of RS485 interface.
   All options from [Sensor](/components/sensor)
-- **usb_voltage** (*Optional*): The voltage of USB interface. 
+- **usb_voltage** (*Optional*): The voltage of USB interface.
   All options from [Sensor](/components/sensor)
-- **usb_current** (*Optional*): The current of USB interface. 
+- **usb_current** (*Optional*): The current of USB interface.
   All options from [Sensor](/components/sensor)
 - **powerhub_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID to PowerHub.
 
@@ -152,7 +152,7 @@ text_sensor:
 - **powerhub_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID to PowerHub.
 
 > [!NOTE]
-> The `charge_status` and `vin_status` text sensors implement a caching mechanism to avoid republishing unchanged values. 
+> The `charge_status` and `vin_status` text sensors implement a caching mechanism to avoid republishing unchanged values.
 > States are only published when the actual status changes, reducing MQTT message traffic and Home Assistant event processing.
 
 ## Switch
@@ -165,37 +165,37 @@ switch:
     channel: LED
     name: "LED Power"
     id: led_pwr_switch
-  
+
   - platform: powerhub
     channel: USB
     name: "USB Power"
     id: usb_pwr_switch
-  
+
   - platform: powerhub
     channel: GROVE_RED
     name: "Port.A Power"
     id: grove_red_pwr_switch
-  
+
   - platform: powerhub
     channel: GROVE_BLUE
     name: "Port.C Power"
     id: grove_blue_pwr_switch
-  
+
   - platform: powerhub
     channel: RS485_CAN
     name: "RS485&CAN Power"
     id: rs485_can_pwr_switch
-  
+
   - platform: powerhub
     channel: VAMETER
     name: "VAMeter Power"
     id: vameter_pwr_switch
-  
+
   - platform: powerhub
     channel: CHARGE
     name: "Charge Power"
     id: charge_pwr_switch
-  
+
   - platform: powerhub
     name: "RS485 CAN Direction"
     id: rs485_can_dir_switch
@@ -203,13 +203,13 @@ switch:
 
 ### Configuration variables
 
-- **channel** (*Required* for power channel switches): The power channel to control. 
+- **channel** (*Required* for power channel switches): The power channel to control.
   Valid values: `LED`, `USB`, `GROVE_RED`, `GROVE_BLUE`, `RS485_CAN`, `VAMETER`, `CHARGE`.
   All options from [Switch](/components/switch#config-switch).
 - **name** (*Optional*): The name of the switch.
   All options from [Switch](/components/switch#config-switch).
 - **id** (*Optional*, [ID](/guides/configuration-types#id)): An identifier for the switch.
-- **rs485_can_direction**: A special switch (without `channel`) that controls the RS485 & CAN power direction. 
+- **rs485_can_direction**: A special switch (without `channel`) that controls the RS485 & CAN power direction.
   Turn on to enable power output for RS485/CAN interface.
   All other options from [Switch](/components/switch#config-switch).
 - **powerhub_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID to PowerHub.
@@ -228,7 +228,7 @@ select:
 
 ### Configuration variables
 
-- **usb_mode** (*Optional*): Set the host/device mode of the USB Type A or USB Type C port. Note that you can't set both port to USB host mode. 
+- **usb_mode** (*Optional*): Set the host/device mode of the USB Type A or USB Type C port. Note that you can't set both port to USB host mode.
   Defaults to device mode. Values can be `Default`, `Host for USB-C` or `Host for USB-A`.
   All options from [Select](/components/select#config-select).
 - **powerhub_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID to PowerHub.
@@ -248,23 +248,23 @@ number:
 
 ### Configuration variables
 
-- **rs485_can_output_voltage** (*Optional*): Set the output voltage of the RS485 & CAN interface. 
+- **rs485_can_output_voltage** (*Optional*): Set the output voltage of the RS485 & CAN interface.
   Defaults to `3000` mV. The valid range is 3000 mV to 20000 mV with a step of 20 mV.
   The switch `rs485_can_direction` needs to be enabled for this to take effect.
   All options from [Number](/components/number#config-number).
-- **rs485_can_current_limit** (*Optional*): Set the output current limit of the RS485 & CAN interface. 
+- **rs485_can_current_limit** (*Optional*): Set the output current limit of the RS485 & CAN interface.
   Defaults to `13` mA. The valid range is 13 mA to 3000 mA.
   The switch `rs485_can_direction` needs to be enabled for this to take effect.
   All options from [Number](/components/number#config-number).
 - **powerhub_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID to PowerHub.
 
 > [!NOTE]
-> The default voltage (3000 mV / 3.0V) and current limit (13 mA) are set during initialization when the device boots. 
+> The default voltage (3000 mV / 3.0V) and current limit (13 mA) are set during initialization when the device boots.
 > These values are synchronized with the internal state, ensuring consistency between the hardware configuration and the Home Assistant frontend.
 
 ## Light
 
-Each power channel on `powerhub` is equipped with a status RGB LED to indicate the power status. 
+Each power channel on `powerhub` is equipped with a status RGB LED to indicate the power status.
 
 ```yaml
 light:
@@ -324,7 +324,7 @@ light:
 - All other options from [Light](/components/light#config-light).
 
 
-The RGB LED is designed to conveniently indicate the power status of each channel, with the readings of Sensors, you can update your Light component accordingly. 
+The RGB LED is designed to conveniently indicate the power status of each channel, with the readings of Sensors, you can update your Light component accordingly.
 
 For an example, turn on the LEDs inside the Top PMU button when boot:
 
@@ -458,7 +458,7 @@ text_sensor:
       on_value:
         - lambda: |-
             static std::string last_state = "";
-            if (last_state == x) return; 
+            if (last_state == x) return;
             last_state = x;
 
             auto call = id(led_bat_charge).turn_on();
@@ -555,7 +555,7 @@ time:
     update_interval: never
     timezone: America/Los_Angeles # Pacific
     # timezone: America/New_York # Eastern
-    
+
   - platform: homeassistant
     # instead try to synchronize via network repeatedly ...
     on_time_sync:

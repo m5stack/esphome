@@ -5,6 +5,7 @@ from esphome.components import event
 from esphome.components.axp_base import (
     CONF_AXP_ID,
     CONF_EVENT_POLL_INTERVAL,
+    CONF_EVENTS,
     AxpComponent,
 )
 import esphome.config_validation as cv
@@ -17,8 +18,6 @@ from .. import EVENT_NAMES, axp192_ns
 _LOGGER = logging.getLogger(__name__)
 
 DEPENDENCIES = ["axp192"]
-
-CONF_EVENTS = "events"
 
 AXP192Event = axp192_ns.class_("AXP192Event", event.Event, cg.Component)
 

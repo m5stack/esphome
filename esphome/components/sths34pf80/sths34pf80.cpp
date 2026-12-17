@@ -175,7 +175,8 @@ void STHS34PF80Component::setup() {
     write_byte_(REG_CTRL2, 0x00);  // back to main bank
     uint16_t readback = rb[0] | (static_cast<uint16_t>(rb1[0]) << 8);
     ESP_LOGW(TAG, "Presence threshold readback: %u (expected %u)%s", readback, presence_threshold_,
-             readback == presence_threshold_ ? " OK" : " *** MISMATCH – embedded bank write may have failed");
+             readback == presence_threshold_ ? LOG_STR_LITERAL(" OK")
+                                             : LOG_STR_LITERAL(" *** MISMATCH – embedded bank write may have failed"));
   }
 
   // 9. Reset algorithm state (clears stale presence/motion accumulators)
@@ -201,15 +202,15 @@ void STHS34PF80Component::setup() {
     ESP_LOGW(TAG, "Failed to start ODR");
   }
   ESP_LOGCONFIG(TAG, "  ODR register value: %u (~%s)", odr_,
-                odr_ == 1   ? "0.25Hz"
-                : odr_ == 2 ? "0.5Hz"
-                : odr_ == 3 ? "1Hz"
-                : odr_ == 4 ? "2Hz"
-                : odr_ == 5 ? "4Hz"
-                : odr_ == 6 ? "8Hz"
-                : odr_ == 7 ? "15Hz"
-                : odr_ == 8 ? "30Hz"
-                            : "?");
+                odr_ == 1   ? LOG_STR_LITERAL("0.25Hz")
+                : odr_ == 2 ? LOG_STR_LITERAL("0.5Hz")
+                : odr_ == 3 ? LOG_STR_LITERAL("1Hz")
+                : odr_ == 4 ? LOG_STR_LITERAL("2Hz")
+                : odr_ == 5 ? LOG_STR_LITERAL("4Hz")
+                : odr_ == 6 ? LOG_STR_LITERAL("8Hz")
+                : odr_ == 7 ? LOG_STR_LITERAL("15Hz")
+                : odr_ == 8 ? LOG_STR_LITERAL("30Hz")
+                            : LOG_STR_LITERAL("?"));
 }
 
 // ── dump_config ──────────────────────────────────────────────────────────────

@@ -4,7 +4,7 @@
 #include "../unit4relay.h"
 
 namespace esphome {
-namespace unit4relay {
+namespace m5_unit_4relay {
 
 class Unit4RelaySwitch1 : public switch_::Switch, public Component, public Parented<Unit4Relay> {
  public:
@@ -70,5 +70,5 @@ class Unit4RelaySwitch4 : public switch_::Switch, public Component, public Paren
   }
 };
 
-}  // namespace unit4relay
+}  // namespace m5_unit_4relay
 }  // namespace esphome

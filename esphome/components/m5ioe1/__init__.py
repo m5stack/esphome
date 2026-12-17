@@ -1,6 +1,7 @@
 from esphome import pins
 import esphome.codegen as cg
 from esphome.components import gpio_expander, i2c
+from esphome.components.const import CONF_PWM_FREQUENCY
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ID,
@@ -29,7 +30,6 @@ M5IOE1Component = m5ioe1_ns.class_("M5IOE1Component", cg.Component, i2c.I2CDevic
 M5IOE1GPIOPin = m5ioe1_ns.class_("M5IOE1GPIOPin", cg.GPIOPin)
 
 CONF_M5IOE1_ID = "m5ioe1_id"
-CONF_PWM_FREQUENCY = "pwm_frequency"
 CONF_PWM_POLARITY = "pwm_polarity"
 
 M5IOE1PWMPolarity = m5ioe1_ns.enum("M5IOE1PWMPolarity")

@@ -22,7 +22,7 @@ AUTO_LOAD = ["socket"]
 byte_vector = cg.std_vector.template(cg.uint8)
 peer_address_t = cg.std_ns.class_("array").template(cg.uint8, 6)
 
-espnow_ns = cg.esphome_ns.namespace("espnow")
+espnow_ns = cg.esphome_ns.namespace("m5_switchc6")
 ESPNowComponent = espnow_ns.class_("ESPNowComponent", cg.Component)
 
 # Handler interfaces that other components can use to register callbacks

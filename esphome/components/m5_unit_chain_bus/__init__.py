@@ -1,6 +1,7 @@
 from esphome import automation
 import esphome.codegen as cg
 from esphome.components import m5_chain_base, uart
+from esphome.components.const import CONF_PULL
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ADDRESS,
@@ -21,7 +22,6 @@ DOMAIN = "m5_unit_chain_bus"
 MULTI_CONF = True
 
 CONF_M5_UNIT_CHAIN_BUS_ID = "m5_unit_chain_bus_id"
-CONF_PULL = "pull"
 CONF_REGISTER = "register"
 CONF_REGISTER_SIZE = "register_size"
 CONF_TRIGGER = "trigger"

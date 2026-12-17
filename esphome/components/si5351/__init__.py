@@ -1,7 +1,7 @@
 """Si5351 I2C programmable clock generator.
 
 The YAML describes the *frequency plan*; every register value is derived at
-code generation time by :mod:`esphome.components.si5351.si5351_plan`, so the
+code generation time by :mod:`.si5351_plan`, so the
 device itself only has to write a pre-computed table (see AN619).
 """
 
@@ -11,8 +11,18 @@ import re
 from esphome import automation, pins
 import esphome.codegen as cg
 from esphome.components import i2c
+from esphome.components.const import CONF_DRIVE_STRENGTH
 import esphome.config_validation as cv
-from esphome.const import CONF_ADDRESS, CONF_CHANNEL, CONF_FREQUENCY, CONF_ID
+from esphome.const import (
+    CONF_ADDRESS,
+    CONF_CHANNEL,
+    CONF_FREQUENCY,
+    CONF_ID,
+    CONF_INVERTED,
+    CONF_PIN,
+    CONF_SOURCE,
+    CONF_VARIANT,
+)
 
 from . import si5351_plan
 from .si5351_plan import PlanError
@@ -29,16 +39,13 @@ Si5351Component = si5351_ns.class_("Si5351Component", cg.Component, i2c.I2CDevic
 SetFrequencyAction = si5351_ns.class_("SetFrequencyAction", automation.Action)
 
 CONF_SI5351_ID = "si5351_id"
-CONF_VARIANT = "variant"
 CONF_PACKAGE = "package"
 CONF_CRYSTAL = "crystal"
 CONF_CLKIN = "clkin"
 CONF_PLL_A = "pll_a"
 CONF_PLL_B = "pll_b"
 CONF_CLOCKS = "clocks"
-CONF_CLK = "pin"
 CONF_PLL = "pll"
-CONF_SOURCE = "source"
 CONF_VCO = "vco"
 CONF_INTEGER_MODE = "integer_mode"
 CONF_SPREAD_SPECTRUM = "spread_spectrum"
@@ -47,8 +54,6 @@ CONF_PROFILE = "profile"
 CONF_AMOUNT = "amount"
 CONF_PULL_RANGE = "pull_range"
 CONF_LOAD_CAPACITANCE = "load_capacitance"
-CONF_DRIVE_STRENGTH = "drive_strength"
-CONF_INVERTED = "inverted"
 CONF_R_DIVIDER = "r_divider"
 CONF_DISABLED_STATE = "disabled_state"
 CONF_PHASE_OFFSET = "phase_offset"
@@ -207,7 +212,7 @@ PLL_SCHEMA = cv.Schema(
 
 CLOCK_SCHEMA = cv.Schema(
     {
-        cv.Required(CONF_CLK): validate_clock_pin,
+        cv.Required(CONF_PIN): validate_clock_pin,
         cv.Optional(CONF_FREQUENCY): cv.All(
             cv.frequency,
             cv.Range(min=si5351_plan.OUTPUT_MIN_HZ, max=si5351_plan.OUTPUT_MAX_HZ),
@@ -231,7 +236,7 @@ CLOCK_SCHEMA = cv.Schema(
 
 #: Plan used when ``clocks`` is omitted. It reproduces the original hard coded
 #: behaviour of this component: a 27 MHz crystal with CLK1 at 6.144 MHz.
-LEGACY_CLOCK = CLOCK_SCHEMA({CONF_CLK: 1, CONF_FREQUENCY: 6.144e6})
+LEGACY_CLOCK = CLOCK_SCHEMA({CONF_PIN: 1, CONF_FREQUENCY: 6.144e6})
 
 
 def _clocks(config):
@@ -303,21 +308,21 @@ def _validate_clocks(config):
     has_clkin = VARIANTS[config[CONF_VARIANT]][0]
 
     for clock in _clocks(config):
-        if clock[CONF_CLK] >= limit:
+        if clock[CONF_PIN] >= limit:
             raise cv.Invalid(
-                f"CLK{clock[CONF_CLK]} is not available in the {package} package, "
+                f"CLK{clock[CONF_PIN]} is not available in the {package} package, "
                 f"only CLK0..CLK{limit - 1} exist"
             )
         if clock[CONF_SOURCE] == "clkin" and not has_clkin:
             raise cv.Invalid("CLKIN bypass is only available on the Si5351C")
         if clock[CONF_SOURCE] != "multisynth" and CONF_FREQUENCY in clock:
             raise cv.Invalid(
-                f"CLK{clock[CONF_CLK]} bypasses the synthesis stages, so its frequency "
+                f"CLK{clock[CONF_PIN]} bypasses the synthesis stages, so its frequency "
                 "is determined by the reference and must not be set"
             )
         if clock[CONF_SOURCE] == "multisynth" and CONF_FREQUENCY not in clock:
             raise cv.Invalid(
-                f"CLK{clock[CONF_CLK]} needs a frequency when it is driven by the "
+                f"CLK{clock[CONF_PIN]} needs a frequency when it is driven by the "
                 "multisynth"
             )
     _build_plan(config)
@@ -371,7 +376,7 @@ def _build_plan(config):
         pll = clock.get(CONF_PLL)
         clocks.append(
             si5351_plan.ClockRequest(
-                index=clock[CONF_CLK],
+                index=clock[CONF_PIN],
                 frequency=frequency,
                 pll=None if pll is None else ("a", "b").index(pll),
                 source=source,

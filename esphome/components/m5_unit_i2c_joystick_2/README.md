@@ -164,7 +164,7 @@ sensor:
     mode: OFFSET_12BIT
     update_interval: 100ms
     filters:
-      - delta: 3.0 
+      - delta: 3.0
 
 binary_sensor:
   - platform: i2c_joystick_2

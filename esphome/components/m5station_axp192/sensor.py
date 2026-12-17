@@ -1,13 +1,17 @@
 import esphome.codegen as cg
 from esphome.components import i2c, sensor
 import esphome.config_validation as cv
-from esphome.const import CONF_BATTERY_LEVEL, CONF_ID, ICON_BATTERY, UNIT_PERCENT
+from esphome.const import (
+    CONF_BATTERY_LEVEL,
+    CONF_BRIGHTNESS,
+    CONF_ID,
+    ICON_BATTERY,
+    UNIT_PERCENT,
+)
 
 from . import M5StationAXP192Component
 
 DEPENDENCIES = ["i2c"]
-
-CONF_BRIGHTNESS = "brightness"
 
 
 CONFIG_SCHEMA = (

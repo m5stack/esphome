@@ -3,7 +3,7 @@ from esphome.components import binary_sensor
 import esphome.config_validation as cv
 from esphome.const import CONF_BUTTON
 
-from .. import BASE_SCHEMA, CONF_POWER_HUB_ID
+from .. import BASE_SCHEMA, CONF_POWERHUB_ID
 
 DEPENDENCIES = ["m5_powerhub"]
 
@@ -20,7 +20,7 @@ CONFIG_SCHEMA = cv.Schema(
 
 
 async def to_code(config):
-    powerhub = await cg.get_variable(config[CONF_POWER_HUB_ID])
+    powerhub = await cg.get_variable(config[CONF_POWERHUB_ID])
 
     if CONF_BUTTON in config:
         sens = await binary_sensor.new_binary_sensor(config[CONF_BUTTON])

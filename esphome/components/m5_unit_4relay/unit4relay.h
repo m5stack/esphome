@@ -13,7 +13,7 @@
 #endif
 
 namespace esphome {
-namespace unit4relay {
+namespace m5_unit_4relay {
 
 class Unit4Relay : public i2c::I2CDevice, public Component {
 #ifdef USE_SWITCH
@@ -32,5 +32,5 @@ class Unit4Relay : public i2c::I2CDevice, public Component {
   void set_relay_by_index(uint8_t index, bool en);
 };
 
-}  // namespace unit4relay
+}  // namespace m5_unit_4relay
 }  // namespace esphome

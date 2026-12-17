@@ -3,7 +3,7 @@ from esphome.components import light
 import esphome.config_validation as cv
 from esphome.const import CONF_CHANNEL, CONF_OUTPUT_ID
 
-from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns
+from .. import BASE_SCHEMA, CONF_POWERHUB_ID, powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_powerhub"]
@@ -39,5 +39,5 @@ CONFIG_SCHEMA = (
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_OUTPUT_ID])
     await light.register_light(var, config)
-    await cg.register_parented(var, config[CONF_POWER_HUB_ID])
+    await cg.register_parented(var, config[CONF_POWERHUB_ID])
     cg.add(var.set_channel(config[CONF_CHANNEL]))

@@ -2,7 +2,7 @@
 
 #include "esphome/core/log.h"
 
-namespace esphome::m5unit_encoder {
+namespace esphome::m5_unit_encoder {
 
 ESPHOME_LOG_TAG(TAG, "m5unit_encoder.output");
 
@@ -14,4 +14,4 @@ void M5UnitEncoderLedOutput::write_state(float state) {
   this->parent_->set_led_channel(this->led_index_, this->channel_, state);
 }
 
-}  // namespace esphome::m5unit_encoder
+}  // namespace esphome::m5_unit_encoder

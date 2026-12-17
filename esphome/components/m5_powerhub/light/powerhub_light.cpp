@@ -2,7 +2,7 @@
 #include "esphome/core/progmem.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 ESPHOME_LOG_TAG(TAG, "powerhub.light");
 /// @brief convert the float input to (0 - scale_factor) uint8_t value
@@ -77,5 +77,5 @@ void PowerHubLight::write_state(light::LightState *state) {
   state->publish_state();
 }
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

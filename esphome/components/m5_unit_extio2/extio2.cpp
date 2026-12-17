@@ -4,7 +4,7 @@
 #include "esphome/core/log.h"
 #include "esphome/core/progmem.h"
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 ESPHOME_LOG_TAG(TAG, "extio2");
 // Register base addresses (per-pin, offset by pin number 0~7)
@@ -117,8 +117,8 @@ void EXTIO2Component::loop() { this->reset_pin_cache_(); }
 void EXTIO2Component::dump_config() {
   ESP_LOGCONFIG(TAG,
                 "EXTIO2: \n"
-                "PWM Frequency %s\n"
-                "Firmware version: %d\n",
+                " PWM Frequency %s\n"
+                " Firmware version: %d\n",
                 LOG_STR_ARG(pwm_freq_to_string(this->freq_)), this->firm_ver_);
   LOG_I2C_DEVICE(this);
   if (this->is_failed()) {
@@ -406,4 +406,4 @@ void EXTIO2Component::write_servo16_(uint8_t pin, uint16_t us) {
   this->status_clear_warning();
 }
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

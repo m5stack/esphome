@@ -18,6 +18,7 @@ The providers this component ships with live in the platform files:
 from typing import Any
 
 import esphome.codegen as cg
+from esphome.components.const import CONF_MIN_VOLTAGE
 import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_MAX_VOLTAGE, CONF_STARTUP_DELAY, CONF_VOLTAGE
 from esphome.cpp_generator import MockObj, MockObjClass
@@ -29,7 +30,6 @@ IS_PLATFORM_COMPONENT = True
 
 CONF_ALWAYS_ON = "always_on"
 CONF_BOOT_ON = "boot_on"
-CONF_MIN_VOLTAGE = "min_voltage"
 
 regulator_ns = cg.esphome_ns.namespace("regulator")
 Regulator = regulator_ns.class_("Regulator", cg.Component)

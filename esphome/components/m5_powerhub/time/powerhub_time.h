@@ -4,7 +4,7 @@
 #include "../powerhub.h"
 
 namespace esphome {
-namespace powerhub {
+namespace m5_powerhub {
 
 class PowerHubTime : public time::RealTimeClock, public Parented<PowerHub> {
  public:
@@ -23,5 +23,5 @@ template<typename... Ts> class ReadAction : public Action<Ts...>, public Parente
   void play(Ts... x) override { this->parent_->read_time(); }
 };
 
-}  // namespace powerhub
+}  // namespace m5_powerhub
 }  // namespace esphome

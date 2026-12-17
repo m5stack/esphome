@@ -3,7 +3,7 @@
 #include "esphome/core/hal.h"
 
 namespace esphome {
-namespace unit_scroll {
+namespace m5_unit_scroll {
 
 ESPHOME_LOG_TAG(TAG, "unit_scroll");
 void UnitScrollComponent::setup() {
@@ -31,7 +31,7 @@ void UnitScrollComponent::setup() {
   ESP_LOGD(TAG, "RGB color set to: (%d,%d,%d)", this->initial_rgb_r_, this->initial_rgb_g_, this->initial_rgb_b_);
 
   this->set_direction(this->initial_direction_);
-  ESP_LOGD(TAG, "Direction set to: %s", this->initial_direction_ ? "BA" : "AB");
+  ESP_LOGD(TAG, "Direction set to: %s", this->initial_direction_ ? LOG_STR_LITERAL("BA") : LOG_STR_LITERAL("AB"));
 }
 
 void UnitScrollComponent::dump_config() {
@@ -172,5 +172,5 @@ void UnitScrollSensor::dump_config() {
   LOG_UPDATE_INTERVAL(this);
 }
 
-}  // namespace unit_scroll
+}  // namespace m5_unit_scroll
 }  // namespace esphome

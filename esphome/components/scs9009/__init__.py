@@ -3,8 +3,6 @@ from esphome.components import uart
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
-from .. import ftservo as ftservo
-
 DEPENDENCIES = ["uart"]
 DOMAIN = "scs9009"
 

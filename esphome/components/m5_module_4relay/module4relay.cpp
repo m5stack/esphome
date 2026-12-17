@@ -3,7 +3,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace module4relay {
+namespace m5_module_4relay {
 
 ESPHOME_LOG_TAG(TAG, "module4relay");
 static const uint8_t REG_RELAY_CTRL = 0x10;
@@ -55,5 +55,5 @@ void Module4Relay::set_relay_by_index(uint8_t index, bool en) {
   }
 }
 
-}  // namespace module4relay
+}  // namespace m5_module_4relay
 }  // namespace esphome

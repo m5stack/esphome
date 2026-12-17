@@ -1,5 +1,4 @@
-#ifndef M5STATION_AXP192_H
-#define M5STATION_AXP192_H
+#pragma once
 
 #include "esphome/core/component.h"
 #include "esphome/components/sensor/sensor.h"
@@ -54,5 +53,3 @@ class M5StationAXP192Component : public PollingComponent, public i2c::I2CDevice 
 
 }  // namespace m5station_axp192
 }  // namespace esphome
-
-#endif  // M5STATION_AXP192_H

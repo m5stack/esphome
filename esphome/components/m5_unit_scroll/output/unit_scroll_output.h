@@ -4,7 +4,7 @@
 #include "../unit_scroll_sensor.h"
 
 namespace esphome {
-namespace unit_scroll {
+namespace m5_unit_scroll {
 
 // Output channel enumeration
 enum OutputChannel {
@@ -25,5 +25,5 @@ class UnitScrollOutput final : public output::FloatOutput, public Component {
   OutputChannel channel_{RGB_RED};
 };
 
-}  // namespace unit_scroll
+}  // namespace m5_unit_scroll
 }  // namespace esphome

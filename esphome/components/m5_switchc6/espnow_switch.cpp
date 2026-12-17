@@ -6,7 +6,7 @@
 #include <cinttypes>
 
 namespace esphome {
-namespace m5stack_switchc6 {
+namespace m5_switchc6 {
 
 ESPHOME_LOG_TAG(TAG, "m5stack_switchc6");
 
@@ -23,7 +23,7 @@ void ESPNowSwitch::dump_config() {
 }
 
 void ESPNowSwitch::write_state(bool state) {
-  ESP_LOGD(TAG, "Setting switch to %s", state ? "ON" : "OFF");
+  ESP_LOGD(TAG, "Setting switch to %s", state ? LOG_STR_LITERAL("ON") : LOG_STR_LITERAL("OFF"));
 
   // 设置命令：1 = ON, 0 = OFF
   std::string cmd = state ? "1" : "0";
@@ -116,5 +116,5 @@ void ESPNowSwitch::loop() {
   }
 }
 
-}  // namespace m5stack_switchc6
+}  // namespace m5_switchc6
 }  // namespace esphome

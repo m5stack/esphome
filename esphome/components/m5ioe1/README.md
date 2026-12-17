@@ -106,12 +106,12 @@ PWM physical pin layout:
 | PWM_3 | IO11     |         10 |
 | PWM_4 | IO10     |          9 |
 
-> [!NOTE]  
+> [!NOTE]
 > GPIO functionality is disabled when pins are configured as PWM outputs.
 
 ## Light
 
-The M5IOE1 supports addressable RGB LEDs (NeoPixel) with up to 32 LEDs. The internal driver uses RGB565 format. Connect the addressable light to `Pin 14` 
+The M5IOE1 supports addressable RGB LEDs (NeoPixel) with up to 32 LEDs. The internal driver uses RGB565 format. Connect the addressable light to `Pin 14`
 
 ```yaml
 light:
@@ -150,7 +150,7 @@ sensor:
     update_interval: 60s
     name: "M5IOE1 ADC Channel 2"
 
-  # ADC Reference voltage 
+  # ADC Reference voltage
   - platform: m5ioe1
     name: "ADC Reference Voltage"
     type: adc
@@ -191,7 +191,7 @@ ADC physical pin layout:
 | ADC_3 | IO5      |          4 |
 | ADC_4 | IO7      |          6 |
 
-> [!NOTE]  
+> [!NOTE]
 > GPIO functionality is disabled when pins are configured as ADC inputs.
 
 
@@ -299,7 +299,7 @@ sensor:
     update_interval: 10s
     name: "M5IOE1 ADC 2"
 
-  # ADC Reference voltage 
+  # ADC Reference voltage
   - platform: m5ioe1
     name: "ADC Reference Voltage"
     type: adc

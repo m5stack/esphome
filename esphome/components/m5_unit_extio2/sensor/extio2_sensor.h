@@ -4,7 +4,7 @@
 #include "../extio2.h"
 #include "esphome/core/helpers.h"
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 enum EXTIO2ADCChannel { ADC_0 = 0, ADC_1 = 1, ADC_2 = 2, ADC_3 = 3, ADC_4 = 4, ADC_5 = 5, ADC_6 = 6, ADC_7 = 7 };
 
@@ -24,4 +24,4 @@ class EXTIO2Sensor : public sensor::Sensor, public PollingComponent, public Pare
   EXTIO2ADCResolution resolution_{ADC_8BIT};
 };
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

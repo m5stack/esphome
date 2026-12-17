@@ -1,19 +1,18 @@
 import esphome.codegen as cg
 from esphome.components import switch
+from esphome.components.const import (
+    CONF_RELAY_1,
+    CONF_RELAY_2,
+    CONF_RELAY_3,
+    CONF_RELAY_4,
+)
 import esphome.config_validation as cv
 from esphome.const import DEVICE_CLASS_SWITCH, ICON_FLASH
 
-from .. import BASE_SCHEMA, CONF_UNIT_4_RELAY_ID, unit4relay_ns
+from .. import BASE_SCHEMA, CONF_UNIT4RELAY_ID, unit4relay_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_unit_4relay"]
-
-
-CONF_RELAY_1 = "relay_1"
-CONF_RELAY_2 = "relay_2"
-CONF_RELAY_3 = "relay_3"
-CONF_RELAY_4 = "relay_4"
-
 
 Unit4RelaySwitch1 = unit4relay_ns.class_(
     "Unit4RelaySwitch1", switch.Switch, cg.Component
@@ -61,7 +60,7 @@ CONFIG_SCHEMA = cv.Schema(
 
 async def to_code(config):
 
-    relayhub = await cg.get_variable(config[CONF_UNIT_4_RELAY_ID])
+    relayhub = await cg.get_variable(config[CONF_UNIT4RELAY_ID])
 
     for switch_type in [
         CONF_RELAY_1,

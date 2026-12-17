@@ -1,6 +1,6 @@
 import esphome.codegen as cg
 from esphome.components import switch
-from esphome.components.axp_base import CONF_AXP_ID, AxpComponent
+from esphome.components.axp_base import CONF_AXP_ID, CONF_GAUGE, AxpComponent
 from esphome.components.axp_base.rails import (
     CONF_RAIL,
     final_validate_rail_claims,
@@ -15,7 +15,6 @@ from .. import RAIL_CHANNELS, axp192_ns
 DEPENDENCIES = ["axp192"]
 
 CONF_CHARGING = "charging"
-CONF_GAUGE = "gauge"
 
 AXP192Switch = axp192_ns.class_("AXP192Switch", switch.Switch, cg.Component)
 AXP192FlagSwitch = axp192_ns.class_("AXP192FlagSwitch", switch.Switch, cg.Component)

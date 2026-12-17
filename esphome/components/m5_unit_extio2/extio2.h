@@ -7,7 +7,7 @@
 #include "esphome/components/i2c/i2c.h"
 #include "esphome/components/gpio_expander/cached_gpio.h"
 
-namespace esphome::extio2 {
+namespace esphome::m5_unit_extio2 {
 
 enum EXTIO2PWMFrequency { FREQ_2KHZ = 0, FREQ_1KHZ = 1, FREQ_500HZ = 2, FREQ_250HZ = 3, FREQ_125HZ = 4 };
 
@@ -116,4 +116,4 @@ class EXTIO2Pin : public GPIOPin, public Parented<EXTIO2Component> {
   gpio::Flags flags_;
 };
 
-}  // namespace esphome::extio2
+}  // namespace esphome::m5_unit_extio2

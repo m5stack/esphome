@@ -4,7 +4,7 @@
 #include "../m5unit_encoder.h"
 
 namespace esphome {
-namespace m5unit_encoder {
+namespace m5_unit_encoder {
 
 class M5UnitEncoderLedOutput final : public output::FloatOutput {
  public:
@@ -20,5 +20,5 @@ class M5UnitEncoderLedOutput final : public output::FloatOutput {
   LedColorChannel channel_{LED_RED};
 };
 
-}  // namespace m5unit_encoder
+}  // namespace m5_unit_encoder
 }  // namespace esphome

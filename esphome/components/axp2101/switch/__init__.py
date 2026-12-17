@@ -1,6 +1,6 @@
 import esphome.codegen as cg
 from esphome.components import switch
-from esphome.components.axp_base import CONF_AXP_ID, AxpComponent
+from esphome.components.axp_base import CONF_AXP_ID, CONF_GAUGE, AxpComponent
 from esphome.components.axp_base.rails import (
     CONF_RAIL,
     final_validate_rail_claims,
@@ -15,7 +15,6 @@ from .. import RAIL_CHANNELS, axp2101_ns
 DEPENDENCIES = ["axp2101"]
 
 CONF_CHARGING = "charging"
-CONF_GAUGE = "gauge"
 CONF_DCDC_UVP_SHUTDOWN = "dcdc_uvp_shutdown"
 CONF_TS_EXTERNAL_INPUT = "ts_external_input"
 

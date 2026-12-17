@@ -3,7 +3,7 @@ from esphome.components import switch
 import esphome.config_validation as cv
 from esphome.const import CONF_CHANNEL, ICON_POWER
 
-from .. import BASE_SCHEMA, CONF_POWER_HUB_ID, powerhub_ns
+from .. import BASE_SCHEMA, CONF_POWERHUB_ID, powerhub_ns
 
 CODEOWNERS = ["@m5stack"]
 DEPENDENCIES = ["m5_powerhub"]
@@ -60,6 +60,6 @@ def CONFIG_SCHEMA(config):
 async def to_code(config):
     var = await switch.new_switch(config)
     await cg.register_component(var, config)
-    await cg.register_parented(var, config[CONF_POWER_HUB_ID])
+    await cg.register_parented(var, config[CONF_POWERHUB_ID])
     if CONF_CHANNEL in config:
         cg.add(var.set_channel(config[CONF_CHANNEL]))

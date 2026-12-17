@@ -6,7 +6,7 @@
 #include "esphome/core/log.h"
 
 namespace esphome {
-namespace espnow {
+namespace m5_switchc6 {
 
 ESPHOME_LOG_TAG(TAG, "espnow.transport");
 bool ESPNowTransport::should_send() { return this->parent_ != nullptr && !this->parent_->is_failed(); }
@@ -22,7 +22,7 @@ void ESPNowTransport::setup() {
 
   ESP_LOGI(TAG,
            "Registering ESP-NOW handlers\n"
-           "Peer address: %02X:%02X:%02X:%02X:%02X:%02X",
+           " Peer address: %02X:%02X:%02X:%02X:%02X:%02X",
            this->peer_address_[0], this->peer_address_[1], this->peer_address_[2], this->peer_address_[3],
            this->peer_address_[4], this->peer_address_[5]);
 
@@ -87,7 +87,7 @@ bool ESPNowTransport::on_broadcasted(const ESPNowRecvInfo &info, const uint8_t *
   return false;  // Allow other handlers to run
 }
 
-}  // namespace espnow
+}  // namespace m5_switchc6
 }  // namespace esphome
 
 #endif  // USE_ESP32
