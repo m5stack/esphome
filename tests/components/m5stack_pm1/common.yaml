@@ -1,7 +1,7 @@
 m5stack_pm1:
   id: m5stack_pm1_hub
   i2c_id: i2c_bus
-  interrupt_pin: GPIO2
+  interrupt_pin: GPIO13
   interrupt_gpio: 4
 
 binary_sensor:

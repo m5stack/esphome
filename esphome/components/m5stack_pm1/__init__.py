@@ -16,7 +16,7 @@ from esphome.const import (
     CONF_PULLDOWN,
     CONF_PULLUP,
 )
-from esphome.core import CORE
+from esphome.core import core_data_accessor
 from esphome.cpp_generator import MockObj
 from esphome.types import ConfigType
 
@@ -55,8 +55,11 @@ class M5StackPM1HubPins:
     interrupt: int = 0
 
 
+_get_hubs = core_data_accessor(DOMAIN, dict)
+
+
 def _hub_pins(hub_id: str) -> M5StackPM1HubPins:
-    hubs = CORE.data.setdefault(DOMAIN, {})
+    hubs = _get_hubs()
     if hub_id not in hubs:
         hubs[hub_id] = M5StackPM1HubPins()
     return hubs[hub_id]
