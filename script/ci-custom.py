@@ -328,6 +328,8 @@ def highlight(s):
         # Shared C wire header (byte-identical with the co-processor firmware);
         # these are protocol constants and constexpr is C++-only.
         "esphome/components/esp32_hosted/esp_now_hosted_rpc.h",
+        # mbedTLS user config: its settings are preprocessor macros.
+        "esphome/espidf/psa_user_config.h",
     ],
 )
 def lint_no_defines(fname, match):
@@ -962,7 +964,7 @@ def lint_new_constant_in_multiple_files() -> list[str]:
 # Maximum allowed CONF_ constants in esphome/const.py.
 # This file is frozen — new constants go in esphome/components/const/__init__.py.
 # Decrease this number when constants are moved out of const.py.
-CONST_PY_MAX_CONF = 1027
+CONST_PY_MAX_CONF = 1022
 
 
 @lint_content_check(include=["esphome/const.py"])
