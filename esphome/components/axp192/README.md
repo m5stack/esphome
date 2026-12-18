@@ -55,6 +55,7 @@ Every key is optional. Values are read once per hub `update_interval`.
 | Key | Unit |
 | --- | --- |
 | `battery_voltage` | V |
+| `battery_level` | % |
 | `battery_charge_current` | A |
 | `battery_discharge_current` | A |
 | `battery_power` | W |
@@ -64,9 +65,10 @@ Every key is optional. Values are read once per hub `update_interval`.
 | `ts_voltage` | V |
 | `die_temperature` | °C |
 
-The AXP192 counts coulombs but does not compute a state of charge, so there is no
-`battery_level` key: a percentage has to be derived from the coulomb counters by
-the user rather than read from a register.
+The AXP192 has no state of charge register. `battery_level` is an estimate
+derived from the battery voltage and charge current, using the same curve as
+M5Unified's AXP192 driver. The component reports nothing while no battery is
+present, and clamps the result to 0–100%.
 
 `gpio0_voltage` to `gpio3_voltage` exist in the model table and can be read
 through the hub API, but they are not offered as sensors, because measuring one
@@ -242,7 +244,7 @@ processor on boards that wire it up.
 | One `sensor:` entry with `battery_level`, `usb_voltage`, `usb_current`, `internal_temperature`, `battery_connected`, `battery_in_active_mode`, `over_temperature`, `low_charge_current` | Separate `sensor:` and `binary_sensor:` platforms; `usb_*` is now `vbus_*`; `internal_temperature` is `die_temperature` |
 | `output:` with `channel: ALDO1` … `DLDO3` | `rail:` with `DCDC1`–`DCDC3`, `LDO2`, `LDO3`, `LDOIO0`, `EXTEN` |
 | `switch:` with `led_pwr` / `vibration_motor` | `rail:` switches, or `pin:` GPIOs on the expander |
-| Battery percentage estimated from voltage and current | Removed: the chip has no state of charge register |
+| Battery percentage estimated from voltage and current with calibration keys | `battery_level` uses the fixed M5Unified voltage and charge-current estimate; the calibration keys are removed |
 
 The AXP192 has no ALDO or DLDO outputs at all; those rails belong to the AXP2101.
 On board definitions copied from AXP2101 examples, `ALDO3` maps to `LDO3` and

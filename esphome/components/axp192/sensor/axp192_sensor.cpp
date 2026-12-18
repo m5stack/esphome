@@ -48,4 +48,13 @@ bool AXP192AdcSensor::read_value_(float &value) {
   return !std::isnan(value);
 }
 
+bool AXP192BatteryLevelSensor::read_value_(float &value) {
+  uint8_t percent = 0;
+  if (!this->parent_->read_battery_level(percent)) {
+    return false;
+  }
+  value = percent;
+  return true;
+}
+
 }  // namespace esphome::axp192

@@ -11,20 +11,25 @@ from esphome.components.axp_base.entities import (
     add_entities,
     forward_update_interval,
     schema,
+    state_of_charge as _state_of_charge,
 )
 import esphome.config_validation as cv
 from esphome.const import (
+    CONF_BATTERY_LEVEL,
     CONF_BATTERY_VOLTAGE,
     CONF_UPDATE_INTERVAL,
+    DEVICE_CLASS_BATTERY,
     DEVICE_CLASS_CURRENT,
     DEVICE_CLASS_POWER,
     DEVICE_CLASS_TEMPERATURE,
     DEVICE_CLASS_VOLTAGE,
     ENTITY_CATEGORY_DIAGNOSTIC,
+    ICON_BATTERY,
     ICON_THERMOMETER,
     STATE_CLASS_MEASUREMENT,
     UNIT_AMPERE,
     UNIT_CELSIUS,
+    UNIT_PERCENT,
     UNIT_VOLT,
     UNIT_WATT,
 )
@@ -35,8 +40,10 @@ DEPENDENCIES = ["axp192"]
 
 AXP192Sensor = axp192_ns.class_("AXP192Sensor", sensor.Sensor, cg.Component)
 AXP192AdcSensor = axp192_ns.class_("AXP192AdcSensor", AXP192Sensor)
+AXP192BatteryLevelSensor = axp192_ns.class_("AXP192BatteryLevelSensor", AXP192Sensor)
 
 adc = partial(_adc, AXP192AdcSensor)
+state_of_charge = partial(_state_of_charge, AXP192BatteryLevelSensor)
 
 CONF_ACIN_VOLTAGE = "acin_voltage"
 CONF_ACIN_CURRENT = "acin_current"
@@ -61,6 +68,13 @@ SENSORS = {
         device_class=DEVICE_CLASS_VOLTAGE,
         state_class=STATE_CLASS_MEASUREMENT,
         accuracy_decimals=3,
+    ),
+    CONF_BATTERY_LEVEL: state_of_charge(
+        unit_of_measurement=UNIT_PERCENT,
+        device_class=DEVICE_CLASS_BATTERY,
+        state_class=STATE_CLASS_MEASUREMENT,
+        accuracy_decimals=0,
+        icon=ICON_BATTERY,
     ),
     CONF_BATTERY_CHARGE_CURRENT: adc(
         "battery_charge_current",

@@ -95,4 +95,28 @@ TEST_F(Axp192Test, HubPollRefreshesStatusAndSensorsTogether) {
   EXPECT_TRUE(this->axp_.status_bit(present->bit));
 }
 
+TEST_F(Axp192Test, BatteryLevelSensorPublishesTheEstimate) {
+  this->bus_.poke(0x01, 0x20);  // battery present
+  ASSERT_TRUE(this->axp_.update_status());
+  this->bus_.poke(0x78, static_cast<uint8_t>(3454 >> 4));
+  this->bus_.poke(0x79, static_cast<uint8_t>(3454 & 0x0F));
+
+  AXP192BatteryLevelSensor sensor;
+  sensor.set_parent(&this->axp_);
+  sensor.publish_from_chip();
+
+  ASSERT_TRUE(sensor.has_state());
+  EXPECT_NEAR(sensor.state, 60.0f, 0.001f);
+}
+
+TEST_F(Axp192Test, BatteryLevelSensorStaysSilentWithoutABattery) {
+  ASSERT_TRUE(this->axp_.update_status());
+
+  AXP192BatteryLevelSensor sensor;
+  sensor.set_parent(&this->axp_);
+  sensor.publish_from_chip();
+
+  EXPECT_FALSE(sensor.has_state());
+}
+
 }  // namespace esphome::axp192::testing

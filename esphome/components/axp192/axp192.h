@@ -30,6 +30,14 @@ class AXP192 : public axp_base::AxpComponent {
   bool digital_read(uint8_t pin);
   void digital_write(uint8_t pin, bool value);
 
+  /// Estimate the remaining battery level in percent.
+  ///
+  /// The AXP192 has no state of charge register. This uses the voltage curve
+  /// and charge-current adjustment from M5Unified's AXP192 driver, with the
+  /// result clamped to 0..100. Returns false when no battery is present, the
+  /// status cache is not valid, or the bus read fails.
+  bool read_battery_level(uint8_t &percent);
+
   void dump_config() override;
 };
 

@@ -617,4 +617,69 @@ TEST_F(Axp192Test, SelectsAndNumbersPointAtTheirOwnRegisters) {
   }
 }
 
+TEST_F(Axp192Test, BatteryLevelUsesTheM5UnifiedVoltageCurve) {
+  this->bus_.poke(0x01, 0x20);  // battery present
+  ASSERT_TRUE(this->axp_.update_status());
+
+  // 3454 raw counts at 1.1 mV per count is 3.7994 V. The upper part of the
+  // vendor curve maps it to 60%.
+  this->bus_.poke(0x78, static_cast<uint8_t>(3454 >> 4));
+  this->bus_.poke(0x79, static_cast<uint8_t>(3454 & 0x0F));
+  uint8_t percent = 0xFF;
+  ASSERT_TRUE(this->axp_.read_battery_level(percent));
+  EXPECT_EQ(percent, 60u);
+
+  // 3000 raw counts is 3.3 V, in the flatter lower part of the curve.
+  this->bus_.poke(0x78, static_cast<uint8_t>(3000 >> 4));
+  this->bus_.poke(0x79, static_cast<uint8_t>(3000 & 0x0F));
+  ASSERT_TRUE(this->axp_.read_battery_level(percent));
+  EXPECT_EQ(percent, 8u);
+}
+
+TEST_F(Axp192Test, BatteryLevelAccountsForChargeCurrent) {
+  this->bus_.poke(0x01, 0x20);  // battery present
+  ASSERT_TRUE(this->axp_.update_status());
+  this->bus_.poke(0x78, static_cast<uint8_t>(3454 >> 4));
+  this->bus_.poke(0x79, static_cast<uint8_t>(3454 & 0x0F));
+
+  // 16 raw counts is 8 mA; at this value the estimate is not reduced.
+  this->bus_.poke(0x7A, static_cast<uint8_t>(16 >> 5));
+  this->bus_.poke(0x7B, static_cast<uint8_t>(16 & 0x1F));
+  uint8_t percent = 0xFF;
+  ASSERT_TRUE(this->axp_.read_battery_level(percent));
+  EXPECT_EQ(percent, 60u);
+
+  // One count above the threshold subtracts 16 percentage points.
+  this->bus_.poke(0x7A, static_cast<uint8_t>(17 >> 5));
+  this->bus_.poke(0x7B, static_cast<uint8_t>(17 & 0x1F));
+  ASSERT_TRUE(this->axp_.read_battery_level(percent));
+  EXPECT_EQ(percent, 44u);
+
+  // A low battery being charged is clamped at zero instead of going negative.
+  this->bus_.poke(0x78, static_cast<uint8_t>(3000 >> 4));
+  this->bus_.poke(0x79, static_cast<uint8_t>(3000 & 0x0F));
+  ASSERT_TRUE(this->axp_.read_battery_level(percent));
+  EXPECT_EQ(percent, 0u);
+}
+
+TEST_F(Axp192Test, BatteryLevelIsClampedAndNeedsABattery) {
+  // The status cache has been read, but the battery-present bit is clear.
+  ASSERT_TRUE(this->axp_.update_status());
+  uint8_t percent = 0xFF;
+  EXPECT_FALSE(this->axp_.read_battery_level(percent));
+
+  this->bus_.poke(0x01, 0x20);  // battery present
+  ASSERT_TRUE(this->axp_.update_status());
+  // 4000 raw counts is 4.4 V and maps above 100%.
+  this->bus_.poke(0x78, static_cast<uint8_t>(4000 >> 4));
+  this->bus_.poke(0x79, static_cast<uint8_t>(4000 & 0x0F));
+  this->bus_.poke(0x7A, 0);
+  this->bus_.poke(0x7B, 0);
+  ASSERT_TRUE(this->axp_.read_battery_level(percent));
+  EXPECT_EQ(percent, 100u);
+
+  this->bus_.failure = i2c::ERROR_NOT_ACKNOWLEDGED;
+  EXPECT_FALSE(this->axp_.read_battery_level(percent));
+}
+
 }  // namespace esphome::axp192::testing

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "esphome/components/axp_base/axp_base.h"
+#include "esphome/components/axp192/axp192.h"
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/core/component.h"
 
@@ -14,7 +14,7 @@ namespace esphome::axp192 {
 /// I2C timing stays under the hub's control.
 class AXP192Sensor : public sensor::Sensor,
                      public Component,
-                     public Parented<axp_base::AxpComponent>,
+                     public Parented<AXP192>,
                      public axp_base::AxpPolledEntity {
  public:
   void setup() override {}
@@ -41,6 +41,12 @@ class AXP192AdcSensor : public AXP192Sensor {
 
   const char *channel_name_{nullptr};
   const axp_base::AxpAdcChannel *channel_{nullptr};
+};
+
+/// The battery level estimated from the battery voltage and charge current.
+class AXP192BatteryLevelSensor : public AXP192Sensor {
+ protected:
+  bool read_value_(float &value) override;
 };
 
 }  // namespace esphome::axp192

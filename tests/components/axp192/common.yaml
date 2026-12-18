@@ -7,6 +7,8 @@ sensor:
     axp_id: axp192_pmu
     battery_voltage:
       name: Battery Voltage
+    battery_level:
+      name: Battery Level
     battery_charge_current:
       name: Battery Charge Current
     battery_power:

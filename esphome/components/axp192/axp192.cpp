@@ -652,11 +652,59 @@ const LogString *gpio34_function_name(uint8_t code) {
   }
 }
 
+// M5Unified's AXP192_Class::getBatteryLevel() uses the raw ADC counts. The
+// voltage is 12 bits at 1.1 mV/LSB and the charge current is 13 bits at
+// 0.5 mA/LSB. These thresholds are in those raw counts, not millivolts.
+constexpr uint8_t BATTERY_LEVEL_REG = 0x78;
+constexpr uint8_t BATTERY_LEVEL_ADC_COUNT = 4;
+constexpr uint16_t BATTERY_LEVEL_VOLTAGE_HIGH_RAW = 3150;
+constexpr uint16_t BATTERY_LEVEL_VOLTAGE_LOW_RAW = 2690;
+constexpr uint16_t BATTERY_LEVEL_HIGH_OFFSET = 3075;
+constexpr float BATTERY_LEVEL_HIGH_SCALE = 0.16f;
+constexpr float BATTERY_LEVEL_LOW_SCALE = 0.027f;
+constexpr uint16_t BATTERY_LEVEL_CHARGE_CURRENT_RAW = 16;
+constexpr float BATTERY_LEVEL_CHARGE_PENALTY = 16.0f;
+
 }  // namespace
 
 ESPHOME_LOG_TAG(TAG, "axp192");
 
 AXP192::AXP192() : AxpComponent(MODEL) {}
+
+bool AXP192::read_battery_level(uint8_t &percent) {
+  const axp_base::AxpStatusFlag *present = this->find_status_flag("battery_present");
+  if (present == nullptr || !this->status_bit(present->bit)) {
+    return false;
+  }
+
+  uint8_t data[BATTERY_LEVEL_ADC_COUNT];
+  if (!this->read_regs_(BATTERY_LEVEL_REG, data, sizeof(data))) {
+    return false;
+  }
+
+  const uint16_t voltage = (static_cast<uint16_t>(data[0]) << 4) | (data[1] & 0x0F);
+  const uint16_t current = (static_cast<uint16_t>(data[2]) << 5) | (data[3] & 0x1F);
+
+  float level;
+  if (voltage > BATTERY_LEVEL_VOLTAGE_HIGH_RAW) {
+    level = (voltage - BATTERY_LEVEL_HIGH_OFFSET) * BATTERY_LEVEL_HIGH_SCALE;
+  } else if (voltage > BATTERY_LEVEL_VOLTAGE_LOW_RAW) {
+    level = (voltage - BATTERY_LEVEL_VOLTAGE_LOW_RAW) * BATTERY_LEVEL_LOW_SCALE;
+  } else {
+    level = 0.0f;
+  }
+  if (current > BATTERY_LEVEL_CHARGE_CURRENT_RAW) {
+    level -= BATTERY_LEVEL_CHARGE_PENALTY;
+  }
+  if (level < 0.0f) {
+    level = 0.0f;
+  } else if (level > 100.0f) {
+    level = 100.0f;
+  }
+
+  percent = static_cast<uint8_t>(level);
+  return true;
+}
 
 void AXP192::pin_mode(uint8_t pin, gpio::Flags flags) {
   const bool input = (flags & gpio::FLAG_INPUT) != gpio::FLAG_NONE;
