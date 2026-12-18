@@ -1,4 +1,8 @@
 #pragma once
+#include "esphome/core/defines.h"
+#ifdef USE_M5_POWERHUB_BATTERY_LEVEL
+#include "battery_estimator.h"
+#endif
 #include "esphome/core/component.h"
 #include "esphome/components/i2c/i2c.h"
 #include "esphome/core/helpers.h"
@@ -30,6 +34,14 @@ PROGMEM_STRING_TABLE(StatusStrings, "Not charging", "Charging", "Unknown", "No I
 
 class PowerHub : public PollingComponent, public i2c::I2CDevice {
  public:
+#ifdef USE_M5_POWERHUB_BATTERY_LEVEL
+  float estimate_battery(const MeterRegisters &meters, uint16_t capacity, uint16_t resistance);
+
+ protected:
+  BatteryEstimator battery_;
+
+ public:
+#endif
   void setup() override;
   float get_setup_priority() const override { return setup_priority::HARDWARE + 1; }
   void dump_config() override;

@@ -1,7 +1,26 @@
+#include "esphome/components/m5_powerhub/battery_estimator.h"
 #include <gtest/gtest.h>
 #include "esphome/components/m5_powerhub/powerhub.h"
 
 namespace esphome::m5_powerhub::testing {
+TEST(PowerHub, BatteryProfile) {
+  BatteryEstimator battery;
+  EXPECT_TRUE(std::isnan(battery.sample(0, 0, 0, 0, 0)));
+  EXPECT_EQ(battery.sample(7500, 1000, 1000, 0, 100), 50);
+  EXPECT_EQ(battery.sample(7700, -1000, 2000, 0, 100), 50);
+  EXPECT_TRUE(std::isnan(battery.sample(9000, 0, 3000, 0, 0)));
+  EXPECT_EQ(battery.sample(8400, 0, 4000, 0, 0), 100);
+  EXPECT_EQ(battery.sample(6000, 0, 5000, 0, 0), 0);
+  EXPECT_EQ(BatteryEstimator::percentage(7904), 74);
+}
+TEST(PowerHub, BatteryIntegrationAndGap) {
+  BatteryEstimator battery;
+  EXPECT_EQ(battery.sample(7600, 3600, 0, 2000, 0), 50);
+  EXPECT_EQ(battery.sample(7600, 3600, 20000, 2000, 0), 49);
+  EXPECT_EQ(battery.sample(7600, 3600, 90000, 2000, 0), 50);
+  EXPECT_EQ(battery.sample(7600, -3600, 100000, 2000, 0), 50);
+  EXPECT_EQ(battery.sample(7600, -3600, 120000, 2000, 0), 51);
+}
 TEST(PowerHub, MeterSignedness) {
   constexpr uint8_t voltage[]{0xA0, 0x8C};
   constexpr uint8_t current[]{0xC0, 0xE0};

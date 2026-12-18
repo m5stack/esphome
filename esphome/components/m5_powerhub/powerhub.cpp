@@ -2,6 +2,14 @@
 #include "esphome/core/log.h"
 namespace esphome::m5_powerhub {
 ESPHOME_LOG_TAG(TAG, "m5_powerhub");
+#ifdef USE_M5_POWERHUB_BATTERY_LEVEL
+float PowerHub::estimate_battery(const MeterRegisters &meters, uint16_t capacity, uint16_t resistance) {
+  uint8_t enabled;
+  if (!this->status_comm_check(this->read_byte(0x05, &enabled)) || enabled != 1)
+    return this->battery_.sample(0, 0, millis(), capacity, resistance);
+  return this->battery_.sample(meters.value(0), meters.value(1), millis(), capacity, resistance);
+}
+#endif
 void PowerHub::setup() {
   uint8_t address;
   if (!this->read_byte(0xFF, &address) || address != this->address_) {

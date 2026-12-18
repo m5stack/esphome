@@ -48,3 +48,14 @@ Register references are PowerHub Register Table V2 and STM32 Protocol V1.0.
 The color and brightness illustrations are swapped in the protocol. The
 register table assigns BGR to 0x60–0x7F and brightness to 0x80–0x87.
 The RTC accepts both Sunday masks and uses the table's two-digit year.
+
+## Battery percentage
+
+The optional battery_level sensor estimates 2S Li-ion charge using a filtered voltage
+curve. It shares the raw meter sample, independent of voltage and current filters.
+Set capacity_mah to the installed pack capacity to enable trapezoidal coulomb
+counting with slow voltage correction. Positive current means discharge.
+Set resistance_mohm only after measuring pack resistance. Both settings default
+to zero. Use a poll interval below 30 seconds. Gaps over 30 seconds, large voltage
+steps and invalid samples reset the estimate. No state persists across a reboot.
+Voltage alone cannot reliably distinguish an empty battery slot from charger bias.

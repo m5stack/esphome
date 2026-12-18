@@ -6,6 +6,9 @@ m5_powerhub:
 
 sensor:
   - platform: m5_powerhub
+    battery_level:
+      name: Battery Percentage
+      capacity_mah: 2000
     battery_voltage:
       name: Battery Voltage
     usb_current:
