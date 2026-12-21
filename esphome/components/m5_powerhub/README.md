@@ -32,8 +32,9 @@ and can immediately energize the ports. Configure the voltage and limit first.
 - Meter channels are battery, can, rs485, usb, grove_red and grove_blue with
   suffixes _voltage (mV) and _current (signed mA). Enable VAMETER for measurements.
   The protocol does not define a battery_level conversion.
-- The button binary sensor samples bit 0 every 20 ms. The charge_status text
-  sensor reports Charging or Not charging. vin_status reports input presence.
+- The button binary sensor samples bit 0 every 20 ms. Move charge_status from text_sensor
+  to binary_sensor (battery_charging). Register 0x50 reports idle (0), charging
+  (1) or error (2). Errors and reserved values invalidate the state. vin_status reports input presence.
 - Power switches use LED, USB, GROVE_RED, GROVE_BLUE, RS485_CAN, VAMETER and CHARGE.
   The usb_mode select offers Default, Host for USB-A and Host for USB-C in register order.
 - The rs485_can_output_voltage number uses 3000–20000 mV in 20 mV steps.

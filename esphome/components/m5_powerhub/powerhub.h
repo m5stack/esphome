@@ -29,7 +29,7 @@ struct MeterRegisters {
 
 #ifdef USE_M5_POWERHUB_STATUS_PUBLISHER
 using StatusRegisters = std::array<uint8_t, 2>;
-PROGMEM_STRING_TABLE(StatusStrings, "Not charging", "Charging", "Unknown", "No Input", "Input present", "Unknown");
+PROGMEM_STRING_TABLE(StatusStrings, "No Input", "Input present", "Unknown");
 #endif
 
 class PowerHub : public PollingComponent, public i2c::I2CDevice {

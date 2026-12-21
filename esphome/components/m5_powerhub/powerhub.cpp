@@ -49,7 +49,7 @@ void PowerHub::update() {
     StatusRegisters status;
     if (!this->status_comm_check(this->read_bytes(0x50, status.data(), status.size())))
       return;
-    // Map reserved byte values to each field's Unknown entry before the table lookup.
+    // Map reserved byte values to the error code.
     for (auto &field : status)
       field = std::min<uint8_t>(field, 2);
     this->status_publisher_(status);

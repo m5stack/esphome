@@ -18,11 +18,11 @@ binary_sensor:
   - platform: m5_powerhub
     button:
       name: PMU Button
+    charge_status:
+      name: Charge Status
 
 text_sensor:
   - platform: m5_powerhub
-    charge_status:
-      name: Charge Status
     vin_status:
       name: Input Status
 
