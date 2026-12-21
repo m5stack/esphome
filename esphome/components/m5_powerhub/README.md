@@ -51,8 +51,10 @@ The RTC accepts both Sunday masks and uses the table's two-digit year.
 
 ## Battery percentage
 
-The optional battery_level sensor estimates 2S Li-ion charge using a filtered voltage
-curve. It shares the raw meter sample, independent of voltage and current filters.
+The battery_level sensor reports a battery percentage. By default it follows
+M5Unified's PowerHub conversion, using half the pack voltage and mapping
+3300–4100 mV per cell to 0–100%, truncated and clamped. Setting either
+capacity_mah or resistance_mohm enables the filtered 2S profile instead. It shares the raw meter sample, independent of voltage and current filters.
 Set capacity_mah to the installed pack capacity to enable trapezoidal coulomb
 counting with slow voltage correction. Positive current means discharge.
 Set resistance_mohm only after measuring pack resistance. Both settings default

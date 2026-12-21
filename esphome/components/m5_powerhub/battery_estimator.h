@@ -13,6 +13,9 @@ class BatteryEstimator {
       this->level_ = NAN;
       return NAN;
     }
+    // M5Unified uses integer millivolts per cell and truncates the percentage.
+    if (capacity_mah == 0 && resistance_mohm == 0)
+      return std::clamp((mv / 2 - 3300) * 100 / 800, 0, 100);
     const float ocv = mv + std::clamp(ma * resistance_mohm / 1000.0f, -400.0f, 400.0f);
     const float target = percentage(ocv);
     const uint32_t elapsed = now - this->last_ms_;

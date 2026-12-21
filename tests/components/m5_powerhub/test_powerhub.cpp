@@ -3,6 +3,14 @@
 #include "esphome/components/m5_powerhub/powerhub.h"
 
 namespace esphome::m5_powerhub::testing {
+TEST(PowerHub, UnifiedBatteryLevel) {
+  BatteryEstimator battery;
+  EXPECT_EQ(battery.sample(6500, 0, 0, 0, 0), 0);
+  EXPECT_EQ(battery.sample(7415, 0, 100, 0, 0), 50);
+  EXPECT_EQ(battery.sample(8200, 0, 200, 0, 0), 100);
+  EXPECT_EQ(battery.sample(8400, 0, 300, 0, 0), 100);
+}
+
 TEST(PowerHub, BatteryProfile) {
   BatteryEstimator battery;
   EXPECT_TRUE(std::isnan(battery.sample(0, 0, 0, 0, 0)));
