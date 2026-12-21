@@ -54,6 +54,12 @@ OUTPUT_PUBLISHER = cg.HubFunction(
     [(cg.uint16, "voltage"), (cg.uint16, "limit")],
     define="USE_M5_POWERHUB_OUTPUT_PUBLISHER",
 )
+DIRECTION_PUBLISHER = cg.HubFunction(
+    "direction",
+    cg.void,
+    [(cg.size_t, "direction")],
+    define="USE_M5_POWERHUB_DIRECTION_PUBLISHER",
+)
 USB_PUBLISHER = cg.HubFunction(
     "usb", cg.void, [(cg.size_t, "mode")], define="USE_M5_POWERHUB_USB_PUBLISHER"
 )

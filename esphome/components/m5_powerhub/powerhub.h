@@ -61,6 +61,9 @@ class PowerHub : public PollingComponent, public i2c::I2CDevice {
 #ifdef USE_M5_POWERHUB_SWITCHES
   HUB_PUBLISHER(restore_switches)
 #endif
+#ifdef USE_M5_POWERHUB_DIRECTION_PUBLISHER
+  HUB_PUBLISHER(direction, size_t)
+#endif
 #ifdef USE_M5_POWERHUB_USB_PUBLISHER
   HUB_PUBLISHER(usb, size_t)
 #endif

@@ -55,6 +55,14 @@ void PowerHub::update() {
     this->status_publisher_(status);
   }
 #endif
+#ifdef USE_M5_POWERHUB_DIRECTION_PUBLISHER
+  if (this->direction_publisher_ != nullptr) {
+    uint8_t direction;
+    if (!this->status_comm_check(this->read_byte(0x24, &direction) && direction <= 1))
+      return;
+    this->direction_publisher_(direction);
+  }
+#endif
 #ifdef USE_M5_POWERHUB_USB_PUBLISHER
   if (this->usb_publisher_ != nullptr) {
     uint8_t mode;

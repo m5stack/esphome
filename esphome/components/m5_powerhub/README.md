@@ -25,9 +25,10 @@ switch:
 ## Migration from powerhub
 
 Use m5_powerhub for the hub, platforms and RTC action prefix. Replace powerhub_id
-with m5_powerhub_id. Set update_interval on the hub. A direction switch now
-requires an explicit RS485_CAN_DIRECTION channel. Turning it on selects output
-and can immediately energize the ports. Configure the voltage and limit first.
+with m5_powerhub_id. Set update_interval on the hub. Replace the
+RS485_CAN_DIRECTION switch with select.rs485_can_direction. Input and Output
+map to register 0x24 values 0 and 1. Selecting Output immediately energizes
+the ports. Configure the voltage and limit first.
 
 - Meter channels are battery, can, rs485, usb, grove_red and grove_blue with
   suffixes _voltage (mV) and _current (signed mA). Enable VAMETER for measurements.

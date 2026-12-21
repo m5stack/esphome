@@ -2,7 +2,7 @@ from esphome.automation import parent_ref
 import esphome.codegen as cg
 from esphome.components import switch
 import esphome.config_validation as cv
-from esphome.const import CONF_CHANNEL, ICON_POWER
+from esphome.const import CONF_CHANNEL, ENTITY_CATEGORY_CONFIG, ICON_POWER
 
 from .. import BASE_SCHEMA, CONF_M5_POWERHUB_ID, RESTORE_SWITCHES
 
@@ -18,10 +18,11 @@ CHANNELS = {
     "RS485_CAN": 4,
     "VAMETER": 5,
     "CHARGE": 6,
-    "RS485_CAN_DIRECTION": 0x24,
 }
 CONFIG_SCHEMA = (
-    switch.switch_schema(switch.ApplySwitch, icon=ICON_POWER)
+    switch.switch_schema(
+        switch.ApplySwitch, icon=ICON_POWER, entity_category=ENTITY_CATEGORY_CONFIG
+    )
     .extend({cv.Required(CONF_CHANNEL): cv.enum(CHANNELS, upper=True)})
     .extend(BASE_SCHEMA)
 )
