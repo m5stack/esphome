@@ -55,14 +55,6 @@ void PowerHub::update() {
     this->status_publisher_(status);
   }
 #endif
-#ifdef USE_M5_POWERHUB_DIRECTION_PUBLISHER
-  if (this->direction_publisher_ != nullptr) {
-    uint8_t direction;
-    if (!this->status_comm_check(this->read_byte(0x24, &direction) && direction <= 1))
-      return;
-    this->direction_publisher_(direction);
-  }
-#endif
 #ifdef USE_M5_POWERHUB_USB_PUBLISHER
   if (this->usb_publisher_ != nullptr) {
     uint8_t mode;
@@ -71,43 +63,62 @@ void PowerHub::update() {
     this->usb_publisher_(mode);
   }
 #endif
-#ifdef USE_M5_POWERHUB_OUTPUT_PUBLISHER
-  if (this->output_publisher_ != nullptr && !this->read_output_())
+#if defined(USE_M5_POWERHUB_OUTPUT_PUBLISHER) || defined(USE_M5_POWERHUB_DIRECTION_PUBLISHER)
+  if (!this->read_output_())
     return;
 #endif
   this->status_clear_warning();
 }
-#ifdef USE_M5_POWERHUB_OUTPUT_PUBLISHER
+#if defined(USE_M5_POWERHUB_OUTPUT_PUBLISHER) || defined(USE_M5_POWERHUB_DIRECTION_PUBLISHER)
 bool PowerHub::read_output_() {
-  uint8_t data[3];
-  if (!this->status_comm_check(this->read_bytes(0x20, data, 3)))
+  uint8_t data[5];
+  if (!this->status_comm_check(this->read_bytes(0x20, data, sizeof(data)) && data[3] <= 1 && data[4] <= 1))
     return false;
+#ifdef USE_M5_POWERHUB_OUTPUT_PUBLISHER
   if (this->output_publisher_ != nullptr)
     this->output_publisher_(decode_word(data), ((data[2] + 1) * 400 + 15) / 31);
+#endif
+#ifdef USE_M5_POWERHUB_DIRECTION_PUBLISHER
+  if (this->direction_publisher_ != nullptr)
+    this->direction_publisher_(data[4]);
+#endif
   return true;
 }
-void PowerHub::configure_output(bool voltage, float value) {
+
+void PowerHub::configure_output(Setting setting, float value) {
   if (this->is_failed() || !std::isfinite(value))
     return;
-  uint8_t data[3];
-  if (!this->status_comm_check(this->read_bytes(0x20, data, 3)))
+  uint8_t data[5];
+  if (!this->status_comm_check(this->read_bytes(0x20, data, sizeof(data)) && data[3] <= 1 && data[4] <= 1))
     return;
+  // Rewriting Output can energize the ports even when the MOSFET was disabled.
+  if (setting != Setting::DIRECTION && data[4] == 1 && data[3] == 0) {
+    this->status_set_warning(LOG_STR("Select Input before changing disabled output settings"));
+    return;
+  }
   uint16_t mv = decode_word(data);
-  if (voltage) {
+  if (setting == Setting::VOLTAGE) {
     if (value < 3000 || value > 20000)
       return;
     mv = 20 * lroundf(value / 20);
     data[0] = static_cast<uint8_t>(mv);
     data[1] = mv >> 8;
     data[2] = std::min(data[2], current_code(mv, 3304));
+  } else if (setting == Setting::LIMIT) {
+    if (value < 13 || value > 3304 || mv < 3000 || mv > 20000)
+      return;
+    data[2] = current_code(mv, static_cast<uint16_t>(value));
   } else {
-    if (value < 13 || value > 3304 || mv < 3000 || mv > 20000) {
-      this->status_set_warning(LOG_STR("Invalid output setting"));
+    if (value != 0 && value != 1)
+      return;
+    if (value == 1 && (mv < 3000 || mv > 20000 || mv % 20 != 0 || data[2] > current_code(mv, 3304))) {
+      this->status_set_warning(LOG_STR("Check voltage and current limit before enabling output"));
       return;
     }
-    data[2] = current_code(mv, static_cast<uint16_t>(value));
+    data[3] = static_cast<uint8_t>(value);
+    data[4] = static_cast<uint8_t>(value);
   }
-  if (this->status_comm_check(this->write_bytes(0x20, data, 3)) && this->read_output_())
+  if (this->status_comm_check(this->write_bytes(0x20, data, sizeof(data))) && this->read_output_())
     this->status_clear_warning();
 }
 #endif

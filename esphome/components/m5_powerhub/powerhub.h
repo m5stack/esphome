@@ -69,7 +69,10 @@ class PowerHub : public PollingComponent, public i2c::I2CDevice {
 #endif
 #ifdef USE_M5_POWERHUB_OUTPUT_PUBLISHER
   HUB_PUBLISHER(output, uint16_t, uint16_t)
-  void configure_output(bool voltage, float value);
+#endif
+#if defined(USE_M5_POWERHUB_OUTPUT_PUBLISHER) || defined(USE_M5_POWERHUB_DIRECTION_PUBLISHER)
+  enum class Setting : uint8_t { VOLTAGE, LIMIT, DIRECTION };
+  void configure_output(Setting setting, float value);
 
  protected:
   bool read_output_();

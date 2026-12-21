@@ -53,8 +53,7 @@ async def to_code(config):
             CONF_RS485_CAN_DIRECTION,
             None,
             options=["Input", "Output"],
-            apply="set_byte(0x24, index)",
-            publish="on_success",
+            apply="configure_output(m5_powerhub::PowerHub::Setting::DIRECTION, index)",
         )
     ) is not None:
         DIRECTION_PUBLISHER.add(

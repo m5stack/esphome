@@ -30,6 +30,11 @@ RS485_CAN_DIRECTION switch with select.rs485_can_direction. Input and Output
 map to register 0x24 values 0 and 1. Selecting Output immediately energizes
 the ports. Configure the voltage and limit first.
 
+Each change reads and writes the five consecutive registers 0x20–0x24,
+then publishes the values read back. Selecting Input clears the output enable
+at 0x23. Selecting Output sets it. If the direction is Output with the output
+disabled, select Input before adjusting voltage or current to avoid reactivation.
+
 - Meter channels are battery, can, rs485, usb, grove_red and grove_blue with
   suffixes _voltage (mV) and _current (signed mA). Enable VAMETER for measurements.
   The protocol does not define a battery_level conversion.

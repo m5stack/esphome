@@ -53,7 +53,7 @@ async def to_code(config):
             min_value=3000,
             max_value=20000,
             step=20,
-            apply="configure_output(true, value)",
+            apply="configure_output(m5_powerhub::PowerHub::Setting::VOLTAGE, value)",
         )
     ) is not None:
         OUTPUT_PUBLISHER.add(
@@ -66,7 +66,7 @@ async def to_code(config):
             min_value=13,
             max_value=3304,
             step=1,
-            apply="configure_output(false, value)",
+            apply="configure_output(m5_powerhub::PowerHub::Setting::LIMIT, value)",
         )
     ) is not None:
         OUTPUT_PUBLISHER.add(
