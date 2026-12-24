@@ -9,3 +9,10 @@ target_compile_definitions(${COMPONENT_LIB} PRIVATE
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-error -Wno-unused-variable -Wno-unused-function)
 target_add_binary_data(${COMPONENT_LIB} "${WATCH_ASSETS}/dashboard.bin" BINARY)
 target_add_binary_data(${COMPONENT_LIB} "${WATCH_ASSETS}/boot_sfx.bin" BINARY)
+
+# IDF 6 no longer re-exports peripheral drivers from the umbrella driver component.
+# M5GFX 0.2.24 uses these directly in its ESP32 platform sources.
+if(IDF_VERSION_MAJOR GREATER_EQUAL 6)
+    idf_component_get_property(watch_gfx_lib M5GFX COMPONENT_LIB)
+    target_link_libraries(${watch_gfx_lib} PRIVATE idf::esp_driver_ledc idf::esp_driver_i2s)
+endif()
