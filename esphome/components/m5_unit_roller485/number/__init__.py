@@ -25,6 +25,10 @@ M5UnitRoller485Number = m5_unit_roller485_ns.class_(
     "M5UnitRoller485Number", number.Number, cg.Parented.template(M5UnitRoller485)
 )
 
+M5UnitRoller485PIDNumber = m5_unit_roller485_ns.class_(
+    "M5UnitRoller485PIDNumber", number.Number, cg.Parented.template(M5UnitRoller485)
+)
+
 _SPEED = {"unit_of_measurement": UNIT_REVOLUTIONS_PER_MINUTE, "icon": "mdi:speedometer"}
 _POSITION = {"unit_of_measurement": UNIT_DEGREES, "icon": "mdi:angle-acute"}
 _CURRENT = {"unit_of_measurement": UNIT_MILLIAMP, "device_class": DEVICE_CLASS_CURRENT}
@@ -52,7 +56,7 @@ CONFIG_SCHEMA = cv.Schema(
         cv.GenerateID(CONF_M5_UNIT_ROLLER485_ID): cv.use_id(M5UnitRoller485),
         **{
             cv.Optional(key): number.number_schema(
-                number.ApplyNumber,
+                M5UnitRoller485PIDNumber,
                 icon="mdi:tune",
                 entity_category=ENTITY_CATEGORY_CONFIG,
             ).extend(
@@ -89,8 +93,8 @@ async def to_code(config: ConfigType) -> None:
         await numbers(
             key,
             lambda var, register=register: hub.add_pid_number(register, var),
+            register,
             min_value=0,
             max_value=max_value,
             step=step,
-            apply=f"write_pid({register}, value)",
         )

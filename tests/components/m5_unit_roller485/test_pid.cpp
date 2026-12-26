@@ -2,13 +2,21 @@
 #include <cmath>
 #include <limits>
 #include "esphome/components/m5_unit_roller485/m5_unit_roller485.h"
+#include "esphome/components/m5_unit_roller485/number/m5_unit_roller485_number.h"
+#include "esphome/components/m5_unit_roller485/button/m5_unit_roller485_button.h"
 #include "roller_bus.h"
 
 namespace esphome::m5_unit_roller485::testing {
 
-class PidTestNumber final : public number::Number {
- protected:
-  void control(float) override {}
+class PidTestNumber final : public M5UnitRoller485PIDNumber {
+ public:
+  using M5UnitRoller485PIDNumber::M5UnitRoller485PIDNumber;
+  using M5UnitRoller485PIDNumber::control;
+};
+
+class PidTestButton final : public M5UnitRoller485RestorePIDButton {
+ public:
+  using M5UnitRoller485RestorePIDButton::press_action;
 };
 
 class RollerPidTest : public ::testing::Test {
@@ -19,6 +27,7 @@ class RollerPidTest : public ::testing::Test {
     hub_.set_i2c_address(0x64);
     for (uint8_t i = 0; i < 6; i++) {
       const uint8_t reg = (i < 3 ? REG_SPEED_PID : REG_POSITION_PID) + (i % 3) * 4;
+      numbers_[i].set_parent(&hub_);
       hub_.add_pid_number(reg, &numbers_[i]);
       bus_.set_i32(reg, (i + 1) * 100);
     }
@@ -26,7 +35,7 @@ class RollerPidTest : public ::testing::Test {
     hub_.setup();
     ASSERT_TRUE(bus_.writes.empty());
   }
-  void expect_light() {
+  void expect_light_() {
     for (uint8_t i = 0; i < 6; i++) {
       const uint8_t reg = (i < 3 ? REG_SPEED_PID : REG_POSITION_PID) + (i % 3) * 4;
       const int32_t value = i % 3 == 0 ? 1500000 : i % 3 == 2 ? 40000000 : i < 3 ? 1000 : 30;
@@ -36,13 +45,48 @@ class RollerPidTest : public ::testing::Test {
   }
   RollerBus bus_;
   M5UnitRoller485 hub_;
-  PidTestNumber numbers_[6];
+  PidTestNumber numbers_[6] = {PidTestNumber(REG_SPEED_PID),        PidTestNumber(REG_SPEED_PID + 4),
+                               PidTestNumber(REG_SPEED_PID + 8),    PidTestNumber(REG_POSITION_PID),
+                               PidTestNumber(REG_POSITION_PID + 4), PidTestNumber(REG_POSITION_PID + 8)};
   text_sensor::TextSensor result_;
 };
 
+TEST_F(RollerPidTest, NumberEntityUsesVerifiedReadback) {
+  this->numbers_[0].control(22.5f);
+  EXPECT_EQ(this->bus_.get_i32(REG_SPEED_PID), 2250000);
+  EXPECT_FLOAT_EQ(this->numbers_[0].state, 22.5f);
+  EXPECT_EQ(this->result_.state, "PID write verified");
+}
+
+TEST_F(RollerPidTest, NumberEntityDoesNotPublishRejectedValue) {
+  const float before = this->numbers_[0].state;
+  this->bus_.regs[REG_OUTPUT] = 1;
+  this->numbers_[0].control(22.5f);
+  EXPECT_TRUE(this->bus_.writes.empty());
+  EXPECT_FLOAT_EQ(this->numbers_[0].state, before);
+}
+
+TEST_F(RollerPidTest, NumberEntityDoesNotPublishUnverifiedValue) {
+  const float before = this->numbers_[0].state;
+  this->bus_.ignore_pid = REG_SPEED_PID;
+  this->numbers_[0].control(22.5f);
+  EXPECT_FLOAT_EQ(this->numbers_[0].state, before);
+  EXPECT_EQ(this->result_.state, "PID readback mismatch; select User-Def (restore may be partial)");
+}
+
+TEST_F(RollerPidTest, ButtonEntityRestoresWithoutStartingMotor) {
+  PidTestButton button;
+  button.set_parent(&this->hub_);
+  button.press_action();
+  this->expect_light_();
+  EXPECT_EQ(this->bus_.regs[REG_OUTPUT], 0);
+  ASSERT_EQ(this->bus_.writes.size(), 2);
+  EXPECT_EQ(this->result_.state, "Light-load PID verified");
+}
+
 TEST_F(RollerPidTest, RestoreBothLoopsPublishesActualDefaults) {
   EXPECT_TRUE(hub_.restore_pid());
-  expect_light();
+  expect_light_();
   EXPECT_EQ(result_.state, "Light-load PID verified");
   ASSERT_EQ(bus_.writes.size(), 2);
   EXPECT_EQ(bus_.writes[0].reg, 0x70);
@@ -61,12 +105,14 @@ TEST_F(RollerPidTest, SingleEditsPreserveOtherCoefficientsAndRestoreResetsThem) 
     EXPECT_EQ(bus_.writes.back().reg, reg);
     EXPECT_EQ(bus_.writes.back().size, 4);
     EXPECT_FLOAT_EQ(numbers_[i].state, values[i]);
-    for (size_t j = 0; j < before.size(); j++)
-      if (j < reg || j >= reg + 4)
+    for (size_t j = 0; j < before.size(); j++) {
+      if (j < reg || j >= reg + 4) {
         EXPECT_EQ(before[j], bus_.regs[j]);
+      }
+    }
   }
   EXPECT_TRUE(hub_.restore_pid());
-  expect_light();
+  expect_light_();
 }
 
 TEST_F(RollerPidTest, RunningOutputOrFaultRejectsWrites) {
