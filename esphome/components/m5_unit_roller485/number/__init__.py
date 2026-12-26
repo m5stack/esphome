@@ -3,9 +3,11 @@ from esphome.components import number
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_CURRENT,
+    CONF_MODE,
     CONF_POSITION,
     CONF_SPEED,
     DEVICE_CLASS_CURRENT,
+    ENTITY_CATEGORY_CONFIG,
     UNIT_DEGREES,
     UNIT_MILLIAMP,
     UNIT_REVOLUTIONS_PER_MINUTE,
@@ -23,6 +25,10 @@ M5UnitRoller485Number = m5_unit_roller485_ns.class_(
     "M5UnitRoller485Number", number.Number, cg.Parented.template(M5UnitRoller485)
 )
 
+M5UnitRoller485PIDNumber = m5_unit_roller485_ns.class_(
+    "M5UnitRoller485PIDNumber", number.Number, cg.Parented.template(M5UnitRoller485)
+)
+
 _SPEED = {"unit_of_measurement": UNIT_REVOLUTIONS_PER_MINUTE, "icon": "mdi:speedometer"}
 _POSITION = {"unit_of_measurement": UNIT_DEGREES, "icon": "mdi:angle-acute"}
 _CURRENT = {"unit_of_measurement": UNIT_MILLIAMP, "device_class": DEVICE_CLASS_CURRENT}
@@ -36,9 +42,32 @@ NUMBERS = {
     CONF_CURRENT: (0xB0, _CURRENT, -1200, 1200, 1),
 }
 
+PID_NUMBERS = {
+    "speed_kp": (0x70, 42949, 0.00001),
+    "speed_ki": (0x74, 429, 0.0000001),
+    "speed_kd": (0x78, 42949, 0.00001),
+    "position_kp": (0xA0, 42949, 0.00001),
+    "position_ki": (0xA4, 429, 0.0000001),
+    "position_kd": (0xA8, 42949, 0.00001),
+}
+
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(CONF_M5_UNIT_ROLLER485_ID): cv.use_id(M5UnitRoller485),
+        **{
+            cv.Optional(key): number.number_schema(
+                M5UnitRoller485PIDNumber,
+                icon="mdi:tune",
+                entity_category=ENTITY_CATEGORY_CONFIG,
+            ).extend(
+                {
+                    cv.Optional(CONF_MODE, default="BOX"): cv.enum(
+                        number.NUMBER_MODES, upper=True
+                    )
+                }
+            )
+            for key in PID_NUMBERS
+        },
         **{
             cv.Optional(key): number.number_schema(M5UnitRoller485Number, **schema)
             for key, (_, schema, _, _, _) in NUMBERS.items()
@@ -56,6 +85,16 @@ async def to_code(config: ConfigType) -> None:
             lambda var, register=register: hub.add_target_number(register, var),
             register,
             min_value=min_value,
+            max_value=max_value,
+            step=step,
+        )
+
+    for key, (register, max_value, step) in PID_NUMBERS.items():
+        await numbers(
+            key,
+            lambda var, register=register: hub.add_pid_number(register, var),
+            register,
+            min_value=0,
             max_value=max_value,
             step=step,
         )
