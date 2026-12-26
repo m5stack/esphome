@@ -1,0 +1,66 @@
+m5_unit_rollercan:
+  id: roller
+  i2c_id: i2c_bus
+sensor:
+- platform: m5_unit_rollercan
+  speed:
+    name: Roller speed
+  position:
+    name: Roller position
+  current:
+    name: Roller current
+  voltage:
+    name: Roller voltage
+  temperature:
+    name: Roller temperature
+  encoder:
+    name: Roller encoder
+text_sensor:
+- platform: m5_unit_rollercan
+  status:
+    name: Roller status
+  pid_result:
+    name: Roller PID result
+switch:
+- platform: m5_unit_rollercan
+  motor:
+    name: Roller motor
+  stall_protection:
+    name: Roller stall protection
+select:
+- platform: m5_unit_rollercan
+  mode:
+    name: Roller mode
+number:
+- platform: m5_unit_rollercan
+  speed:
+    name: Roller target speed
+  speed_max_current:
+    name: Roller speed max current
+  position:
+    name: Roller target position
+  position_max_current:
+    name: Roller position max current
+  current:
+    name: Roller target current
+  speed_kp:
+    name: Roller speed kp
+  speed_ki:
+    name: Roller speed ki
+  speed_kd:
+    name: Roller speed kd
+  position_kp:
+    name: Roller position kp
+  position_ki:
+    name: Roller position ki
+  position_kd:
+    name: Roller position kd
+button:
+- platform: m5_unit_rollercan
+  reset_stall:
+    name: Roller reset stall
+  restore_pid:
+    name: Roller restore PID
+light:
+- platform: m5_unit_rollercan
+  name: Roller LED
