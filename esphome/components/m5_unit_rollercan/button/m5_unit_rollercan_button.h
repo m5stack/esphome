@@ -11,4 +11,9 @@ class M5UnitRollerCANResetStallButton : public button::Button, public Parented<M
   void press_action() override { this->parent_->reset_stall(); }
 };
 
+class M5UnitRollerCANRestorePIDButton : public button::Button, public Parented<M5UnitRollerCAN> {
+ protected:
+  void press_action() override { this->parent_->restore_pid(); }
+};
+
 }  // namespace esphome::m5_unit_rollercan

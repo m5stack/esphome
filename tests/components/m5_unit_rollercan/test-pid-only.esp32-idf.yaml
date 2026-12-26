@@ -6,6 +6,6 @@ m5_unit_rollercan:
   i2c_id: i2c_bus
 
 number:
-- platform: m5_unit_rollercan
-  speed_ki:
-    name: Speed Ki only
+  - platform: m5_unit_rollercan
+    speed_ki:
+      name: Speed Ki only

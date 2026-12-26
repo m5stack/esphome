@@ -17,10 +17,18 @@ M5UnitRollerCANResetStallButton = m5_unit_rollercan_ns.class_(
     cg.Parented.template(M5UnitRollerCAN),
 )
 
+M5UnitRollerCANRestorePIDButton = m5_unit_rollercan_ns.class_(
+    "M5UnitRollerCANRestorePIDButton",
+    button.Button,
+    cg.Parented.template(M5UnitRollerCAN),
+)
+
 CONFIG_SCHEMA = {
     cv.GenerateID(CONF_M5_UNIT_ROLLERCAN_ID): cv.use_id(M5UnitRollerCAN),
     cv.Optional(CONF_RESTORE_PID): button.button_schema(
-        button.ApplyButton, icon="mdi:restore", entity_category=ENTITY_CATEGORY_CONFIG
+        M5UnitRollerCANRestorePIDButton,
+        icon="mdi:restore",
+        entity_category=ENTITY_CATEGORY_CONFIG,
     ),
     # Clears a stall, so the motor can run again
     cv.Optional(CONF_RESET_STALL): button.button_schema(
@@ -30,10 +38,7 @@ CONFIG_SCHEMA = {
 
 
 async def to_code(config: ConfigType) -> None:
-    if (conf := config.get(CONF_RESET_STALL)) is not None:
-        var = await button.new_button(conf)
-        await cg.register_parented(var, config[CONF_M5_UNIT_ROLLERCAN_ID])
-
-    hub = await cg.get_variable(config[CONF_M5_UNIT_ROLLERCAN_ID])
-    buttons = button.sub_buttons(config, parent=hub)
-    await buttons(CONF_RESTORE_PID, None, apply="restore_pid()")
+    for key in (CONF_RESET_STALL, CONF_RESTORE_PID):
+        if (conf := config.get(key)) is not None:
+            var = await button.new_button(conf)
+            await cg.register_parented(var, config[CONF_M5_UNIT_ROLLERCAN_ID])

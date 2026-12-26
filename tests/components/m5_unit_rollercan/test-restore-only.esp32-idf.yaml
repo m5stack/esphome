@@ -6,6 +6,6 @@ m5_unit_rollercan:
   i2c_id: i2c_bus
 
 button:
-- platform: m5_unit_rollercan
-  restore_pid:
-    name: Restore PID only
+  - platform: m5_unit_rollercan
+    restore_pid:
+      name: Restore PID only

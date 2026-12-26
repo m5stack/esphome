@@ -20,4 +20,14 @@ class M5UnitRollerCANNumber : public number::Number, public Parented<M5UnitRolle
   const uint8_t reg_;
 };
 
+class M5UnitRollerCANPIDNumber : public number::Number, public Parented<M5UnitRollerCAN> {
+ public:
+  explicit M5UnitRollerCANPIDNumber(uint8_t reg) : reg_(reg) {}
+
+ protected:
+  void control(float value) override { this->parent_->write_pid(this->reg_, value); }
+
+  const uint8_t reg_;
+};
+
 }  // namespace esphome::m5_unit_rollercan
