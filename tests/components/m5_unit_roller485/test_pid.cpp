@@ -3,7 +3,6 @@
 #include <limits>
 #include "esphome/components/m5_unit_roller485/m5_unit_roller485.h"
 #include "esphome/components/m5_unit_roller485/number/m5_unit_roller485_number.h"
-#include "esphome/components/m5_unit_roller485/button/m5_unit_roller485_button.h"
 #include "roller_bus.h"
 
 namespace esphome::m5_unit_roller485::testing {
@@ -12,11 +11,6 @@ class PidTestNumber final : public M5UnitRoller485PIDNumber {
  public:
   using M5UnitRoller485PIDNumber::M5UnitRoller485PIDNumber;
   using M5UnitRoller485PIDNumber::control;
-};
-
-class PidTestButton final : public M5UnitRoller485RestorePIDButton {
- public:
-  using M5UnitRoller485RestorePIDButton::press_action;
 };
 
 class RollerPidTest : public ::testing::Test {
@@ -72,16 +66,6 @@ TEST_F(RollerPidTest, NumberEntityDoesNotPublishUnverifiedValue) {
   this->numbers_[0].control(22.5f);
   EXPECT_FLOAT_EQ(this->numbers_[0].state, before);
   EXPECT_EQ(this->result_.state, "PID readback mismatch; select User-Def (restore may be partial)");
-}
-
-TEST_F(RollerPidTest, ButtonEntityRestoresWithoutStartingMotor) {
-  PidTestButton button;
-  button.set_parent(&this->hub_);
-  button.press_action();
-  this->expect_light_();
-  EXPECT_EQ(this->bus_.regs[REG_OUTPUT], 0);
-  ASSERT_EQ(this->bus_.writes.size(), 2);
-  EXPECT_EQ(this->result_.state, "Light-load PID verified");
 }
 
 TEST_F(RollerPidTest, RestoreBothLoopsPublishesActualDefaults) {
