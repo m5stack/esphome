@@ -1,4 +1,7 @@
 #include <gtest/gtest.h>
+#ifndef USE_M5STACK_8ANGLE_VIRTUAL_LIGHTS
+#define USE_M5STACK_8ANGLE_VIRTUAL_LIGHTS
+#endif
 #include "esphome/components/m5stack_8angle/light/virtual_lights.h"
 #include "esphome/core/application.h"
 
