@@ -1,6 +1,7 @@
 #include "m5_unit_roller485.h"
 
 #include <cmath>
+#include <cstring>
 
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
@@ -18,7 +19,34 @@ enum : uint8_t { STATUS_STANDBY, STATUS_RUNNING, STATUS_OVER_VOLTAGE, STATUS_STA
 static constexpr size_t SETTINGS_LEN = REG_STALL_PROTECTION + 1;
 static constexpr float SCALE = 100.0f;
 
+// Values verified against Roller485 internal firmware V1, commit 30898bd.
+PROGMEM_STRING_TABLE(PidResultStrings, "Not requested", "PID write verified", "Light-load PID verified", "Disconnected",
+                     "Disable motor and clear faults before PID changes", "I2C error; PID restore may be partial",
+                     "PID readback mismatch; select User-Def (restore may be partial)", "Invalid PID value");
+enum : uint8_t {
+  PID_NOT_REQUESTED,
+  PID_WRITTEN,
+  PID_RESTORED,
+  PID_DISCONNECTED,
+  PID_NOT_IDLE,
+  PID_COMM_ERROR,
+  PID_MISMATCH,
+  PID_INVALID
+};
+
+static float pid_scale(uint8_t reg) {
+  return (reg == REG_SPEED_PID + 4 || reg == REG_POSITION_PID + 4) ? 10000000.0f : 100000.0f;
+}
+
+static void encode_pid_value(uint8_t *data, uint32_t value) {
+  data[0] = static_cast<uint8_t>(value);
+  data[1] = static_cast<uint8_t>(value >> 8);
+  data[2] = static_cast<uint8_t>(value >> 16);
+  data[3] = static_cast<uint8_t>(value >> 24);
+}
+
 void M5UnitRoller485::setup() {
+  this->pid_result_(PID_NOT_REQUESTED);
   if (!this->connect_())
     this->status_set_warning(LOG_STR(ESP_LOG_MSG_COMM_FAIL));
 }
@@ -56,6 +84,8 @@ bool M5UnitRoller485::connect_() {
     target.number->publish_state(value / SCALE);
   }
 #endif
+  if (!this->read_pid_numbers_())
+    return false;
   this->connected_ = true;
   this->connected_once_ = true;
   this->status_clear_warning();
@@ -67,7 +97,7 @@ void M5UnitRoller485::update() {
     this->connect_();
     return;
   }
-  this->comm_result_(this->read_settings_() && this->read_readbacks_());
+  this->comm_result_(this->read_settings_() && this->read_readbacks_() && this->read_pid_numbers_());
 }
 
 bool M5UnitRoller485::read_settings_() {
@@ -200,6 +230,120 @@ void M5UnitRoller485::add_target_number(uint8_t reg, number::Number *number) {
 }
 #endif
 
+bool M5UnitRoller485::pid_result_(uint8_t result) {
+  const bool ok = result <= PID_RESTORED;
+  if (!ok) {
+    ESP_LOGW(TAG, "%s", LOG_STR_ARG(PidResultStrings::get_log_str(result, PidResultStrings::LAST_INDEX)));
+  }
+#ifdef USE_TEXT_SENSOR
+  if (this->pid_result_text_sensor_ != nullptr) {
+    this->pid_result_text_sensor_->publish_state(
+        PidResultStrings::get_progmem_str(result, PidResultStrings::LAST_INDEX));
+  }
+#endif
+  return ok;
+}
+
+bool M5UnitRoller485::can_write_pid_() {
+  if (!this->connected_)
+    return this->pid_result_(PID_DISCONNECTED);
+  // Read hardware state, not a possibly stale HA switch. Never stop or restart the motor here.
+  uint8_t data[REG_ERROR_CODE + 1];
+  if (!this->comm_result_(this->read_bytes(REG_OUTPUT, data, sizeof(data))))
+    return this->pid_result_(PID_COMM_ERROR);
+  if (data[REG_OUTPUT] != 0 || data[REG_SYSTEM_STATUS] != 0 || data[REG_ERROR_CODE] != 0)
+    return this->pid_result_(PID_NOT_IDLE);
+  return true;
+}
+
+bool M5UnitRoller485::read_pid_(uint8_t reg, uint8_t *data) {
+  if (!this->read_bytes(reg, data, 12))
+    return false;
+#ifdef USE_NUMBER
+  for (auto &pid : this->pid_numbers_) {
+    if (pid.reg < reg || pid.reg >= reg + 12)
+      continue;
+    const float value = encode_value_le<uint32_t>(data + (pid.reg - reg)) / pid_scale(pid.reg);
+    if (!pid.number->has_state() || pid.number->state != value)
+      pid.number->publish_state(value);
+  }
+#endif
+  return true;
+}
+
+bool M5UnitRoller485::read_pid_numbers_() {
+#ifdef USE_NUMBER
+  // No additional bus traffic for a configuration that does not request PID numbers.
+  bool speed = false;
+  bool position = false;
+  for (const auto &pid : this->pid_numbers_) {
+    speed |= pid.reg < REG_POSITION_PID;
+    position |= pid.reg >= REG_POSITION_PID;
+  }
+  uint8_t data[12];
+  if (speed && !this->read_pid_(REG_SPEED_PID, data))
+    return false;
+  if (position && !this->read_pid_(REG_POSITION_PID, data))
+    return false;
+#endif
+  return true;
+}
+
+bool M5UnitRoller485::verify_pid_(uint8_t reg, const uint8_t *expected) {
+  uint8_t actual[12];
+  if (!this->comm_result_(this->read_pid_(reg, actual)))
+    return this->pid_result_(PID_COMM_ERROR);
+  // Firmware writes the custom bank but reads the active bank: an ACK alone proves nothing.
+  if (std::memcmp(actual, expected, sizeof(actual)) != 0) {
+    ESP_LOGW(TAG, "PID group 0x%02X does not match requested values", reg);
+    return this->pid_result_(PID_MISMATCH);
+  }
+  return true;
+}
+
+bool M5UnitRoller485::write_pid(uint8_t reg, float value) {
+  const uint8_t base = reg < REG_POSITION_PID ? REG_SPEED_PID : REG_POSITION_PID;
+  if (reg < base || reg > base + 8 || (reg - base) % 4 != 0 || !std::isfinite(value) || value < 0)
+    return this->pid_result_(PID_INVALID);
+  const double raw = std::round(static_cast<double>(value) * pid_scale(reg));
+  if (raw > UINT32_MAX)
+    return this->pid_result_(PID_INVALID);
+  if (!this->can_write_pid_())
+    return false;
+  uint8_t data[12];
+  if (!this->comm_result_(this->read_pid_(base, data)))
+    return this->pid_result_(PID_COMM_ERROR);
+  encode_pid_value(data + (reg - base), static_cast<uint32_t>(raw));
+  // A single parameter edit must not overwrite the other custom coefficients.
+  if (!this->comm_result_(this->write_bytes(reg, data + (reg - base), 4)))
+    return this->pid_result_(PID_COMM_ERROR);
+  return this->verify_pid_(base, data) && this->pid_result_(PID_WRITTEN);
+}
+
+bool M5UnitRoller485::restore_pid() {
+  // Two independent transfers, not an atomic transaction. Failure can leave a partial restore.
+  for (uint8_t loop = 0; loop < 2; loop++) {
+    if (!this->can_write_pid_())
+      return false;
+    const uint8_t reg = loop == 0 ? REG_SPEED_PID : REG_POSITION_PID;
+    uint8_t data[12];
+    encode_pid_value(data, 1500000);
+    encode_pid_value(data + 4, loop == 0 ? 1000 : 30);
+    encode_pid_value(data + 8, 40000000);
+    if (!this->comm_result_(this->write_bytes(reg, data, sizeof(data))))
+      return this->pid_result_(PID_COMM_ERROR);
+    if (!this->verify_pid_(reg, data))
+      return false;
+  }
+  return this->pid_result_(PID_RESTORED);
+}
+
+#ifdef USE_NUMBER
+void M5UnitRoller485::add_pid_number(uint8_t reg, number::Number *number) {
+  this->pid_numbers_.push_back({reg, number});
+}
+#endif
+
 bool M5UnitRoller485::write_led_() {
   // The menu on the unit can change the brightness and the LED mode, so both go with every colour.
   // The light scales the colour itself, so the unit's brightness stays at full.
@@ -253,6 +397,7 @@ void M5UnitRoller485::dump_config() {
 #endif
 #ifdef USE_TEXT_SENSOR
   LOG_TEXT_SENSOR("  ", "Status", this->status_text_sensor_);
+  LOG_TEXT_SENSOR("  ", "PID result", this->pid_result_text_sensor_);
 #endif
 #ifdef USE_SWITCH
   LOG_SWITCH("  ", "Motor", this->motor_switch_);

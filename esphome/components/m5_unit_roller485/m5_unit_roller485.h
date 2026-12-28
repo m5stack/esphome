@@ -41,6 +41,8 @@ enum : uint8_t {
   REG_SPEED = 0x40,
   REG_SPEED_MAX_CURRENT = 0x50,
   REG_SPEED_READBACK = 0x60,
+  REG_SPEED_PID = 0x70,
+  REG_POSITION_PID = 0xA0,
   REG_POSITION = 0x80,
   REG_POSITION_READBACK = 0x90,
   REG_CURRENT = 0xB0,
@@ -74,6 +76,7 @@ class M5UnitRoller485 : public i2c::I2CDevice, public PollingComponent {
 #endif
 #ifdef USE_TEXT_SENSOR
   SUB_TEXT_SENSOR(status)
+  SUB_TEXT_SENSOR(pid_result)
 #endif
 #ifdef USE_SWITCH
   SUB_SWITCH(motor)
@@ -85,6 +88,7 @@ class M5UnitRoller485 : public i2c::I2CDevice, public PollingComponent {
 #ifdef USE_NUMBER
   /// Register a number that sets the 32-bit target at reg.
   void add_target_number(uint8_t reg, number::Number *number);
+  void add_pid_number(uint8_t reg, number::Number *number);
 #endif
 
   bool write_motor(bool on);
@@ -94,6 +98,10 @@ class M5UnitRoller485 : public i2c::I2CDevice, public PollingComponent {
   bool write_target(uint8_t reg, float value);
   bool write_led(uint8_t red, uint8_t green, uint8_t blue);
   bool reset_stall();
+  /// PID coefficients use P/D * 100000 and I * 10000000, not the target scale.
+  bool write_pid(uint8_t reg, float value);
+  /// Restore the Roller485 V1 light-load speed and position coefficients, without saving or starting.
+  bool restore_pid();
 
  protected:
   /// Check the unit answers, then publish its settings and apply the ones the hub holds.
@@ -105,6 +113,11 @@ class M5UnitRoller485 : public i2c::I2CDevice, public PollingComponent {
   bool read_i32_(uint8_t reg, int32_t *value);
   bool write_led_();
   bool comm_result_(bool ok);
+  bool can_write_pid_();
+  bool read_pid_(uint8_t reg, uint8_t *data);
+  bool read_pid_numbers_();
+  bool verify_pid_(uint8_t reg, const uint8_t *expected);
+  bool pid_result_(uint8_t result);
 
 #ifdef USE_NUMBER
   struct TargetNumber {
@@ -112,6 +125,7 @@ class M5UnitRoller485 : public i2c::I2CDevice, public PollingComponent {
     number::Number *number;
   };
   StaticVector<TargetNumber, 5> target_numbers_;
+  StaticVector<TargetNumber, 6> pid_numbers_;
 #endif
 
   uint8_t led_[3]{};  // R, G, B
