@@ -18,6 +18,9 @@ enum AnalogBits : uint8_t {
 
 class M5Stack8AngleComponent final : public i2c::I2CDevice, public Component {
  public:
+#ifdef USE_M5STACK_8ANGLE_VIRTUAL_LIGHTS
+  void set_virtual_lights_enabled() { this->virtual_lights_enabled_ = true; }
+#endif
   void setup() override;
   void dump_config() override;
   float read_knob_pos(uint8_t channel, AnalogBits bits = AnalogBits::BITS_8);
@@ -26,6 +29,9 @@ class M5Stack8AngleComponent final : public i2c::I2CDevice, public Component {
 
  protected:
   uint8_t fw_version_;
+#ifdef USE_M5STACK_8ANGLE_VIRTUAL_LIGHTS
+  bool virtual_lights_enabled_{false};
+#endif
 };
 
 }  // namespace esphome::m5stack_8angle
