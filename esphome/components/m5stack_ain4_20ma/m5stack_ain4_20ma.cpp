@@ -117,19 +117,15 @@ void M5StackAIN420MAComponent::calibrate(uint8_t channel, float reference_curren
     ESP_LOGE(TAG, "Invalid channel %u", static_cast<unsigned>(channel));
     return;
   }
-  if (!(reference_current_ma > 0.0f)) {
-    ESP_LOGW(TAG, "Ignoring calibration with a non-positive reference current (%.3f mA)", reference_current_ma);
-    return;
-  }
-  if (reference_current_ma > 655.35f) {
-    ESP_LOGW(TAG, "Ignoring calibration reference %.2f mA: the register is limited to 655.35 mA", reference_current_ma);
+  if (reference_current_ma < M5STACK_AIN4_20MA_CALIBRATION_MIN_MA ||
+      reference_current_ma > M5STACK_AIN4_20MA_CALIBRATION_MAX_MA) {
+    ESP_LOGW(TAG, "Ignoring calibration reference %.2f mA: must be between %.0f and %.0f mA", reference_current_ma,
+             M5STACK_AIN4_20MA_CALIBRATION_MIN_MA, M5STACK_AIN4_20MA_CALIBRATION_MAX_MA);
     return;
   }
 
   // The protocol stores the reference in units of 0.01 mA (1e-5 A), little endian.
   uint16_t value = static_cast<uint16_t>(lroundf(reference_current_ma * 100.0f));
-  if (value == 0)
-    value = 1;
 
   if (!this->write_u16_le_(M5STACK_AIN4_20MA_REG_CALIBRATION + 2 * channel, value)) {
     ESP_LOGE(TAG, "Failed to write the calibration reference of channel %u", static_cast<unsigned>(channel));

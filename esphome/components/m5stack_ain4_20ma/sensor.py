@@ -18,6 +18,8 @@ DEPENDENCIES = ["i2c"]
 
 CONF_ADC = "adc"
 CONF_REFERENCE_CURRENT = "reference_current"
+CALIBRATION_MIN_MA = 4.0
+CALIBRATION_MAX_MA = 20.0
 
 CHANNEL_KEYS = tuple(f"channel_{channel}" for channel in range(4))
 
@@ -93,7 +95,7 @@ CALIBRATE_SCHEMA = cv.Schema(
         cv.Required(CONF_ID): cv.use_id(M5StackAIN420MAComponent),
         cv.Optional(CONF_CHANNEL, default=0): cv.int_range(min=0, max=3),
         cv.Required(CONF_REFERENCE_CURRENT): cv.templatable(
-            cv.float_range(min=0.01, max=655.35)
+            cv.float_range(min=CALIBRATION_MIN_MA, max=CALIBRATION_MAX_MA)
         ),
     }
 )
