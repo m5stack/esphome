@@ -113,3 +113,41 @@ binary_sensor:
     m5stack_8encoder_id: m5stack_8encoder_hub
     type: switch
     name: 8Encoder Switch
+
+light:
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 1
+    name: 8Encoder RGB 1
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 2
+    name: 8Encoder RGB 2
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 3
+    name: 8Encoder RGB 3
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 4
+    name: 8Encoder RGB 4
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 5
+    name: 8Encoder RGB 5
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 6
+    name: 8Encoder RGB 6
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 7
+    name: 8Encoder RGB 7
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 8
+    name: 8Encoder RGB 8
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: m5stack_8encoder_hub
+    channel: 9
+    name: 8Encoder Switch RGB

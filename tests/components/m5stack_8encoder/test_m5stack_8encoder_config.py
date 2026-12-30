@@ -3,6 +3,7 @@ import pytest
 from esphome.components.m5stack_8encoder.binary_sensor import (
     CONFIG_SCHEMA as BINARY_SCHEMA,
 )
+from esphome.components.m5stack_8encoder.light import CONFIG_SCHEMA as LIGHT_SCHEMA
 from esphome.components.m5stack_8encoder.sensor import CONFIG_SCHEMA as SENSOR_SCHEMA
 import esphome.config_validation as cv
 from esphome.core import CORE
@@ -45,6 +46,23 @@ def test_valid_encoder(channel: int) -> None:
     )
     assert result["channel"] == channel
     assert result["initial_value"] == 50
+
+
+@pytest.mark.parametrize("channel", range(1, 10))
+def test_valid_light(channel: int) -> None:
+    result = LIGHT_SCHEMA({"name": "RGB", "channel": channel})
+    assert result["channel"] == channel
+
+
+@pytest.mark.parametrize("channel", [0, 10])
+def test_invalid_light(channel: int) -> None:
+    with pytest.raises(cv.Invalid):
+        LIGHT_SCHEMA({"name": "RGB", "channel": channel})
+
+
+def test_light_requires_channel() -> None:
+    with pytest.raises(cv.Invalid):
+        LIGHT_SCHEMA({"name": "RGB"})
 
 
 @pytest.mark.parametrize(
@@ -96,14 +114,20 @@ def test_valid_binary(config: dict) -> None:
         ("sensor", {"channel": 5}),
         ("binary_sensor", {"type": "button", "channel": 5}),
         ("binary_sensor", {"type": "switch"}),
+        ("light", {"channel": 5}),
     ],
 )
 @pytest.mark.parametrize("same_hub", [True, False])
 def test_duplicate_channels(domain: str, platform_config: dict, same_hub: bool) -> None:
-    from esphome.components.m5stack_8encoder import binary_sensor, sensor
+    from esphome.components.m5stack_8encoder import binary_sensor, light, sensor
     import esphome.final_validate as fv
 
-    validator = (sensor if domain == "sensor" else binary_sensor).FINAL_VALIDATE_SCHEMA
+    if domain == "sensor":
+        validator = sensor.FINAL_VALIDATE_SCHEMA
+    elif domain == "binary_sensor":
+        validator = binary_sensor.FINAL_VALIDATE_SCHEMA
+    else:
+        validator = light.FINAL_VALIDATE_SCHEMA
     first = {
         "platform": "m5stack_8encoder",
         "m5stack_8encoder_id": "hub1",
