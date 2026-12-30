@@ -18,9 +18,7 @@ M5Stack8EncoderRGBLight = m5stack_8encoder_ns.class_(
     "M5Stack8EncoderRGBLight", light.LightOutput
 )
 
-CONFIG_SCHEMA = light.light_schema(
-    M5Stack8EncoderRGBLight, light.LightType.RGB
-).extend(
+CONFIG_SCHEMA = light.light_schema(M5Stack8EncoderRGBLight, light.LightType.RGB).extend(
     {
         cv.GenerateID(CONF_M5STACK_8ENCODER_ID): cv.use_id(M5Stack8Encoder),
         cv.Required(CONF_CHANNEL): cv.int_range(min=1, max=9),
