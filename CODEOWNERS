@@ -369,6 +369,7 @@ esphome/components/m5_unit_acssr/* @m5stack
 esphome/components/m5_unit_ncir2/* @m5stack
 esphome/components/m5_unit_roller485/* @m5stack
 esphome/components/m5stack_8angle/* @rnauber
+esphome/components/m5stack_tm1680/* @m5stack
 esphome/components/mapping/* @clydebarrow
 esphome/components/matrix_keypad/* @ssieb
 esphome/components/max17043/* @blacknell
