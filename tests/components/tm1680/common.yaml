@@ -1,0 +1,13 @@
+switch:
+  - platform: template
+    id: tm1680_power
+    optimistic: true
+
+display:
+  - platform: tm1680
+    id: tm1680_display
+    i2c_id: i2c_bus
+    address: 0x72
+    power_switch: tm1680_power
+    lambda: |-
+      it.fill(COLOR_ON);
