@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace esphome::m5stack_tm1680 {
+namespace esphome::tm1680 {
 
 void MatrixDisplay::setup() {
   // A plain monochrome lamp until a frame is supplied. Power stays off at boot.
@@ -92,4 +92,4 @@ void MatrixDisplay::on_shutdown() {
     this->power_switch_->turn_off();
 }
 
-}  // namespace esphome::m5stack_tm1680
+}  // namespace esphome::tm1680

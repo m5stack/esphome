@@ -4,7 +4,7 @@
 #include "esphome/components/i2c/i2c.h"
 #include "esphome/components/switch/switch.h"
 
-namespace esphome::m5stack_tm1680 {
+namespace esphome::tm1680 {
 
 class MatrixDisplay final : public display::DisplayBuffer, public i2c::I2CDevice {
  public:
@@ -29,4 +29,4 @@ class MatrixDisplay final : public display::DisplayBuffer, public i2c::I2CDevice
   uint8_t duty_{0};
 };
 
-}  // namespace esphome::m5stack_tm1680
+}  // namespace esphome::tm1680
